@@ -49,27 +49,68 @@ export default function CheckoutPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simular procesamiento de orden
-    setTimeout(() => {
-      const orderNumber = "VL-" + Math.floor(100000 + Math.random() * 900000);
-      const orderInfo = {
-        orderNumber,
-        date: new Date().toLocaleDateString("es-CL"),
-        items: [...cart],
-        total,
-        docType,
-        customer: formData,
-        paymentMethod,
-      };
+    const orderNumber = "VL-" + Math.floor(100000 + Math.random() * 900000);
+    const orderInfo = {
+      orderNumber,
+      date: new Date().toLocaleDateString("es-CL"),
+      items: [...cart],
+      total,
+      docType,
+      customer: formData,
+      paymentMethod,
+    };
 
+    if (paymentMethod === "webpay") {
+      try {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("valle_pending_order", JSON.stringify(orderInfo));
+          localStorage.setItem("valle_last_order", JSON.stringify(orderInfo));
+        }
+
+        const res = await fetch("/api/webpay/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            buyOrder: orderNumber,
+            sessionId: "SES-" + Date.now(),
+            amount: total,
+            returnUrl: window.location.origin + "/api/webpay/return",
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.token || !data.url) {
+          throw new Error(data.error || "No se pudo iniciar la transacción en Webpay.");
+        }
+
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = data.url;
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "token_ws";
+        input.value = data.token;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      } catch (err: any) {
+        alert("Error al conectar con Webpay: " + err.message);
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Flujo alternativo no-webpay (transferencia, contraentrega, mercadopago)
+    setTimeout(() => {
       setOrderCompleted(orderInfo);
       clearCart();
       setIsSubmitting(false);
-    }, 1200);
+    }, 1000);
   };
 
   // Si la orden ya se completó, mostrar pantalla de confirmación exitosa

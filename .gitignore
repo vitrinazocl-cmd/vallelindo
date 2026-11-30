@@ -29,6 +29,14 @@ test_halves/
 
 # Archivos de prueba y temporales
 *.html
+!index.html
+!catalogo.html
+!checkout.html
+!comprobante.html
+!admin.html
+!cliente.html
+!cotizacion.html
+!producto.html
 *.tmp
 preview_*.png
 test_*.jpg

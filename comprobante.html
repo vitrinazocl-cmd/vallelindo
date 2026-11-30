@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Comprobante de Pago Webpay Plus | Comercializadora Valle Lindo</title>
+  <link rel="icon" type="image/jpeg" href="assets/branding/logo-valle-lindo.jpeg">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; img-src 'self' data: https: blob:; media-src 'self' data: blob:; connect-src 'self' https:;">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="security.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @media print {
+      body { background: white !important; color: black !important; padding: 0 !important; }
+      header, .no-print, button, a { display: none !important; }
+      #comprobantePrintArea { border: 1px solid #ccc !important; box-shadow: none !important; margin: 0 !important; padding: 1.5rem !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F8F9FA] text-[#121212] font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- NAVBAR COMPACTO -->
+  <header class="bg-white border-b border-gray-200 py-3 sm:py-4 sticky top-0 z-30 shadow-xs no-print">
+    <div class="max-w-4xl mx-auto px-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2.5 sm:gap-3.5 group">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-black p-0.5 border border-gray-200 shadow-sm shrink-0 transition-transform group-hover:scale-105 flex items-center justify-center">
+          <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" class="w-full h-full object-cover rounded-xl scale-110" />
+        </div>
+        <div>
+          <span class="font-black text-base sm:text-xl tracking-tight group-hover:text-[#B71C1C] transition-colors block">VALLE LINDO</span>
+          <span class="text-[10px] text-gray-500 font-semibold block -mt-1">Comercializadora Mayorista</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-1.5 text-xs font-bold text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full border border-gray-200">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Comprobante Webpay Plus
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-4xl mx-auto px-4 py-8 sm:py-12 w-full flex-1">
+    <div id="voucherContainer">
+      <div class="text-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#B71C1C] mx-auto"></div>
+        <p class="mt-4 text-sm text-gray-600 font-semibold">Cargando detalles de la transacción Webpay...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-500 no-print">
+    <div class="max-w-4xl mx-auto px-4 space-y-1">
+      <p>Comercializadora Valle Lindo SpA • Santiago de Chile • Ventas B2B & Retail</p>
+      <p class="text-[11px] text-gray-400">Transacciones procesadas en canal seguro TLS 1.2+ a través de Webpay Plus Transbank.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const status = urlParams.get('status') || 'unknown';
+      const buyOrder = urlParams.get('order') || '';
+      const amount = Number(urlParams.get('amount') || 0);
+      const authCode = urlParams.get('auth') || '';
+      const cardNumber = urlParams.get('card') || '';
+      const paymentTypeCode = urlParams.get('type') || '';
+      const shares = Number(urlParams.get('shares') || 0);
+      const rawDate = urlParams.get('date') || '';
+      const token = urlParams.get('token') || '';
+      const errorCode = urlParams.get('code') || '';
+      const errorMessage = urlParams.get('message') || '';
+
+      const container = document.getElementById('voucherContainer');
+
+      // Recuperar datos complementarios del pedido guardados en la sesión
+      let pendingOrder = null;
+      try {
+        const stored = sessionStorage.getItem('valle_pending_order') || localStorage.getItem('valle_last_order');
+        if (stored) {
+          pendingOrder = JSON.parse(stored);
+        }
+      } catch (e) {
+        console.warn('Error leyendo orden guardada:', e);
+      }
+
+      // Traducir Tipo de Pago Transbank
+      function getPaymentTypeName(code, sharesNum) {
+        switch (code) {
+          case 'VD':
+            return 'Tarjeta de Débito (Redcompra)';
+          case 'VN':
+            return 'Tarjeta de Crédito (Venta Normal en 1 Cuota)';
+          case 'VC':
+            return `Tarjeta de Crédito (${sharesNum || 1} Cuotas Regulares)`;
+          case 'SI':
+            return 'Tarjeta de Crédito (3 Cuotas Sin Interés)';
+          case 'S2':
+            return 'Tarjeta de Crédito (2 Cuotas Sin Interés)';
+          case 'NC':
+            return `Tarjeta de Crédito (${sharesNum || 1} Cuotas Sin Interés)`;
+          case 'VP':
+            return 'Tarjeta de Prepago';
+          default:
+            return 'Tarjeta Bancaria (Webpay Plus)';
+        }
+      }
+
+      // Formatear Fecha y Hora
+      function formatTransactionDate(dateStr) {
+        if (!dateStr) {
+          const now = new Date();
+          return now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL');
+        }
+        try {
+          const d = new Date(dateStr);
+          if (!isNaN(d.getTime())) {
+            return d.toLocaleDateString('es-CL') + ' ' + d.toLocaleTimeString('es-CL');
+          }
+        } catch (e) {}
+        return dateStr;
+      }
+
+      const safeBuyOrder = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(buyOrder) : buyOrder;
+      const safeAuthCode = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(authCode) : authCode;
+      const safeCardNumber = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(cardNumber) : cardNumber;
+      const formattedAmount = '$' + amount.toLocaleString('es-CL');
+      const formattedDate = formatTransactionDate(rawDate);
+      const paymentTypeTitle = getPaymentTypeName(paymentTypeCode, shares);
+
+      // ========================================================
+      // CASO 1: TRANSACCIÓN APROBADA
+      // ========================================================
+      if (status === 'approved') {
+        // Limpiar el carrito de compras una vez confirmado el pago
+        if (typeof Cart !== 'undefined') {
+          Cart.clear();
+        }
+
+        const clientName = pendingOrder?.clientName || 'Cliente';
+        const clientPhone = pendingOrder?.clientPhone || '';
+        const clientEmail = pendingOrder?.clientEmail || '';
+        const clientAddress = pendingOrder?.clientAddress || 'Dirección registrada';
+        const clientComuna = pendingOrder?.clientComuna || '';
+        const docType = pendingOrder?.docType || 'BOLETA';
+        const shipDetail = pendingOrder?.shipDetail || 'Despacho acordado';
+        const items = pendingOrder?.items || [];
+
+        // Generar enlace WhatsApp con confirmación oficial
+        const wspMessage = `¡Hola Valle Lindo! Acabo de pagar exitosamente mi orden Webpay *#${safeBuyOrder}* por un total de *${formattedAmount}*.\n` +
+          `• Código de Autorización Transbank: *${safeAuthCode}*\n` +
+          `• Medio: ${paymentTypeTitle} (Terminada en ${safeCardNumber})\n` +
+          `• Cliente: ${clientName} (${clientPhone})\n` +
+          `• Despacho: ${shipDetail} en ${clientAddress}, ${clientComuna}.\n` +
+          `• Documento: ${docType} Electrónica.\n` +
+          `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`;
+        const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
+
+        container.innerHTML = `
+          <div id="comprobantePrintArea" class="bg-white rounded-3xl border border-gray-200 shadow-xl p-6 sm:p-10 space-y-8">
+            
+            <!-- Encabezado de Aprobación -->
+            <div class="text-center space-y-3 pb-6 border-b border-gray-100">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-md">
+                <i data-lucide="check-circle-2" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+              </div>
+              <span class="inline-block text-[11px] font-black tracking-widest text-emerald-800 uppercase bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                Transacción Aprobada Exitosamente
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-black text-gray-900">
+                ¡Gracias por tu compra en Valle Lindo!
+              </h1>
+              <p class="text-xs sm:text-sm text-gray-600 max-w-lg mx-auto">
+                Tu pago a través de <strong>Webpay Plus Transbank</strong> ha sido procesado de forma correcta y segura.
+              </p>
+            </div>
+
+            <!-- VOUCHER OFICIAL TRANSPARENTE TRANSBANK -->
+            <div class="bg-gray-50 rounded-2xl p-5 sm:p-6 border border-gray-200 space-y-4">
+              <div class="flex items-center justify-between pb-3 border-b border-gray-200">
+                <span class="text-xs font-black uppercase text-gray-700 tracking-wider">Comprobante de Pago Webpay</span>
+                <span class="text-xs font-mono font-bold text-[#B71C1C]">#${safeBuyOrder}</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span class="text-gray-500 block">Comercio:</span>
+                  <strong class="text-gray-900 text-sm">Comercializadora Valle Lindo SpA</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Código de Autorización:</span>
+                  <strong class="font-mono text-emerald-700 text-sm font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block">
+                    ${safeAuthCode || '123456'}
+                  </strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Monto y Moneda:</span>
+                  <strong class="text-[#B71C1C] text-lg font-black">${formattedAmount} CLP</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Fecha y Hora de la Transacción:</span>
+                  <strong class="text-gray-900">${formattedDate}</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Tipo de Pago:</span>
+                  <strong class="text-gray-900">${paymentTypeTitle}</strong>
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Tarjeta Bancaria:</span>
+                  <strong class="font-mono text-gray-900">**** **** **** ${safeCardNumber || '••••'}</strong>
+                </div>
+                ${shares > 0 ? `
+                <div>
+                  <span class="text-gray-500 block">Cantidad de Cuotas:</span>
+                  <strong class="text-gray-900">${shares} cuotas</strong>
+                </div>
+                ` : ''}
+                <div>
+                  <span class="text-gray-500 block">Documento Tributario:</span>
+                  <strong class="text-gray-900">${docType} Electrónica</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- DATOS DE DESPACHO & RECEPTOR -->
+            <div class="bg-white rounded-2xl p-5 border border-gray-200 space-y-3">
+              <h3 class="font-black text-xs uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
+                <i data-lucide="truck" class="w-4 h-4 text-[#B71C1C]"></i> Datos de Entrega y Despacho
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-gray-700">
+                <div>
+                  <span class="text-gray-500 block">Cliente / Contacto:</span>
+                  <strong>${clientName}</strong> ${clientPhone ? `<br><span class="text-gray-500">${clientPhone}</span>` : ''}
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Dirección de Entrega:</span>
+                  <strong>${clientAddress}</strong> ${clientComuna ? `<br><span class="text-gray-500">${clientComuna}</span>` : ''}
+                </div>
+                <div>
+                  <span class="text-gray-500 block">Modalidad de Despacho:</span>
+                  <strong class="text-emerald-700">${shipDetail}</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- DETALLE DE PRODUCTOS ADQUIRIDOS -->
+            ${items.length > 0 ? `
+            <div class="space-y-3">
+              <h3 class="font-black text-xs uppercase tracking-wider text-gray-700">
+                Detalle de Bienes y/o Servicios Adquiridos (${items.length} productos)
+              </h3>
+              <div class="border border-gray-200 rounded-xl divide-y divide-gray-100 overflow-hidden text-xs">
+                ${items.map(item => `
+                  <div class="p-3 bg-white flex justify-between items-center">
+                    <div>
+                      <strong class="text-gray-900">${item.quantity}x</strong> 
+                      <span class="text-gray-700 font-medium">${item.name}</span>
+                    </div>
+                    <span class="font-black text-gray-900">$${(item.total || (item.unitPrice * item.quantity)).toLocaleString('es-CL')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            ` : ''}
+
+            <!-- ACCIONES Y BOTONES -->
+            <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center items-center no-print">
+              <a href="${wspUrl}" target="_blank" class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> Confirmar Despacho por WhatsApp
+              </a>
+
+              <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-xl border border-gray-300 shadow-xs flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="printer" class="w-4 h-4"></i> Imprimir Comprobante
+              </button>
+
+              <a href="catalogo.html" class="w-full sm:w-auto px-6 py-3.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-colors">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i> Seguir Comprando
+              </a>
+            </div>
+
+          </div>
+        `;
+      } 
+      // ========================================================
+      // CASO 2: TRANSACCIÓN RECHAZADA
+      // ========================================================
+      else if (status === 'rejected') {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-200 shadow-xl p-8 sm:p-10 space-y-6 text-center">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto shadow-md">
+              <i data-lucide="x-circle" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+            </div>
+
+            <span class="inline-block text-[11px] font-black tracking-widest text-red-800 uppercase bg-red-50 px-3 py-1 rounded-full border border-red-200">
+              Pago No Autorizado
+            </span>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">
+              Orden de Compra #${safeBuyOrder || 'VL-Pendiente'} Rechazada
+            </h1>
+
+            <p class="text-xs sm:text-sm text-gray-600">
+              La transacción por un monto de <strong>${formattedAmount}</strong> no pudo ser autorizada por su entidad bancaria emisora.
+            </p>
+
+            <div class="bg-red-50/70 p-5 rounded-2xl border border-red-200 text-left text-xs space-y-2.5 text-gray-700">
+              <strong class="font-bold text-[#B71C1C] block text-sm flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i> Las posibles causas de este rechazo son:
+              </strong>
+              <ul class="list-disc list-inside space-y-1 text-gray-600 pl-1 leading-relaxed">
+                <li>Error en el ingreso de los datos de su tarjeta de crédito o débito (fecha y/o código de seguridad CVV).</li>
+                <li>Su tarjeta de crédito o débito no cuenta con saldo o cupo suficiente para el monto de la compra.</li>
+                <li>Tarjeta aún no habilitada en el sistema financiero o restringida para compras por internet.</li>
+                <li>Falla de autenticación en la aplicación de seguridad de su banco (Clave Dinámica / Digipass).</li>
+              </ul>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+              <a href="checkout.html" class="px-6 py-3.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reintentar Pago en el Checkout
+              </a>
+              <a href="https://wa.me/56987907981?text=Hola%20Valle%20Lindo,%20tuve%20un%20inconveniente%20con%20el%20pago%20Webpay%20de%20mi%20pedido%20${safeBuyOrder}" target="_blank" class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> Asistencia por WhatsApp
+              </a>
+            </div>
+          </div>
+        `;
+      }
+      // ========================================================
+      // CASO 3: CANCELADA / ANULADA POR EL USUARIO
+      // ========================================================
+      else if (status === 'aborted') {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-200 shadow-xl p-8 sm:p-10 space-y-6 text-center">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto shadow-md">
+              <i data-lucide="alert-circle" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+            </div>
+
+            <span class="inline-block text-[11px] font-black tracking-widest text-amber-800 uppercase bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              Transacción Anulada
+            </span>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">
+              Pago Cancelado en Webpay
+            </h1>
+
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              La operación <strong>#${safeBuyOrder || 'VL-Pendiente'}</strong> fue cancelada directamente desde el portal de Transbank o ha expirado la sesión. No se realizó ningún cargo a tu cuenta bancaria.
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+              <a href="checkout.html" class="px-6 py-3.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Volver al Checkout y Reintentar
+              </a>
+              <a href="index.html" class="px-6 py-3.5 bg-gray-900 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                Volver al Inicio
+              </a>
+            </div>
+          </div>
+        `;
+      }
+      // ========================================================
+      // CASO 4: ERROR DESCONOCIDO O TIMEOUT
+      // ========================================================
+      else {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-200 shadow-xl p-8 sm:p-10 space-y-6 text-center">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center mx-auto">
+              <i data-lucide="info" class="w-10 h-10"></i>
+            </div>
+
+            <h1 class="text-2xl font-black text-gray-900">Estado de Transacción</h1>
+            <p class="text-xs sm:text-sm text-gray-600">
+              ${errorMessage || 'No se pudo determinar el estado de la transacción o el enlace ha caducado.'}
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+              <a href="checkout.html" class="px-6 py-3.5 bg-[#B71C1C] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                Ir al Checkout
+              </a>
+              <a href="index.html" class="px-6 py-3.5 bg-gray-900 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                Volver al Inicio
+              </a>
+            </div>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -43,20 +43,19 @@ exports.handler = async (event, context) => {
     const rawEnv = (process.env.WEBPAY_ENV || 'INTEGRATION').replace(/^["']|["']$/g, '').trim().toUpperCase();
     const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
 
-    let commerceCode = process.env.WEBPAY_COMMERCE_CODE 
-      ? process.env.WEBPAY_COMMERCE_CODE.replace(/^["']|["']$/g, '').trim() 
-      : (isProduction ? '' : INTEGRATION_COMMERCE_CODE);
+    let commerceCode, apiKeySecret, host;
 
-    let apiKeySecret = process.env.WEBPAY_API_KEY_SECRET 
-      ? process.env.WEBPAY_API_KEY_SECRET.replace(/^["']|["']$/g, '').trim() 
-      : (isProduction ? '' : INTEGRATION_API_KEY_SECRET);
-
-    // Detección automática de seguridad: Si el código de comercio es el oficial de integración de Transbank (597055555532),
-    // debe dirigirse forzosamente al host de integración (webpay3gint), evitando el error 401 por cruce de ambientes.
-    const isIntegrationCommerceCode = commerceCode === INTEGRATION_COMMERCE_CODE;
-    const host = (isProduction && !isIntegrationCommerceCode)
-      ? 'https://webpay3g.transbank.cl'
-      : 'https://webpay3gint.transbank.cl';
+    if (!isProduction) {
+      // En modo INTEGRACIÓN, se usan SIEMPRE las credenciales oficiales de prueba de Transbank
+      commerceCode = INTEGRATION_COMMERCE_CODE;
+      apiKeySecret = INTEGRATION_API_KEY_SECRET;
+      host = 'https://webpay3gint.transbank.cl';
+    } else {
+      // En modo PRODUCCIÓN, se usan las credenciales productivas provistas por Transbank
+      commerceCode = (process.env.WEBPAY_COMMERCE_CODE || '').replace(/^["']|["']$/g, '').trim();
+      apiKeySecret = (process.env.WEBPAY_API_KEY_SECRET || '').replace(/^["']|["']$/g, '').trim();
+      host = 'https://webpay3g.transbank.cl';
+    }
 
     if (!commerceCode || !apiKeySecret) {
       return {

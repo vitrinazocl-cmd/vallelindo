@@ -11,18 +11,17 @@ exports.handler = async (event, context) => {
   const rawEnv = (process.env.WEBPAY_ENV || 'INTEGRATION').replace(/^["']|["']$/g, '').trim().toUpperCase();
   const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
 
-  let commerceCode = process.env.WEBPAY_COMMERCE_CODE 
-    ? process.env.WEBPAY_COMMERCE_CODE.replace(/^["']|["']$/g, '').trim() 
-    : (isProduction ? '' : INTEGRATION_COMMERCE_CODE);
+  let commerceCode, apiKeySecret, host;
 
-  let apiKeySecret = process.env.WEBPAY_API_KEY_SECRET 
-    ? process.env.WEBPAY_API_KEY_SECRET.replace(/^["']|["']$/g, '').trim() 
-    : (isProduction ? '' : INTEGRATION_API_KEY_SECRET);
-
-  const isIntegrationCommerceCode = commerceCode === INTEGRATION_COMMERCE_CODE;
-  const host = (isProduction && !isIntegrationCommerceCode)
-    ? 'https://webpay3g.transbank.cl'
-    : 'https://webpay3gint.transbank.cl';
+  if (!isProduction) {
+    commerceCode = INTEGRATION_COMMERCE_CODE;
+    apiKeySecret = INTEGRATION_API_KEY_SECRET;
+    host = 'https://webpay3gint.transbank.cl';
+  } else {
+    commerceCode = (process.env.WEBPAY_COMMERCE_CODE || '').replace(/^["']|["']$/g, '').trim();
+    apiKeySecret = (process.env.WEBPAY_API_KEY_SECRET || '').replace(/^["']|["']$/g, '').trim();
+    host = 'https://webpay3g.transbank.cl';
+  }
 
   // Base URL para redirección al frontend
   const origin = event.headers['origin'] || 

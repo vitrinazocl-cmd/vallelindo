@@ -8,20 +8,30 @@ const INTEGRATION_API_KEY_SECRET = '579B532A7440BB0C9079DED94D31EA1615BACEB56610
 
 exports.handler = async (event, context) => {
   // Configuración de Ambiente
+  const tokenWs = params.token_ws;
+  const tbkToken = params.TBK_TOKEN;
+  const tbkOrdenCompra = params.TBK_ORDEN_COMPRA;
+  const tbkIdSesion = params.TBK_ID_SESION;
+
   const rawEnv = (process.env.WEBPAY_ENV || 'INTEGRATION').replace(/^["']|["']$/g, '').trim().toUpperCase();
   const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
 
-  let commerceCode, apiKeySecret, host;
+  // Si el token recibido comienza con '01ab' (prefijo oficial de tokens de integración de Transbank)
+  // o si el ambiente no es producción, se usan SIEMPRE las credenciales de integración de Transbank.
+  const isIntegrationToken = (tokenWs && tokenWs.startsWith('01ab')) || (tbkToken && tbkToken.startsWith('01ab'));
+  const useIntegration = isIntegrationToken || !isProduction;
 
-  if (!isProduction) {
-    commerceCode = INTEGRATION_COMMERCE_CODE;
-    apiKeySecret = INTEGRATION_API_KEY_SECRET;
-    host = 'https://webpay3gint.transbank.cl';
-  } else {
-    commerceCode = (process.env.WEBPAY_COMMERCE_CODE || '').replace(/^["']|["']$/g, '').trim();
-    apiKeySecret = (process.env.WEBPAY_API_KEY_SECRET || '').replace(/^["']|["']$/g, '').trim();
-    host = 'https://webpay3g.transbank.cl';
-  }
+  const commerceCode = useIntegration 
+    ? INTEGRATION_COMMERCE_CODE 
+    : (process.env.WEBPAY_COMMERCE_CODE || '').replace(/^["']|["']$/g, '').trim();
+
+  const apiKeySecret = useIntegration 
+    ? INTEGRATION_API_KEY_SECRET 
+    : (process.env.WEBPAY_API_KEY_SECRET || '').replace(/^["']|["']$/g, '').trim();
+
+  const host = useIntegration 
+    ? 'https://webpay3gint.transbank.cl' 
+    : 'https://webpay3g.transbank.cl';
 
   // Base URL para redirección al frontend
   const origin = event.headers['origin'] || 

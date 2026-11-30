@@ -41,7 +41,7 @@ exports.handler = async (event, context) => {
 
     // Configuración de Ambiente (Producción vs Integración)
     const rawEnv = (process.env.WEBPAY_ENV || 'INTEGRATION').replace(/^["']|["']$/g, '').trim().toUpperCase();
-    const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
+    const isProduction = (rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION') && !payload.isIntegration;
 
     let commerceCode, apiKeySecret, host;
 

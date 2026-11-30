@@ -40,11 +40,23 @@ exports.handler = async (event, context) => {
     }
 
     // Configuración de Ambiente (Producción vs Integración)
-    const env = process.env.WEBPAY_ENV || 'INTEGRATION';
-    const isProduction = env.toUpperCase() === 'PRODUCTION';
+    const rawEnv = (process.env.WEBPAY_ENV || 'INTEGRATION').replace(/^["']|["']$/g, '').trim().toUpperCase();
+    const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
 
-    const commerceCode = process.env.WEBPAY_COMMERCE_CODE || (isProduction ? '' : INTEGRATION_COMMERCE_CODE);
-    const apiKeySecret = process.env.WEBPAY_API_KEY_SECRET || (isProduction ? '' : INTEGRATION_API_KEY_SECRET);
+    let commerceCode = process.env.WEBPAY_COMMERCE_CODE 
+      ? process.env.WEBPAY_COMMERCE_CODE.replace(/^["']|["']$/g, '').trim() 
+      : (isProduction ? '' : INTEGRATION_COMMERCE_CODE);
+
+    let apiKeySecret = process.env.WEBPAY_API_KEY_SECRET 
+      ? process.env.WEBPAY_API_KEY_SECRET.replace(/^["']|["']$/g, '').trim() 
+      : (isProduction ? '' : INTEGRATION_API_KEY_SECRET);
+
+    // Detección automática de seguridad: Si el código de comercio es el oficial de integración de Transbank (597055555532),
+    // debe dirigirse forzosamente al host de integración (webpay3gint), evitando el error 401 por cruce de ambientes.
+    const isIntegrationCommerceCode = commerceCode === INTEGRATION_COMMERCE_CODE;
+    const host = (isProduction && !isIntegrationCommerceCode)
+      ? 'https://webpay3g.transbank.cl'
+      : 'https://webpay3gint.transbank.cl';
 
     if (!commerceCode || !apiKeySecret) {
       return {
@@ -55,10 +67,6 @@ exports.handler = async (event, context) => {
         })
       };
     }
-
-    const host = isProduction
-      ? 'https://webpay3g.transbank.cl'
-      : 'https://webpay3gint.transbank.cl';
 
     // Determinar la URL de retorno si no viene especificada
     let finalReturnUrl = returnUrl;
@@ -90,13 +98,19 @@ exports.handler = async (event, context) => {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error('Error de Transbank Webpay create:', data);
+      console.error('Error de Transbank Webpay create:', response.status, data);
+      let errorMsg = data.error_message || 'Error al iniciar transacción en Webpay Plus';
+      if (response.status === 401) {
+        errorMsg = 'Transbank rechazó la autenticación (401 Not Authorized). Verifique que su código de comercio y llave secreta correspondan exactamente al ambiente (' + (host.includes('int') ? 'Integración' : 'Producción') + ') y que no contengan espacios adicionales.';
+      }
       return {
         statusCode: response.status,
         headers,
         body: JSON.stringify({
-          error: data.error_message || 'Error al iniciar transacción en Webpay Plus',
-          details: data
+          error: errorMsg,
+          details: data,
+          hostUsed: host,
+          codePrefix: commerceCode ? commerceCode.slice(0, 4) + '...' : null
         })
       };
     }

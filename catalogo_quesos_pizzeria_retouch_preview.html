@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Oficial de Retoque Fotográfico E-Commerce | Quesos & Pizzería Valle Lindo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .checkerboard {
+      background-color: #f8fafc;
+      background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+                        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+                        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+    .pure-white {
+      background-color: #FFFFFF !important;
+      background-image: none !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-20">
+
+  <!-- TOP HEADER -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20">
+            DIRECCIÓN DE FOTOGRAFÍA & RETOQUE SENIOR
+          </span>
+          <span class="text-xs text-slate-400">Master Canvas 3000 x 3000 px (#FFFFFF)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+          Optimización Visual para Retail Digital: Quesos & Pizzería
+        </h1>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button id="bgToggleBtn" onclick="toggleCheckerboard()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-2">
+          <span>Modo Fondo:</span>
+          <span id="bgStatus" class="text-amber-400 font-bold">Blanco Puro Estudio</span>
+        </button>
+        <a href="catalogo.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#B71C1C] hover:bg-red-700 text-white shadow-lg shadow-red-950 transition-all">
+          Ver Catálogo Web Live
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTROL & AUDIT BAR -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xl">🧀</div>
+        <div>
+          <div class="text-xs text-slate-400 font-medium">Categoría Quesos</div>
+          <div class="text-lg font-bold text-white">17 SKUs Optimizados</div>
+        </div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">🍕</div>
+        <div>
+          <div class="text-xs text-slate-400 font-medium">Categoría Pizzería</div>
+          <div class="text-lg font-bold text-white">9 SKUs Optimizados</div>
+        </div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-xl">🥩</div>
+        <div>
+          <div class="text-xs text-slate-400 font-medium">Categoría Carnes</div>
+          <div class="text-lg font-bold text-emerald-400">12 SKUs Intactos (100%)</div>
+        </div>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-xl">✨</div>
+        <div>
+          <div class="text-xs text-slate-400 font-medium">E-Commerce Standard</div>
+          <div class="text-lg font-bold text-purple-300">Sombras & Color Grading</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GALLERY -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 space-y-12 mt-6">
+    
+    <!-- CATEGORÍA QUESOS -->
+    <section>
+      <div class="flex items-center justify-between pb-3 mb-6 border-b border-amber-500/30">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🧀</span>
+          <div>
+            <h2 class="text-xl font-extrabold text-amber-300 tracking-tight">CATEGORÍA QUESOS & LÁCTEOS ARTESANALES (17 PRODUCTOS)</h2>
+            <p class="text-xs text-slate-400">Aislamiento por IA, remoción de ruido de empaque, sombras de contacto suaves y realce de textura láctea.</p>
+          </div>
+        </div>
+        <span class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-bold">17 / 17 Master Studio</span>
+      </div>
+
+      <div id="quesosGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- Generado dinámicamente -->
+      </div>
+    </section>
+
+    <!-- CATEGORÍA PIZZERÍA -->
+    <section>
+      <div class="flex items-center justify-between pb-3 mb-6 border-b border-emerald-500/30">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🍕</span>
+          <div>
+            <h2 class="text-xl font-extrabold text-emerald-300 tracking-tight">CATEGORÍA PIZZERÍA & INGREDIENTES GASTRONÓMICOS (9 PRODUCTOS)</h2>
+            <p class="text-xs text-slate-400">Calibración cromática en salsas Pomarola, orégano premium en hojas seleccionadas, mozzarella gastronómica y embutidos curados.</p>
+          </div>
+        </div>
+        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-bold">9 / 9 Master Studio</span>
+      </div>
+
+      <div id="pizzeriaGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <!-- Generado dinámicamente -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const TARGET_PRODUCTS = [
+      // QUESOS
+      {
+        id: "prod-catalogo-general-muestrario",
+        name: "Catálogo General Valle Lindo & Degustación Mayorista",
+        category: "quesos",
+        sku: "CAT-GEN-001",
+        price: "$0",
+        unit: "Muestrario Comercial",
+        file: "prod-catalogo-general-muestrario.jpg",
+        notes: "Composición de producto mayorista con ángulo institucional, recorte neutro y balance de blancos puro."
+      },
+      {
+        id: "prod-queso-llanero-barra",
+        name: "Queso Llanero Artesanal por Barra",
+        category: "quesos",
+        sku: "QUESO-LLAN-BARRA",
+        price: "$5.490 / kg",
+        unit: "Barra sellada al vacío",
+        file: "prod-queso-llanero-barra.jpg",
+        notes: "Retoque publicitario de corteza, iluminación lateral suave de estudio, eliminación de reflejos de plástico."
+      },
+      {
+        id: "prod-queso-llanero-kilo",
+        name: "Queso Llanero Formato Kilo Sellado",
+        category: "quesos",
+        sku: "QUESO-LLAN-1K",
+        price: "$5.990",
+        unit: "Bloque 1 kg sellado",
+        file: "prod-queso-llanero-kilo.jpg",
+        notes: "Centrado óptico con sombra de doble capa (contacto 110 alpha + oclusión ambiental dispersa)."
+      },
+      {
+        id: "prod-queso-guayanes",
+        name: "Queso Guayanés Artesanal Cremoso",
+        category: "quesos",
+        sku: "QUESO-GUAY-KG",
+        price: "$6.490 / kg",
+        unit: "Pieza artesanal",
+        file: "prod-queso-guayanes.jpg",
+        notes: "Realce de textura hilada y húmeda característica, preservando el volumen esférico natural."
+      },
+      {
+        id: "prod-queso-mano-arepero",
+        name: "Queso de Mano Arepero Artesanal",
+        category: "quesos",
+        sku: "QUESO-MANO-AREP",
+        price: "$4.990 / pqte",
+        unit: "Ruedas tradicionales",
+        file: "prod-queso-mano-arepero.jpg",
+        notes: "Segmentación de bordes limpios sin artefactos de fondo de volante, renderizado en 3000x3000px."
+      },
+      {
+        id: "prod-queso-mano-cachapero",
+        name: "Queso de Mano Cachapero Rueda Grande",
+        category: "quesos",
+        sku: "QUESO-MANO-CACH",
+        price: "$5.890 / pqte",
+        unit: "Ruedas formato grande",
+        file: "prod-queso-mano-cachapero.jpg",
+        notes: "Escalado simétrico de retail, iluminación calibrada a 5500K y sombra de suelo ultra realista."
+      },
+      {
+        id: "prod-queso-de-ano",
+        name: "Queso de Año Madurado Intenso",
+        category: "quesos",
+        sku: "QUESO-ANO-KG",
+        price: "$8.490 / kg",
+        unit: "Pieza madurada al vacío",
+        file: "prod-queso-de-ano.jpg",
+        notes: "Contraste en corteza añejada y grano seco, realce de tonos dorados apetitosos para e-commerce."
+      },
+      {
+        id: "prod-queso-madurado-premium",
+        name: "Queso Madurado Selección Especial",
+        category: "quesos",
+        sku: "QUESO-MAD-PREM",
+        price: "$7.990 / kg",
+        unit: "Corte gourmet",
+        file: "prod-queso-madurado-premium.jpg",
+        notes: "Aislamiento neuronal rembg de alta resolución, eliminación total de degradados de catálogo impreso."
+      },
+      {
+        id: "prod-queso-gouda-santa-barbara",
+        name: "Queso Gouda Barra Tradicional",
+        category: "quesos",
+        sku: "QUESO-GOUDA-SB",
+        price: "$6.290 / kg",
+        unit: "Barra ~3 kg",
+        file: "prod-queso-gouda-santa-barbara.jpg",
+        notes: "Equilibrio cromático del packaging rojo/dorado de Santa Bárbara, nitidez +25% en etiquetas."
+      },
+      {
+        id: "prod-queso-mantecoso-valdivia",
+        name: "Queso Mantecoso Tradicional",
+        category: "quesos",
+        sku: "QUESO-MANT-VALD",
+        price: "$6.990 / kg",
+        unit: "Pieza Valdiviana",
+        file: "prod-queso-mantecoso-valdivia.jpg",
+        notes: "Ajuste de saturación láctea natural y recorte preciso de silueta sin franjas residuales."
+      },
+      {
+        id: "prod-queso-mozzarella-barra-pampa",
+        name: "Queso Mozzarella en Barra Pampa Cheese",
+        category: "quesos",
+        sku: "PIZ-MOZZ-PAMPA",
+        price: "$5.890 / kg",
+        unit: "Barra sellada profesional",
+        file: "prod-queso-mozzarella-barra-pampa.jpg",
+        notes: "Verticalidad y proporciones comerciales exactas, corrección de perspectiva y realce de sellos."
+      },
+      {
+        id: "prod-queso-mozzarella-barra-1k",
+        name: "Queso Mozzarella Barra Formato 1 kg",
+        category: "quesos",
+        sku: "QUESO-MOZZ-1K",
+        price: "$5.990",
+        unit: "Barra 1 kg (Caja 4 kg)",
+        file: "prod-queso-mozzarella-barra-1k.jpg",
+        notes: "Enfoque nítido en el packaging minorista y sombra de sustentación elíptica difusa."
+      },
+      {
+        id: "prod-queso-gouda-sucedaneo-barra",
+        name: "Queso Gouda Sucedáneo Económico",
+        category: "quesos",
+        sku: "QUESO-SUCED-GOUDA",
+        price: "$4.490 / kg",
+        unit: "Barra 3.2 kg",
+        file: "prod-queso-gouda-sucedaneo-barra.jpg",
+        notes: "Segmentación limpia desde catálogo Pizzería página 5, fondo blanco inmaculado #FFFFFF."
+      },
+      {
+        id: "prod-natillas-santa-barbara",
+        name: "Natillas Tradicionales Venezolanas",
+        category: "quesos",
+        sku: "LAC-NATILLA-SB",
+        price: "$2.990",
+        unit: "Pote sellado 250g",
+        file: "prod-natillas-santa-barbara.jpg",
+        notes: "Preservación del brillo blanco perlado del envase, sin sobreexposición en los brillos de tapa."
+      },
+      {
+        id: "prod-suero-criollo-santa-barbara",
+        name: "Suero Criollo Cremoso Llanero",
+        category: "quesos",
+        sku: "LAC-SUERO-SB",
+        price: "$2.490",
+        unit: "Botella 500ml",
+        file: "prod-suero-criollo-santa-barbara.jpg",
+        notes: "Corrección de geometría de botella, limpieza de sombras duras y sombra de estudio suave."
+      },
+      {
+        id: "prod-mantequilla-santa-barbara",
+        name: "Mantequilla con Sal 100% Leche Bovina",
+        category: "quesos",
+        sku: "LAC-MANT-SB",
+        price: "$2.890",
+        unit: "Pote 250g",
+        file: "prod-mantequilla-santa-barbara.jpg",
+        notes: "Intensificación de tonalidades amarillas doradas apetitosas, contraste de tipografía nítida."
+      },
+      {
+        id: "prod-tequenos-artesanales-20u",
+        name: "Tequeños Artesanales de Queso",
+        category: "quesos",
+        sku: "CONG-TEQ-20U",
+        price: "$6.990",
+        unit: "Bandeja 20 Unidades",
+        file: "prod-tequenos-artesanales-20u.jpg",
+        notes: "Textura crujiente visible en masa cruda/ultracongelada, realce de relieves y pliegues artesanales."
+      },
+
+      // PIZZERÍA
+      {
+        id: "prod-queso-granulado-2k",
+        name: "Queso Granulado Hebras Bolsa 2 kg",
+        category: "pizzeria",
+        sku: "PIZ-GRAN-2K",
+        price: "$11.490",
+        unit: "Bolsa profesional 2 kg",
+        file: "prod-queso-granulado-2k.jpg",
+        notes: "Aislamiento milimétrico de la bolsa con hebras de queso visibles, preservando el volumen volumétrico."
+      },
+      {
+        id: "prod-salame-preferida-16k",
+        name: "Salame Premium Curación Natural",
+        category: "pizzeria",
+        sku: "PIZ-SALAME-16K",
+        price: "$14.990",
+        unit: "Pieza entera 1.6 kg",
+        file: "prod-salame-preferida-16k.jpg",
+        notes: "Acentuación del veteado graso y tono rubí curado, contraste selectivo de empaque La Preferida."
+      },
+      {
+        id: "prod-kit-pizzerias-asesoria",
+        name: "Catálogo & Asesoría Especial Pizzerías",
+        category: "pizzeria",
+        sku: "PIZ-ASESORIA-001",
+        price: "$0",
+        unit: "Pack Digital & Muestras",
+        file: "prod-kit-pizzerias-asesoria.jpg",
+        notes: "Presentación corporativa multiproducto balanceada sobre plano blanco infinito."
+      },
+      {
+        id: "prod-mozzarella-president-pizza",
+        name: "Queso Mozzarella Président Gourmet",
+        category: "pizzeria",
+        sku: "PIZ-MOZZ-PRES",
+        price: "$6.490 / kg",
+        unit: "Barra gastronómica Président",
+        file: "prod-mozzarella-president-pizza.jpg",
+        notes: "Fondo blanco puro, eliminación del recuadro del flyer original de pizzería página 3."
+      },
+      {
+        id: "prod-pepperoni-pf-850g",
+        name: "Pepperoni Laminado Pizza Sabor Intenso",
+        category: "pizzeria",
+        sku: "PIZ-PEPP-PF",
+        price: "$8.990",
+        unit: "Paquete laminado 850g",
+        file: "prod-pepperoni-pf-850g.jpg",
+        notes: "Retoque publicitario de saturación en láminas rojizas, eliminando brillos grasos excesivos."
+      },
+      {
+        id: "prod-salsa-tomate-pomarola-1k",
+        name: "Salsa Pomarola Pizza Sauce (1 kg)",
+        category: "pizzeria",
+        sku: "PIZ-SALSA-1K",
+        price: "$2.990",
+        unit: "Bolsa sellada 1 kg",
+        file: "prod-salsa-tomate-pomarola-1k.jpg",
+        notes: "Segmentación individual dividida desde página 8, calibración de rojos Pomarola a estándar retail."
+      },
+      {
+        id: "prod-salsa-tomate-pomarola-3k",
+        name: "Salsa Pomarola Pizza Sauce Grande (3 kg)",
+        category: "pizzeria",
+        sku: "PIZ-SALSA-3K",
+        price: "$6.690",
+        unit: "Bolsa gastronómica 3 kg",
+        file: "prod-salsa-tomate-pomarola-3k.jpg",
+        notes: "Encuadre proporcional más robusto respecto a la versión 1k, nitidez máxima en texto de ingredientes."
+      },
+      {
+        id: "prod-oregano-premium-500g",
+        name: "Orégano Seleccionado Premium (500 g)",
+        category: "pizzeria",
+        sku: "PIZ-OREGANO-500G",
+        price: "$3.890",
+        unit: "Bolsa 500 g",
+        file: "prod-oregano-premium-500g.jpg",
+        notes: "Realce de partículas y tonos verdes herbales frescos, aislamiento limpio sin halos residuales."
+      },
+      {
+        id: "prod-oregano-premium-1k",
+        name: "Orégano Seleccionado Premium Grande (1 kg)",
+        category: "pizzeria",
+        sku: "PIZ-OREGANO-1K",
+        price: "$6.990",
+        unit: "Bolsa gastronómica 1 kg",
+        file: "prod-oregano-premium-1k.jpg",
+        notes: "Enfoque granular fino en hojas trituradas secas, sombra difusa y centrado geométrico perfecto."
+      }
+    ];
+
+    let isCheckerboard = false;
+
+    function toggleCheckerboard() {
+      isCheckerboard = !isCheckerboard;
+      const containers = document.querySelectorAll('.prod-img-box');
+      const btnStatus = document.getElementById('bgStatus');
+      
+      containers.forEach(c => {
+        if (isCheckerboard) {
+          c.classList.remove('pure-white');
+          c.classList.add('checkerboard');
+        } else {
+          c.classList.remove('checkerboard');
+          c.classList.add('pure-white');
+        }
+      });
+
+      btnStatus.textContent = isCheckerboard ? "Damero Transparencia (Alpha)" : "Blanco Puro Estudio (#FFFFFF)";
+      btnStatus.className = isCheckerboard ? "text-purple-400 font-bold" : "text-amber-400 font-bold";
+    }
+
+    function createProductCard(p) {
+      return `
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl overflow-hidden shadow-xl hover:border-slate-500 transition-all flex flex-col group">
+          <!-- Image Box con 3000x3000px asset -->
+          <div class="prod-img-box pure-white aspect-square relative p-4 flex items-center justify-center overflow-hidden border-b border-slate-700/60 transition-colors">
+            <span class="absolute top-2.5 left-2.5 bg-slate-900/90 backdrop-blur text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-white/10 z-10">
+              ${p.sku}
+            </span>
+            <img 
+              src="assets/products/clean/${p.file}" 
+              alt="${p.name}" 
+              class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out" 
+              loading="lazy"
+            />
+          </div>
+
+          <!-- Technical & Retail Specs -->
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] text-amber-400 font-bold uppercase tracking-wider mb-1">${p.unit}</div>
+              <h3 class="text-sm font-bold text-white group-hover:text-amber-300 transition-colors leading-snug">
+                ${p.name}
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-2 leading-relaxed bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/40">
+                ${p.notes}
+              </p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium font-mono">3000x3000px RGB</span>
+              <span class="text-sm font-extrabold text-emerald-400">${p.price}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrids() {
+      const quesos = TARGET_PRODUCTS.filter(p => p.category === 'quesos');
+      const pizzeria = TARGET_PRODUCTS.filter(p => p.category === 'pizzeria');
+
+      document.getElementById('quesosGrid').innerHTML = quesos.map(createProductCard).join('');
+      document.getElementById('pizzeriaGrid').innerHTML = pizzeria.map(createProductCard).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderGrids);
+  </script>
+</body>
+</html>

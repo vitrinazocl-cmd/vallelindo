@@ -37,6 +37,7 @@ test_halves/
 !cliente.html
 !cotizacion.html
 !producto.html
+!catalogo_quesos_pizzeria_retouch_preview.html
 *.tmp
 preview_*.png
 test_*.jpg
@@ -66,3 +67,11 @@ palmita_*.jpg
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Scratch scripts y temporales de testing
+scratch/
+/video.mp4
+/logo_transbank_130x59.png
+/logo_transbank_blanco_130x59.png
+
+

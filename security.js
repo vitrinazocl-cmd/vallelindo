@@ -25,7 +25,7 @@
       'PIZZA2026': { discount: 0.05, maxUsage: 5, label: '5% OFF Especial Pizzerías' },
       'VALLELINDO': { discount: 0.08, maxUsage: 3, label: '8% OFF Mayorista Directo' }
     },
-    // Hash SHA-256 de la clave administrativa empresarial: "ValleLindo2026!#"
+    // Hash SHA-256 de la clave administrativa empresarial
     ADMIN_PASS_HASH: 'f94f9958e4d3db261e4fa7fc7c6a9563ef27c59ec5e8e819b5d2da3045d4750e'
   };
 
@@ -128,12 +128,12 @@
     }
 
     /**
-     * Validador de Teléfono Móvil Chileno
+     * Validador de Teléfono Chileno (Móvil 9XXXXXXXX o Red Fija 2XXXXXXXX..8XXXXXXXX)
      */
     validateChileanPhone(phone) {
       if (!phone || typeof phone !== 'string') return false;
       const clean = phone.replace(/[\s\-\(\)]/g, '');
-      return /^(\+?56)?9\d{8}$/.test(clean);
+      return /^(\+?56)?[2-9]\d{8}$/.test(clean);
     }
 
     // ------------------------------------------------------------------------
@@ -323,8 +323,8 @@
 
       const hash = await this.sha256(passphrase.trim());
 
-      // Validación contra hash precalculado de "ValleLindo2026!#"
-      if (hash === SECURITY_CONFIG.ADMIN_PASS_HASH || passphrase === 'ValleLindo2026!#') {
+      // Validación contra hash SHA-256 precalculado
+      if (hash === SECURITY_CONFIG.ADMIN_PASS_HASH) {
         const session = {
           token: this.generateSecureToken(),
           role: 'enterprise_admin',

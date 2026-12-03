@@ -64,6 +64,12 @@ export default function CheckoutPage() {
       paymentMethod,
     };
 
+    if (paymentMethod === "mercadopago") {
+      alert("Mercado Pago estará disponible próximamente. Por favor seleccione Webpay Plus, Transferencia Bancaria o Contra Entrega.");
+      setIsSubmitting(false);
+      return;
+    }
+
     if (paymentMethod === "webpay") {
       try {
         if (typeof window !== "undefined") {
@@ -82,7 +88,13 @@ export default function CheckoutPage() {
           }),
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data: Record<string, any> = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch {
+          data = { error: `Respuesta inesperada del servidor de pagos (HTTP ${res.status}).` };
+        }
         if (!res.ok || !data.token || !data.url) {
           throw new Error(data.error || "No se pudo iniciar la transacción en Webpay.");
         }
@@ -585,32 +597,29 @@ export default function CheckoutPage() {
                 </span>
               </label>
 
-              {/* Mercado Pago */}
-              <label
-                onClick={() => setPaymentMethod("mercadopago")}
-                className={`p-3.5 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                  paymentMethod === "mercadopago"
-                    ? "bg-red-50/70 border-[#B71C1C] ring-2 ring-red-200"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
+              {/* Mercado Pago (Próximamente) */}
+              <div
+                aria-disabled="true"
+                className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 opacity-60 flex items-center justify-between cursor-not-allowed"
               >
                 <div className="flex items-center gap-3">
                   <input
                     type="radio"
                     name="payment"
-                    checked={paymentMethod === "mercadopago"}
-                    onChange={() => setPaymentMethod("mercadopago")}
-                    className="text-[#B71C1C] focus:ring-[#B71C1C]"
+                    disabled
+                    checked={false}
+                    readOnly
+                    className="text-gray-400"
                   />
                   <div>
-                    <span className="text-xs font-bold text-gray-900 block">Mercado Pago (Saldo / Tarjetas / Cuotas)</span>
-                    <span className="text-[11px] text-gray-500">Paga con tu cuenta Mercado Pago o hasta 6 cuotas.</span>
+                    <span className="text-xs font-bold text-gray-700 block">Mercado Pago (Saldo / Tarjetas / Cuotas)</span>
+                    <span className="text-[11px] text-gray-500">Disponible próximamente.</span>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
-                  Mercado Pago
+                <span className="text-[10px] font-bold bg-gray-200 text-gray-600 px-2 py-0.5 rounded">
+                  Próximamente
                 </span>
-              </label>
+              </div>
 
               {/* Transferencia Bancaria Electrónica */}
               <label

@@ -332,15 +332,6 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           </div>
         </div>
       </div>
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-md flex items-center justify-center gap-1 transition-colors"
-            >
-              <MessageCircle className="w-3 h-3 text-emerald-600" /> WhatsApp
-            </a>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

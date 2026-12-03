@@ -131,38 +131,56 @@
         return dateStr;
       }
 
-      const safeBuyOrder = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(buyOrder) : buyOrder;
-      const safeAuthCode = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(authCode) : authCode;
-      const safeCardNumber = typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(cardNumber) : cardNumber;
-      const formattedAmount = '$' + amount.toLocaleString('es-CL');
-      const formattedDate = formatTransactionDate(rawDate);
-      const paymentTypeTitle = getPaymentTypeName(paymentTypeCode, shares);
+      const esc = (v) => (typeof SecurityGuard !== 'undefined' ? SecurityGuard.escapeHTML(String(v ?? '')) : String(v ?? ''));
+      const safeBuyOrder = esc(buyOrder);
+      const safeAuthCode = esc(authCode);
+      const safeCardNumber = esc(cardNumber);
+      const safeErrorMessage = esc(errorMessage);
+      const formattedAmount = '$' + (Number.isFinite(amount) ? amount : 0).toLocaleString('es-CL');
+      const formattedDate = esc(formatTransactionDate(rawDate));
+      const paymentTypeTitle = esc(getPaymentTypeName(paymentTypeCode, shares));
 
       // ========================================================
-      // CASO 1: TRANSACCIÓN APROBADA
+      // CASO 1: TRANSACCIÓN APROBADA (requiere orden, código de autorización y monto válido)
       // ========================================================
-      if (status === 'approved') {
+      if (status === 'approved' && buyOrder && authCode && Number.isFinite(amount) && amount > 0) {
         // Limpiar el carrito de compras una vez confirmado el pago
         if (typeof Cart !== 'undefined') {
           Cart.clear();
         }
 
-        const clientName = pendingOrder?.clientName || 'Cliente';
-        const clientPhone = pendingOrder?.clientPhone || '';
-        const clientEmail = pendingOrder?.clientEmail || '';
-        const clientAddress = pendingOrder?.clientAddress || 'Dirección registrada';
-        const clientComuna = pendingOrder?.clientComuna || '';
-        const docType = pendingOrder?.docType || 'BOLETA';
-        const shipDetail = pendingOrder?.shipDetail || 'Despacho acordado';
-        const items = pendingOrder?.items || [];
+        const rawClientName = pendingOrder?.clientName || 'Cliente';
+        const rawClientPhone = pendingOrder?.clientPhone || '';
+        const rawClientAddress = pendingOrder?.clientAddress || 'Dirección registrada';
+        const rawClientComuna = pendingOrder?.clientComuna || '';
+        const rawDocType = pendingOrder?.docType || 'BOLETA';
+        const rawClientRut = pendingOrder?.clientRut || '';
+        const rawClientRazonSocial = pendingOrder?.clientRazonSocial || '';
+        const rawClientGiro = pendingOrder?.clientGiro || '';
+        const rawShipDetail = pendingOrder?.shipDetail || 'Despacho acordado';
+        const items = Array.isArray(pendingOrder?.items) ? pendingOrder.items : [];
+
+        const clientName = esc(rawClientName);
+        const clientPhone = esc(rawClientPhone);
+        const clientAddress = esc(rawClientAddress);
+        const clientComuna = esc(rawClientComuna);
+        const docType = esc(rawDocType);
+        const clientRut = esc(rawClientRut);
+        const clientRazonSocial = esc(rawClientRazonSocial);
+        const clientGiro = esc(rawClientGiro);
+        const shipDetail = esc(rawShipDetail);
 
         // Generar enlace WhatsApp con confirmación oficial
-        const wspMessage = `¡Hola Valle Lindo! Acabo de pagar exitosamente mi orden Webpay *#${safeBuyOrder}* por un total de *${formattedAmount}*.\n` +
-          `• Código de Autorización Transbank: *${safeAuthCode}*\n` +
-          `• Medio: ${paymentTypeTitle} (Terminada en ${safeCardNumber})\n` +
-          `• Cliente: ${clientName} (${clientPhone})\n` +
-          `• Despacho: ${shipDetail} en ${clientAddress}, ${clientComuna}.\n` +
-          `• Documento: ${docType} Electrónica.\n` +
+        const facturaLine = rawDocType === 'FACTURA' && rawClientRut
+          ? `• Facturación: RUT ${rawClientRut}${rawClientRazonSocial ? ' | ' + rawClientRazonSocial : ''}${rawClientGiro ? ' | Giro: ' + rawClientGiro : ''}\n`
+          : '';
+        const wspMessage = `¡Hola Valle Lindo! Acabo de pagar exitosamente mi orden Webpay *#${buyOrder}* por un total de *${formattedAmount}*.\n` +
+          `• Código de Autorización Transbank: *${authCode}*\n` +
+          `• Medio: ${getPaymentTypeName(paymentTypeCode, shares)} (Terminada en ${cardNumber || '----'})\n` +
+          `• Cliente: ${rawClientName}${rawClientPhone ? ' (' + rawClientPhone + ')' : ''}\n` +
+          `• Despacho: ${rawShipDetail} en ${rawClientAddress}${rawClientComuna ? ', ' + rawClientComuna : ''}.\n` +
+          `• Documento: ${rawDocType} Electrónica.\n` +
+          facturaLine +
           `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`;
         const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
 
@@ -200,7 +218,7 @@
                 <div>
                   <span class="text-gray-500 block">Código de Autorización:</span>
                   <strong class="font-mono text-emerald-700 text-sm font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block">
-                    ${safeAuthCode || '123456'}
+                    ${safeAuthCode}
                   </strong>
                 </div>
                 <div>
@@ -227,7 +245,8 @@
                 ` : ''}
                 <div>
                   <span class="text-gray-500 block">Documento Tributario:</span>
-                  <strong class="text-gray-900">${docType} Electrónica</strong>
+                  <strong class="text-gray-900">${docType} Electrónica${clientRut ? ` (RUT: ${clientRut})` : ''}</strong>
+                  ${clientRazonSocial ? `<span class="block text-[11px] text-gray-500">${clientRazonSocial}${clientGiro ? ' • ' + clientGiro : ''}</span>` : ''}
                 </div>
               </div>
             </div>
@@ -263,10 +282,10 @@
                 ${items.map(item => `
                   <div class="p-3 bg-white flex justify-between items-center">
                     <div>
-                      <strong class="text-gray-900">${item.quantity}x</strong> 
-                      <span class="text-gray-700 font-medium">${item.name}</span>
+                      <strong class="text-gray-900">${Number(item.quantity) || 1}x</strong> 
+                      <span class="text-gray-700 font-medium">${esc(item.name)}</span>
                     </div>
-                    <span class="font-black text-gray-900">$${(item.total || (item.unitPrice * item.quantity)).toLocaleString('es-CL')}</span>
+                    <span class="font-black text-gray-900">$${(Number(item.total || (item.unitPrice * item.quantity)) || 0).toLocaleString('es-CL')}</span>
                   </div>
                 `).join('')}
               </div>
@@ -370,7 +389,40 @@
         `;
       }
       // ========================================================
-      // CASO 4: ERROR DESCONOCIDO O TIMEOUT
+      // CASO 3B: SESIÓN EXPIRADA (TIMEOUT EN WEBPAY)
+      // ========================================================
+      else if (status === 'timeout') {
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-gray-200 shadow-xl p-8 sm:p-10 space-y-6 text-center">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto shadow-md">
+              <i data-lucide="clock" class="w-10 h-10 sm:w-12 sm:h-12"></i>
+            </div>
+
+            <span class="inline-block text-[11px] font-black tracking-widest text-amber-800 uppercase bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+              Sesión Expirada
+            </span>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">
+              Tiempo de Pago Expirado en Webpay
+            </h1>
+
+            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+              La sesión de pago para la orden <strong>#${safeBuyOrder || 'VL-Pendiente'}</strong> excedió el tiempo máximo de inactividad en Transbank (10 minutos). No se realizó ningún cargo a tu tarjeta.
+            </p>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+              <a href="checkout.html" class="px-6 py-3.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Volver al Checkout y Reintentar
+              </a>
+              <a href="index.html" class="px-6 py-3.5 bg-gray-900 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
+                Volver al Inicio
+              </a>
+            </div>
+          </div>
+        `;
+      }
+      // ========================================================
+      // CASO 4: ERROR DESCONOCIDO O COMPROBANTE INCOMPLETO
       // ========================================================
       else {
         container.innerHTML = `
@@ -381,7 +433,7 @@
 
             <h1 class="text-2xl font-black text-gray-900">Estado de Transacción</h1>
             <p class="text-xs sm:text-sm text-gray-600">
-              ${errorMessage || 'No se pudo determinar el estado de la transacción o el enlace ha caducado.'}
+              ${safeErrorMessage || 'No se pudo verificar el comprobante de la transacción o el enlace ha caducado.'}
             </p>
 
             <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center">

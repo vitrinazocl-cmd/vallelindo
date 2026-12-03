@@ -7,7 +7,7 @@
 const INTEGRATION_COMMERCE_CODE = '597055555532';
 const INTEGRATION_API_KEY_SECRET = '579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C';
 const TRANSBANK_API_VERSION = 'v1.2';
-const FETCH_TIMEOUT_MS = 15000;
+const FETCH_TIMEOUT_MS = 8500; // Menor al límite de 10s de Netlify Functions
 
 function sanitizeEnv(val) {
   return (val || '').replace(/^["']|["']$/g, '').trim();

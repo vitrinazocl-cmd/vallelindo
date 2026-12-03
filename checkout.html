@@ -251,31 +251,52 @@
         }
 
         try {
-          // Llamar al endpoint de inicialización (soporta /api/ y /.netlify/functions/)
-          let apiUrl = '/api/webpay-create';
-          let response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              buyOrder: safeOrderNum,
-              sessionId: 'SES-' + Date.now(),
-              amount: total,
-              returnUrl: window.location.origin + '/api/webpay-return'
-            })
-          });
+          // Llamar al endpoint de inicialización con fallback automático entre /api/ y /.netlify/functions/
+          const endpoints = [
+            { create: '/api/webpay-create', ret: window.location.origin + '/api/webpay-return' },
+            { create: '/.netlify/functions/webpay-create', ret: window.location.origin + '/.netlify/functions/webpay-return' }
+          ];
 
-          if (!response.ok && response.status === 404) {
-            apiUrl = '/.netlify/functions/webpay-create';
-            response = await fetch(apiUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                buyOrder: safeOrderNum,
-                sessionId: 'SES-' + Date.now(),
-                amount: total,
-                returnUrl: window.location.origin + '/.netlify/functions/webpay-return'
-              })
-            });
+          let response = null;
+          let lastNetworkErr = null;
+          const sessionId = 'SES-' + Date.now();
+
+          for (const ep of endpoints) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
+            try {
+              const res = await fetch(ep.create, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  buyOrder: safeOrderNum,
+                  sessionId,
+                  amount: total,
+                  returnUrl: ep.ret
+                }),
+                signal: controller.signal
+              });
+              clearTimeout(timer);
+
+              if (res.status === 404 || res.status === 405) {
+                console.warn(`Endpoint ${ep.create} respondió HTTP ${res.status}, probando fallback...`);
+                response = res;
+                continue;
+              }
+              response = res;
+              break;
+            } catch (fetchErr) {
+              clearTimeout(timer);
+              console.warn(`Error de red en ${ep.create}:`, fetchErr);
+              lastNetworkErr = fetchErr;
+            }
+          }
+
+          if (!response) {
+            const reason = lastNetworkErr && lastNetworkErr.name === 'AbortError'
+              ? 'Tiempo de espera agotado al contactar el servidor de pagos.'
+              : 'No se pudo establecer conexión con el servidor de pagos (' + (lastNetworkErr?.message || 'Error de red') + '). Verifique su conexión o desactive bloqueadores/VPN.';
+            throw new Error(reason);
           }
 
           const rawRespText = await response.text();

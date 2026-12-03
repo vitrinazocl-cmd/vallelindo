@@ -7,7 +7,7 @@
 const INTEGRATION_COMMERCE_CODE = '597055555532';
 const INTEGRATION_API_KEY_SECRET = '579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C';
 const TRANSBANK_API_VERSION = 'v1.2';
-const FETCH_TIMEOUT_MS = 15000;
+const FETCH_TIMEOUT_MS = 8500; // Menor al límite de 10s de Netlify Functions
 
 function sanitizeEnv(val) {
   return (val || '').replace(/^["']|["']$/g, '').trim();
@@ -20,6 +20,26 @@ function getHeader(headers, name) {
     if (k.toLowerCase() === lower) return String(v || '');
   }
   return '';
+}
+
+function isAllowedOrigin(origin) {
+  if (!origin || typeof origin !== 'string') return false;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'vallelindo.cl' ||
+      host === 'www.vallelindo.cl' ||
+      host === 'comercializadoravallelindo.cl' ||
+      host === 'www.comercializadoravallelindo.cl' ||
+      host.endsWith('.netlify.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    );
+  } catch (_) {
+    return false;
+  }
 }
 
 function getSafeSiteOrigin(headers) {
@@ -47,7 +67,7 @@ function resolveSafeReturnUrl(requestedReturnUrl, siteOrigin) {
   try {
     const parsed = new URL(requestedReturnUrl);
     const allowedPaths = ['/api/webpay-return', '/.netlify/functions/webpay-return'];
-    if (parsed.origin === siteOrigin && allowedPaths.includes(parsed.pathname)) {
+    if ((parsed.origin === siteOrigin || isAllowedOrigin(parsed.origin)) && allowedPaths.includes(parsed.pathname)) {
       return `${parsed.origin}${parsed.pathname}`;
     }
   } catch (_) {
@@ -58,19 +78,51 @@ function resolveSafeReturnUrl(requestedReturnUrl, siteOrigin) {
 
 exports.handler = async (event) => {
   const siteOrigin = getSafeSiteOrigin(event.headers);
-  const reqOrigin = getHeader(event.headers, 'origin');
-  const corsOrigin = reqOrigin === siteOrigin ? siteOrigin : siteOrigin;
+  const reqOrigin = getHeader(event.headers, 'origin').trim();
+  // Soporta vallelindo.cl, www.vallelindo.cl, previews Netlify y localhost sin bloqueos CORS
+  const corsOrigin = isAllowedOrigin(reqOrigin) ? reqOrigin : '*';
 
   const headers = {
     'Access-Control-Allow-Origin': corsOrigin,
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Vary': 'Origin',
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store'
   };
 
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 204, headers, body: '' };
+  }
+
+  // Configuración estricta de ambiente desde el servidor (sin bypass desde cliente)
+  const rawEnv = sanitizeEnv(process.env.WEBPAY_ENV || 'INTEGRATION').toUpperCase();
+  const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
+
+  const commerceCode = isProduction
+    ? sanitizeEnv(process.env.WEBPAY_COMMERCE_CODE)
+    : INTEGRATION_COMMERCE_CODE;
+  const apiKeySecret = isProduction
+    ? sanitizeEnv(process.env.WEBPAY_API_KEY_SECRET)
+    : INTEGRATION_API_KEY_SECRET;
+  const host = isProduction
+    ? 'https://webpay3g.transbank.cl'
+    : 'https://webpay3gint.transbank.cl';
+
+  // Diagnóstico seguro (GET) para verificar que la Netlify Function está activa y configurada
+  if (event.httpMethod === 'GET') {
+    return {
+      statusCode: 200,
+      headers,
+      body: JSON.stringify({
+        ok: true,
+        service: 'webpay-create',
+        apiVersion: TRANSBANK_API_VERSION,
+        environment: isProduction ? 'PRODUCTION' : 'INTEGRATION',
+        credentialsConfigured: Boolean(commerceCode && apiKeySecret),
+        siteOrigin
+      })
+    };
   }
 
   if (event.httpMethod !== 'POST') {
@@ -110,21 +162,6 @@ exports.handler = async (event) => {
         headers,
         body: JSON.stringify({ error: 'Faltan parámetros válidos: buyOrder (alfanumérico) y amount (número > 0).' })
       };
-    }
-
-    // Configuración estricta de ambiente desde el servidor (sin bypass desde cliente)
-    const rawEnv = sanitizeEnv(process.env.WEBPAY_ENV || 'INTEGRATION').toUpperCase();
-    const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
-
-    let commerceCode, apiKeySecret, host;
-    if (!isProduction) {
-      commerceCode = INTEGRATION_COMMERCE_CODE;
-      apiKeySecret = INTEGRATION_API_KEY_SECRET;
-      host = 'https://webpay3gint.transbank.cl';
-    } else {
-      commerceCode = sanitizeEnv(process.env.WEBPAY_COMMERCE_CODE);
-      apiKeySecret = sanitizeEnv(process.env.WEBPAY_API_KEY_SECRET);
-      host = 'https://webpay3g.transbank.cl';
     }
 
     if (!commerceCode || !apiKeySecret) {

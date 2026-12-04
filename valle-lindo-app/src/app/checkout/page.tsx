@@ -54,10 +54,16 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     const orderNumber = "VL-" + Math.floor(100000 + Math.random() * 900000);
+    const shipLabelSnapshot = subtotal > freeShippingThreshold
+      ? "GRATIS (Sobre $299.990)"
+      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
     const orderInfo = {
       orderNumber,
       date: new Date().toLocaleDateString("es-CL"),
       items: [...cart],
+      subtotal,
+      shippingCost,
+      shipLabel: shipLabelSnapshot,
       total,
       docType,
       customer: formData,
@@ -127,12 +133,18 @@ export default function CheckoutPage() {
 
   // Si la orden ya se completó, mostrar pantalla de confirmación exitosa
   if (orderCompleted) {
-    const shipLabel = subtotal > freeShippingThreshold 
-      ? "GRATIS (Sobre $299.990)" 
-      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+    const shipLabel = orderCompleted.shipLabel || (subtotal > freeShippingThreshold
+      ? "GRATIS (Sobre $299.990)"
+      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`);
+
+    const itemsSummary = Array.isArray(orderCompleted.items)
+      ? orderCompleted.items
+          .map((item: any) => `  - ${item.quantity}x ${item.product.name} ($${(item.unitPrice * item.quantity).toLocaleString("es-CL")})`)
+          .join("\n")
+      : "";
 
     const whatsappConfirmation = `https://wa.me/56987907981?text=${encodeURIComponent(
-      `Hola Valle Lindo! Acabo de ingresar la orden *#${orderCompleted.orderNumber}* por un total de $${orderCompleted.total.toLocaleString("es-CL")}.\nCliente: ${orderCompleted.customer.nombre} (${orderCompleted.customer.telefono})\nDespacho: ${shipLabel}\nMétodo: ${orderCompleted.paymentMethod.toUpperCase()}.\nPor favor confirmar recepción y despacho. ¡Gracias!`
+      `Hola Valle Lindo! Acabo de ingresar la orden *#${orderCompleted.orderNumber}* por un total de $${orderCompleted.total.toLocaleString("es-CL")}.\nCliente: ${orderCompleted.customer.nombre} (${orderCompleted.customer.telefono})\nDespacho: ${shipLabel}\nMétodo: ${orderCompleted.paymentMethod.toUpperCase()}.${itemsSummary ? `\nProductos:\n${itemsSummary}` : ""}\nPor favor confirmar recepción y despacho. ¡Gracias!`
     )}`;
 
     return (
@@ -179,12 +191,12 @@ export default function CheckoutPage() {
 
           {orderCompleted.paymentMethod === "transferencia" && (
             <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1">
-              <strong>Datos de Transferencia Bancaria:</strong>
-              <div>Banco: <strong>Banco de Chile / BCI</strong></div>
-              <div>Cuenta Corriente: <strong>123-45678-01</strong></div>
-              <div>RUT: <strong>76.987.654-3</strong></div>
+              <strong>Datos Oficiales de Transferencia Bancaria:</strong>
+              <div>Banco: <strong>Banco Santander</strong></div>
+              <div>Cuenta Corriente: <strong>0-000-9363038-6</strong> (corta: 93630386)</div>
+              <div>RUT: <strong>77.891.571-5</strong></div>
               <div>Nombre: <strong>Comercializadora Valle Lindo SpA</strong></div>
-              <div>Correo comprobante: <strong>pagos@comercializadoravallelindo.cl</strong></div>
+              <div>Correo comprobante: <strong>vallelindocl@gmail.com</strong></div>
             </div>
           )}
         </div>

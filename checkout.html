@@ -263,16 +263,33 @@
 
           for (const ep of endpoints) {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 15000);
+            const timer = setTimeout(() => controller.abort(), 18000);
             try {
               const res = await fetch(ep.create, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  buyOrder: safeOrderNum,
+                  buyOrder: orderNum,
                   sessionId,
                   amount: total,
-                  returnUrl: ep.ret
+                  returnUrl: ep.ret,
+                  items: Cart.cart.map(i => ({ id: i.product.id, quantity: i.quantity })),
+                  shippingType,
+                  coupon: Cart.coupon || '',
+                  docType: docType.toUpperCase(),
+                  customer: {
+                    name: clientName,
+                    phone: clientPhone,
+                    email: clientEmail,
+                    address: clientAddress,
+                    comuna: clientComuna,
+                    region: clientRegion
+                  },
+                  billing: {
+                    rut: clientRut,
+                    razonSocial: clientRazonSocial,
+                    giro: clientGiro
+                  }
                 }),
                 signal: controller.signal
               });
@@ -337,12 +354,86 @@
       }
 
       // ========================================================
-      // 2. FLUJO ALTERNATIVO (Transferencia, Contraentrega, Mercado Pago)
+      // 2. FLUJO ALTERNATIVO (Transferencia Bancaria Santander / Contra Entrega)
       // ========================================================
+      const submitBtnAlt = document.getElementById('checkoutSubmitBtn');
+      if (submitBtnAlt) {
+        submitBtnAlt.disabled = true;
+        submitBtnAlt.classList.add('opacity-75', 'cursor-not-allowed');
+        submitBtnAlt.innerHTML = 'Registrando pedido...';
+      }
+
+      let finalTotal = total;
+      let finalShipDetail = shipDetail;
+      let finalItems = orderPayload.items;
+
+      // Respaldar la orden en servidor (best-effort)
+      try {
+        const orderRes = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            buyOrder: orderNum,
+            paymentMethod: paymentMethod.toUpperCase(),
+            items: Cart.cart.map(i => ({ id: i.product.id, quantity: i.quantity })),
+            shippingType,
+            coupon: Cart.coupon || '',
+            docType: docType.toUpperCase(),
+            customer: {
+              name: clientName,
+              phone: clientPhone,
+              email: clientEmail,
+              address: clientAddress,
+              comuna: clientComuna,
+              region: clientRegion
+            },
+            billing: {
+              rut: clientRut,
+              razonSocial: clientRazonSocial,
+              giro: clientGiro
+            }
+          })
+        });
+        if (orderRes.ok) {
+          const savedOrder = await orderRes.json();
+          if (savedOrder && savedOrder.total) finalTotal = savedOrder.total;
+          if (savedOrder && savedOrder.shipDetail) finalShipDetail = savedOrder.shipDetail;
+          if (savedOrder && Array.isArray(savedOrder.items) && savedOrder.items.length > 0) finalItems = savedOrder.items;
+        }
+      } catch (orderErr) {
+        console.warn('No se pudo respaldar orden en servidor (continuando con confirmación local):', orderErr);
+      }
+
+      const itemsWspText = finalItems
+        .map(i => `  - ${i.quantity}x ${i.name} (${formatCLP(i.total || i.unitPrice * i.quantity)})`)
+        .join('\n');
       const facturaWsp = docType === 'factura' && clientRut
-        ? `\nFacturación: RUT ${clientRut}${clientRazonSocial ? ' | ' + clientRazonSocial : ''}${clientGiro ? ' | Giro: ' + clientGiro : ''}`
+        ? `\n• Facturación: RUT ${clientRut}${clientRazonSocial ? ' | ' + clientRazonSocial : ''}${clientGiro ? ' | Giro: ' + clientGiro : ''}`
         : '';
-      const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(`Hola Valle Lindo! Acabo de registrar el pedido *#${orderNum}* por un total de ${formatCLP(total)}.\nCliente: ${clientName} (${clientPhone})\nDirección: ${clientAddress}, ${clientComuna}\nDespacho: ${shipDetail}\nDocumento: ${docType.toUpperCase()}${facturaWsp}\nMétodo: ${paymentMethod.toUpperCase()}.\nPor favor confirmar recepción y despacho.`)}`;
+      const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(
+        `Hola Valle Lindo! Acabo de registrar el pedido *#${orderNum}* por un total de *${formatCLP(finalTotal)}*.\n` +
+        `• Cliente: ${clientName} (${clientPhone})\n` +
+        `• Correo: ${clientEmail}\n` +
+        `• Dirección: ${clientAddress}, ${clientComuna} (${clientRegion})\n` +
+        `• Despacho: ${finalShipDetail}\n` +
+        `• Documento: ${docType.toUpperCase()}${facturaWsp}\n` +
+        `• Método: ${paymentMethod.toUpperCase()}\n` +
+        `• Productos:\n${itemsWspText}\n` +
+        `Por favor confirmar recepción y despacho. ¡Gracias!`
+      )}`;
+
+      const bankTransferHtml = paymentMethod === 'transferencia' ? `
+        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-left text-xs space-y-1.5 text-amber-950">
+          <div class="font-black text-amber-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5 pb-1 border-b border-amber-200">
+            <i data-lucide="landmark" class="w-4 h-4 text-[#B71C1C]"></i> Datos Oficiales para Transferencia Bancaria
+          </div>
+          <div><strong>Razón Social:</strong> Comercializadora Valle Lindo SpA</div>
+          <div><strong>RUT:</strong> <span class="font-mono font-bold">77.891.571-5</span></div>
+          <div><strong>Banco:</strong> Banco Santander — Cuenta Corriente</div>
+          <div><strong>N° de Cuenta:</strong> <span class="font-mono font-black text-sm text-[#B71C1C]">0-000-9363038-6</span> <span class="text-[11px] text-amber-800">(corta: 93630386)</span></div>
+          <div><strong>Correo comprobante:</strong> <span class="font-bold">vallelindocl@gmail.com</span></div>
+        </div>
+      ` : '';
 
       document.getElementById('checkoutContent').innerHTML = `
         <div class="max-w-2xl mx-auto bg-white p-8 rounded-3xl border border-gray-200 shadow-xl text-center space-y-6">
@@ -352,13 +443,23 @@
           <h2 class="text-2xl font-black text-gray-900">¡Pedido Recibido Exitosamente!</h2>
           <p class="text-xs text-gray-600">Tu orden ha sido registrada con el código <strong class="font-mono text-black font-bold">#${safeOrderNum}</strong>.</p>
           <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 text-left text-xs space-y-2">
-            <div><strong>Total a Pagar / Cancelado:</strong> <span class="text-[#B71C1C] font-black text-sm">${formatCLP(total)}</span></div>
-            <div><strong>Documento:</strong> ${safeDocType} Electrónica</div>
+            <div><strong>Total a Pagar:</strong> <span class="text-[#B71C1C] font-black text-sm">${formatCLP(finalTotal)}</span></div>
+            <div><strong>Documento:</strong> ${safeDocType} Electrónica${clientRut ? ` (${esc(clientRut)})` : ''}</div>
             <div><strong>Método:</strong> ${safePayment}</div>
-            <div><strong>Despacho:</strong> ${shipDetail} en ${safeAddress}</div>
+            <div><strong>Despacho:</strong> ${esc(finalShipDetail)} en ${safeAddress}${clientComuna ? ', ' + esc(clientComuna) : ''}</div>
+          </div>
+          ${bankTransferHtml}
+          <div class="bg-white p-4 rounded-xl border border-gray-200 text-left text-xs space-y-1.5">
+            <div class="font-bold text-gray-800 pb-1 border-b border-gray-100">Productos del Pedido (${finalItems.length})</div>
+            ${finalItems.map(i => `
+              <div class="flex justify-between">
+                <span><strong>${Number(i.quantity) || 1}x</strong> ${esc(i.name)}</span>
+                <span class="font-bold">${formatCLP(i.total || i.unitPrice * i.quantity)}</span>
+              </div>
+            `).join('')}
           </div>
           <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <a href="${wspUrl}" target="_blank" class="px-6 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-1.5">
+            <a href="${wspUrl}" target="_blank" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-1.5">
               <i data-lucide="message-circle" class="w-4 h-4"></i> Confirmar Despacho por WhatsApp
             </a>
             <a href="index.html" class="px-6 py-3 bg-gray-900 text-white font-bold text-xs rounded-xl shadow">Volver al Inicio</a>
@@ -534,7 +635,7 @@
               </div>
 
               <div id="pay-transferencia" onclick="setPayment('transferencia')" class="payment-option p-3 rounded-xl border border-gray-200 flex justify-between items-center cursor-pointer text-xs">
-                <div><strong>Transferencia Bancaria B2B</strong> (Banco de Chile / BCI)</div>
+                <div><strong>Transferencia Bancaria B2B</strong> (Banco Santander)</div>
                 <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-bold">Transferencia</span>
               </div>
 

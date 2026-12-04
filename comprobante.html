@@ -67,7 +67,7 @@
 
   <script src="app.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const status = urlParams.get('status') || 'unknown';
       const buyOrder = urlParams.get('order') || '';
@@ -88,10 +88,44 @@
       try {
         const stored = sessionStorage.getItem('valle_pending_order') || localStorage.getItem('valle_last_order');
         if (stored) {
-          pendingOrder = JSON.parse(stored);
+          const parsed = JSON.parse(stored);
+          if (!buyOrder || !parsed.orderNum || parsed.orderNum === buyOrder) {
+            pendingOrder = parsed;
+          }
         }
       } catch (e) {
         console.warn('Error leyendo orden guardada:', e);
+      }
+
+      // Respaldo servidor (ideal para móviles/3DS donde sessionStorage se puede perder al volver del banco)
+      if (status === 'approved' && buyOrder && authCode && (!pendingOrder || !Array.isArray(pendingOrder.items) || pendingOrder.items.length === 0)) {
+        try {
+          const resp = await fetch(`/api/orders?order=${encodeURIComponent(buyOrder)}&auth=${encodeURIComponent(authCode)}`);
+          if (resp.ok) {
+            const payload = await resp.json();
+            if (payload && payload.ok && payload.order) {
+              const o = payload.order;
+              pendingOrder = {
+                orderNum: o.orderNum,
+                clientName: o.customer?.name || '',
+                clientPhone: o.customer?.phone || '',
+                clientEmail: o.customer?.email || '',
+                clientAddress: o.customer?.address || '',
+                clientComuna: o.customer?.comuna || '',
+                clientRegion: o.customer?.region || '',
+                docType: o.billing?.docType || 'BOLETA',
+                clientRut: o.billing?.rut || '',
+                clientRazonSocial: o.billing?.razonSocial || '',
+                clientGiro: o.billing?.giro || '',
+                shipDetail: o.shipDetail || 'Despacho acordado',
+                total: o.total,
+                items: Array.isArray(o.items) ? o.items : []
+              };
+            }
+          }
+        } catch (fetchErr) {
+          console.warn('No se pudo recuperar respaldo de orden desde servidor:', fetchErr);
+        }
       }
 
       // Traducir Tipo de Pago Transbank
@@ -170,9 +204,12 @@
         const clientGiro = esc(rawClientGiro);
         const shipDetail = esc(rawShipDetail);
 
-        // Generar enlace WhatsApp con confirmación oficial
+        // Generar enlace WhatsApp con confirmación oficial y detalle de productos
         const facturaLine = rawDocType === 'FACTURA' && rawClientRut
           ? `• Facturación: RUT ${rawClientRut}${rawClientRazonSocial ? ' | ' + rawClientRazonSocial : ''}${rawClientGiro ? ' | Giro: ' + rawClientGiro : ''}\n`
+          : '';
+        const itemsLine = items.length > 0
+          ? `• Productos:\n${items.map(item => `  - ${Number(item.quantity) || 1}x ${item.name} ($${(Number(item.total || (item.unitPrice * item.quantity)) || 0).toLocaleString('es-CL')})`).join('\n')}\n`
           : '';
         const wspMessage = `¡Hola Valle Lindo! Acabo de pagar exitosamente mi orden Webpay *#${buyOrder}* por un total de *${formattedAmount}*.\n` +
           `• Código de Autorización Transbank: *${authCode}*\n` +
@@ -181,6 +218,7 @@
           `• Despacho: ${rawShipDetail} en ${rawClientAddress}${rawClientComuna ? ', ' + rawClientComuna : ''}.\n` +
           `• Documento: ${rawDocType} Electrónica.\n` +
           facturaLine +
+          itemsLine +
           `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`;
         const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
 

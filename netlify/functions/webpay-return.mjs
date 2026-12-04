@@ -1,48 +1,17 @@
 /**
- * Webpay Plus - Return Handler & Transaction Commit (Netlify Serverless Function)
- * Comercializadora Valle Lindo
+ * Webpay Plus - Return Handler & Transaction Commit (Netlify Serverless Function v2)
+ * Comercializadora Valle Lindo SpA
  * API Transbank Webpay Plus REST v1.2
  */
 
-const INTEGRATION_COMMERCE_CODE = '597055555532';
-const INTEGRATION_API_KEY_SECRET = '579B532A7440BB0C9079DED94D31EA1615BACEB56610332264630D42D0A36B1C';
-const TRANSBANK_API_VERSION = 'v1.2';
-const FETCH_TIMEOUT_MS = 8500; // Menor al límite de 10s de Netlify Functions
-
-function sanitizeEnv(val) {
-  return (val || '').replace(/^["']|["']$/g, '').trim();
-}
-
-function getHeader(headers, name) {
-  if (!headers) return '';
-  const lower = name.toLowerCase();
-  for (const [k, v] of Object.entries(headers)) {
-    if (k.toLowerCase() === lower) return String(v || '');
-  }
-  return '';
-}
-
-/**
- * Determina el origen propio del comercio.
- * IMPORTANTE: NUNCA usar event.headers['origin'], ya que en el POST de retorno
- * el navegador envía Origin: https://webpay3g.transbank.cl (el dominio de Transbank).
- */
-function getSafeSiteOrigin(headers) {
-  const rawHost = (getHeader(headers, 'x-forwarded-host') || getHeader(headers, 'host')).split(',')[0].trim();
-  if (rawHost && /^[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(rawHost)) {
-    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawHost);
-    const rawProto = getHeader(headers, 'x-forwarded-proto').split(',')[0].trim().toLowerCase();
-    const proto = (rawProto === 'http' || rawProto === 'https') ? rawProto : (isLocal ? 'http' : 'https');
-    return `${proto}://${rawHost}`;
-  }
-
-  const envUrl = sanitizeEnv(process.env.SITE_URL || process.env.URL);
-  if (envUrl && /^https?:\/\/[a-zA-Z0-9.-]+(:\d{1,5})?$/.test(envUrl)) {
-    return envUrl;
-  }
-
-  return 'https://www.vallelindo.cl';
-}
+import {
+  TRANSBANK_API_VERSION,
+  FETCH_TIMEOUT_MS,
+  getWebpayConfig,
+  getSafeSiteOrigin,
+  updateOrderRecord,
+  resolveOrderByToken
+} from './_lib/webpay-utils.mjs';
 
 function escapeHtmlAttr(str) {
   return String(str)
@@ -67,15 +36,8 @@ function buildRedirectResponse(targetUrl) {
   const safeAttr = escapeHtmlAttr(targetUrl);
   const safeJsLiteral = JSON.stringify(targetUrl).replace(/</g, '\\u003c');
 
-  return {
-    statusCode: 303,
-    headers: {
-      'Location': targetUrl,
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache, no-store, must-revalidate',
-      'X-Content-Type-Options': 'nosniff'
-    },
-    body: `<!DOCTYPE html>
+  return new Response(
+    `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -87,90 +49,112 @@ function buildRedirectResponse(targetUrl) {
   <h2>Procesando el resultado de su pago con Webpay...</h2>
   <p>Si no es redirigido automáticamente en unos segundos, <a href="${safeAttr}">haga clic aquí</a>.</p>
 </body>
-</html>`
-  };
+</html>`,
+    {
+      status: 303,
+      headers: {
+        'Location': targetUrl,
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    }
+  );
 }
 
-exports.handler = async (event) => {
-  const siteOrigin = getSafeSiteOrigin(event.headers);
+async function parseReturnParams(req) {
+  const params = {};
 
-  // Parsear parámetros desde query string o cuerpo POST (form-urlencoded o JSON)
-  const queryParams = event.queryStringParameters || {};
-  let bodyParams = {};
-
-  if (event.body) {
-    let rawBody = event.body;
-    if (event.isBase64Encoded) {
-      rawBody = Buffer.from(rawBody, 'base64').toString('utf-8');
+  try {
+    const url = new URL(req.url);
+    for (const [key, val] of url.searchParams.entries()) {
+      params[key] = val;
     }
+  } catch (_) {
+    // Ignore
+  }
 
+  if (req.method === 'POST') {
     try {
-      if (rawBody.trim().startsWith('{')) {
-        bodyParams = JSON.parse(rawBody);
-      } else {
-        const search = new URLSearchParams(rawBody);
-        for (const [key, val] of search.entries()) {
-          bodyParams[key] = val;
+      const rawBody = await req.text();
+      if (rawBody) {
+        if (rawBody.trim().startsWith('{')) {
+          const jsonBody = JSON.parse(rawBody);
+          if (jsonBody && typeof jsonBody === 'object') {
+            Object.assign(params, jsonBody);
+          }
+        } else {
+          const search = new URLSearchParams(rawBody);
+          for (const [key, val] of search.entries()) {
+            params[key] = val;
+          }
         }
       }
-    } catch (e) {
-      console.warn('No se pudo parsear el cuerpo de la petición:', e.message);
+    } catch (err) {
+      console.warn('No se pudo parsear el cuerpo del retorno Webpay:', err?.message || err);
     }
   }
 
-  // Combinar parámetros (el body tiene prioridad sobre queryParams)
-  const params = { ...queryParams, ...bodyParams };
+  return params;
+}
+
+export default async (req) => {
+  const siteOrigin = getSafeSiteOrigin(req);
+  const params = await parseReturnParams(req);
+
   const tokenWs = typeof params.token_ws === 'string' ? params.token_ws.trim() : '';
   const tbkToken = typeof params.TBK_TOKEN === 'string' ? params.TBK_TOKEN.trim() : '';
   const tbkOrdenCompra = typeof params.TBK_ORDEN_COMPRA === 'string' ? params.TBK_ORDEN_COMPRA.trim() : '';
   const tbkIdSesion = typeof params.TBK_ID_SESION === 'string' ? params.TBK_ID_SESION.trim() : '';
 
-  // Configuración estricta de ambiente desde el servidor (sin bypass por prefijo de token en producción)
-  const rawEnv = sanitizeEnv(process.env.WEBPAY_ENV || 'INTEGRATION').toUpperCase();
-  const isProduction = rawEnv === 'PRODUCTION' || rawEnv === 'PRODUCCION';
-
-  const commerceCode = isProduction
-    ? sanitizeEnv(process.env.WEBPAY_COMMERCE_CODE)
-    : INTEGRATION_COMMERCE_CODE;
-
-  const apiKeySecret = isProduction
-    ? sanitizeEnv(process.env.WEBPAY_API_KEY_SECRET)
-    : INTEGRATION_API_KEY_SECRET;
-
-  const host = isProduction
-    ? 'https://webpay3g.transbank.cl'
-    : 'https://webpay3gint.transbank.cl';
+  const { isProduction, environment, commerceCode, apiKeySecret, host } = getWebpayConfig();
 
   console.log('Webpay Return recibido:', {
-    env: isProduction ? 'PRODUCTION' : 'INTEGRATION',
+    env: environment,
     hasTokenWs: Boolean(tokenWs),
     hasTbkToken: Boolean(tbkToken),
     tbkOrdenCompra: tbkOrdenCompra || null
   });
 
-  // ESCENARIO 4 (Normativa Transbank): Error en formulario de pago (vienen token_ws Y TBK_TOKEN simultáneamente)
-  // NO se debe ejecutar commit.
+  // ESCENARIO 4 (Normativa Transbank): Error en formulario (token_ws + TBK_TOKEN simultáneamente). NO hacer commit.
   if (tokenWs && tbkToken) {
-    console.warn('Transacción Webpay con error en formulario (token_ws + TBK_TOKEN):', { tbkOrdenCompra, tbkIdSesion });
+    const resolvedOrder = tbkOrdenCompra || (await resolveOrderByToken(isProduction, tokenWs));
+    if (resolvedOrder) {
+      await updateOrderRecord(isProduction, resolvedOrder, {
+        status: 'FORM_ERROR',
+        transbank: { error: 'Formulario Webpay reportó error (token_ws + TBK_TOKEN)' }
+      });
+    }
     return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
       status: 'error',
-      order: tbkOrdenCompra,
+      order: resolvedOrder,
       message: 'Ocurrió un error durante el proceso de pago en Webpay. No se realizó ningún cargo.'
     }));
   }
 
   // ESCENARIO 2 (Normativa Transbank): Pago anulado / cancelado por el usuario (TBK_TOKEN sin token_ws)
   if (!tokenWs && tbkToken) {
-    console.log('Transacción Webpay anulada por el usuario:', { tbkOrdenCompra, tbkIdSesion });
+    const resolvedOrder = tbkOrdenCompra || (await resolveOrderByToken(isProduction, tbkToken));
+    if (resolvedOrder) {
+      await updateOrderRecord(isProduction, resolvedOrder, {
+        status: 'ABORTED',
+        transbank: { abortedByUser: true }
+      });
+    }
     return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
       status: 'aborted',
-      order: tbkOrdenCompra
+      order: resolvedOrder
     }));
   }
 
-  // ESCENARIO 3 (Normativa Transbank): Timeout en formulario (>10 min, solo TBK_ORDEN_COMPRA / TBK_ID_SESION)
+  // ESCENARIO 3 (Normativa Transbank): Timeout en formulario (>10 min)
   if (!tokenWs && !tbkToken && (tbkOrdenCompra || tbkIdSesion)) {
-    console.log('Transacción Webpay expirada por timeout:', { tbkOrdenCompra, tbkIdSesion });
+    if (tbkOrdenCompra) {
+      await updateOrderRecord(isProduction, tbkOrdenCompra, {
+        status: 'TIMEOUT',
+        transbank: { expired: true }
+      });
+    }
     return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
       status: 'timeout',
       order: tbkOrdenCompra
@@ -186,7 +170,6 @@ exports.handler = async (event) => {
     }));
   }
 
-  // Validar formato seguro del token antes de llamar a Transbank
   if (!/^[a-zA-Z0-9_-]{10,128}$/.test(tokenWs)) {
     console.warn('Formato de token_ws inválido');
     return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
@@ -240,11 +223,33 @@ exports.handler = async (event) => {
       buyOrder: data.buy_order
     });
 
+    const resolvedOrder = data.buy_order || tbkOrdenCompra || (await resolveOrderByToken(isProduction, tokenWs));
+
     // Transacción APROBADA: HTTP 200 + response_code === 0 + status === 'AUTHORIZED'
     if (response.ok && data.response_code === 0 && data.status === 'AUTHORIZED') {
+      if (resolvedOrder) {
+        await updateOrderRecord(isProduction, resolvedOrder, {
+          status: 'AUTHORIZED',
+          paidAt: new Date().toISOString(),
+          transbank: {
+            status: data.status,
+            responseCode: data.response_code,
+            authorizationCode: data.authorization_code || '',
+            cardNumber: data.card_detail?.card_number || '',
+            paymentTypeCode: data.payment_type_code || '',
+            installmentsNumber: data.installments_number || 0,
+            installmentsAmount: data.installments_amount || 0,
+            transactionDate: data.transaction_date || '',
+            accountingDate: data.accounting_date || '',
+            vci: data.vci || '',
+            amount: data.amount || 0
+          }
+        });
+      }
+
       return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
         status: 'approved',
-        order: data.buy_order || '',
+        order: resolvedOrder || '',
         amount: data.amount || 0,
         auth: data.authorization_code || '',
         card: data.card_detail?.card_number || '',
@@ -258,17 +263,38 @@ exports.handler = async (event) => {
 
     // Error técnico / token inválido o ya confirmado
     if (!response.ok && data.response_code === undefined) {
+      if (resolvedOrder) {
+        await updateOrderRecord(isProduction, resolvedOrder, {
+          status: 'COMMIT_ERROR',
+          transbank: {
+            httpStatus: response.status,
+            errorMessage: data.error_message || 'Error técnico en commit Transbank'
+          }
+        });
+      }
       return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
         status: 'error',
-        order: data.buy_order || tbkOrdenCompra || '',
+        order: resolvedOrder || '',
         message: data.error_message || 'No fue posible confirmar la transacción con Transbank.'
       }));
     }
 
     // Transacción RECHAZADA por el banco emisor
+    if (resolvedOrder) {
+      await updateOrderRecord(isProduction, resolvedOrder, {
+        status: 'REJECTED',
+        transbank: {
+          status: data.status || 'FAILED',
+          responseCode: data.response_code ?? -1,
+          amount: data.amount || 0,
+          transactionDate: data.transaction_date || ''
+        }
+      });
+    }
+
     return buildRedirectResponse(buildComprobanteUrl(siteOrigin, {
       status: 'rejected',
-      order: data.buy_order || tbkOrdenCompra || '',
+      order: resolvedOrder || '',
       code: data.response_code ?? -1,
       amount: data.amount || 0
     }));

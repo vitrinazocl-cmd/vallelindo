@@ -1995,7 +1995,10 @@ class CartManager {
       ? SecurityGuard.validateCoupon(this.coupon)
       : (this.coupon === "BIENVENIDAB2B" ? { valid: true, discount: 0.10 } : { valid: false, discount: 0 });
     this.discountRate = validated.valid ? validated.discount : 0;
-    this.shippingType = localStorage.getItem("valle_shipping_type") || "radio_8km";
+    const savedShipping = localStorage.getItem("valle_shipping_type");
+    this.shippingType = (savedShipping === "retiro_tienda" || savedShipping === "mas_8km" || savedShipping === "radio_8km")
+      ? savedShipping
+      : "radio_8km";
   }
 
   loadCart() {
@@ -2159,7 +2162,13 @@ class CartManager {
   }
 
   setShippingType(type) {
-    this.shippingType = (type === "mas_8km") ? "mas_8km" : "radio_8km";
+    if (type === "retiro_tienda") {
+      this.shippingType = "retiro_tienda";
+    } else if (type === "mas_8km") {
+      this.shippingType = "mas_8km";
+    } else {
+      this.shippingType = "radio_8km";
+    }
     localStorage.setItem("valle_shipping_type", this.shippingType);
     this.notify();
   }
@@ -2172,17 +2181,16 @@ class CartManager {
     const originalTotal = this.cart.reduce((sum, i) => sum + (i.product.originalPrice || i.unitPrice) * i.quantity, 0);
     const savings = Math.max(0, originalTotal - subtotal);
 
-    // Reglas Comerciales de Despacho Valle Lindo:
-    // Pedido mínimo: $50.000
-    // Despacho GRATIS: Sobre $299.990
-    // Pedidos entre $50.000 y $299.990:
-    // - En un radio de 8 km: $3.000
-    // - Si es más de 8 km: $4.000
+    // Reglas Comerciales de Entrega Valle Lindo:
+    // - Retiro en Tienda: SIN mínimo de compra, costo $0 (GRATIS), el cliente paga solo sus productos.
+    // - Despacho a Domicilio: Pedido mínimo $50.000. GRATIS sobre $299.990.
+    //   Entre $50.000 y $299.990: $3.000 (radio hasta 8 km) | $4.000 (más de 8 km).
+    const isStorePickup = this.shippingType === "retiro_tienda";
     const minOrder = 50000;
     const freeThreshold = 299990;
 
     let shipping = 0;
-    if (subtotal === 0) {
+    if (subtotal === 0 || isStorePickup) {
       shipping = 0;
     } else if (subtotal > freeThreshold) {
       shipping = 0;
@@ -2192,8 +2200,8 @@ class CartManager {
 
     const total = subtotal + shipping;
     const isFreeShipping = subtotal > freeThreshold;
-    const isMinOrderMet = subtotal >= minOrder;
-    const missingForMin = Math.max(0, minOrder - subtotal);
+    const isMinOrderMet = isStorePickup || subtotal >= minOrder;
+    const missingForMin = isStorePickup ? 0 : Math.max(0, minOrder - subtotal);
     const missingForFree = Math.max(0, (freeThreshold + 1) - subtotal);
 
     return { 
@@ -2205,6 +2213,7 @@ class CartManager {
       discountAmt, 
       coupon: this.coupon,
       shippingType: this.shippingType,
+      isStorePickup,
       minOrder,
       freeThreshold,
       isMinOrderMet,
@@ -2249,6 +2258,8 @@ function openCartDrawer() {
   const drawer = document.getElementById("cartDrawer");
   if (drawer) {
     drawer.classList.remove("hidden");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
     renderCartDrawer();
   }
 }
@@ -2257,6 +2268,11 @@ function closeCartDrawer() {
   const drawer = document.getElementById("cartDrawer");
   if (drawer) {
     drawer.classList.add("hidden");
+    drawer.setAttribute("aria-hidden", "true");
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    if (!mobileDrawer || mobileDrawer.classList.contains("hidden")) {
+      document.body.style.overflow = "";
+    }
   }
 }
 
@@ -2272,7 +2288,8 @@ function renderCartDrawer() {
     shipping, 
     total, 
     coupon, 
-    shippingType, 
+    shippingType,
+    isStorePickup,
     minOrder, 
     freeThreshold, 
     isMinOrderMet, 
@@ -2286,7 +2303,12 @@ function renderCartDrawer() {
 
   const progContainer = document.getElementById("freeShippingProgress");
   if (progContainer) {
-    progContainer.innerHTML = `
+    progContainer.innerHTML = isStorePickup ? `
+      <div class="flex items-center gap-2 text-xs text-emerald-900 font-semibold">
+        <i data-lucide="store" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+        <span><strong class="text-emerald-800">Retiro en Local / Tienda GRATIS ($0)</strong> — Sin mínimo de compra, pagas solo tus productos.</span>
+      </div>
+    ` : `
       <div class="space-y-1.5">
         <div class="flex items-center justify-between font-semibold text-xs">
           <span class="flex items-center gap-1.5 text-emerald-900">
@@ -2302,7 +2324,7 @@ function renderCartDrawer() {
         ${!isMinOrderMet && subtotal > 0 ? `
           <div class="flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md font-semibold mt-1">
             <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
-            <span>Pedido mínimo: <strong>$50.000</strong> (Faltan <strong>${formatCLP(missingForMin)}</strong>)</span>
+            <span>Despacho mín. <strong>$50.000</strong> (faltan <strong>${formatCLP(missingForMin)}</strong>) — o usa <strong>Retiro en Local</strong> sin mínimo.</span>
           </div>
         ` : ''}
       </div>
@@ -2357,28 +2379,37 @@ function renderCartDrawer() {
 
   // Totales
   totalsContainer.innerHTML = `
-    <!-- Selector de Radio / Distancia de Despacho -->
-    <div class="mb-2.5 pb-2.5 border-b border-gray-200">
-      <div class="flex justify-between items-center mb-1.5 text-[11px] font-bold text-gray-700">
-        <span>Distancia de Despacho:</span>
-        ${isFreeShipping 
-          ? '<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-extrabold text-[10px]">¡Despacho GRATIS aplicado!</span>' 
-          : '<span class="text-gray-500 text-[10px]">Radio vs Más de 8 km</span>'}
+    <!-- Selector de Modalidad de Entrega -->
+    <div class="mb-2.5 pb-2.5 border-b border-gray-200 space-y-1.5">
+      <div class="flex justify-between items-center text-[11px] font-bold text-gray-700">
+        <span>Modalidad de Entrega:</span>
+        ${isStorePickup
+          ? '<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-extrabold text-[10px]">Sin mínimo · $0</span>'
+          : isFreeShipping 
+            ? '<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-extrabold text-[10px]">¡Despacho GRATIS aplicado!</span>' 
+            : '<span class="text-gray-500 text-[10px]">Retiro o Despacho</span>'}
       </div>
+      <button type="button" onclick="Cart.setShippingType('retiro_tienda')" class="w-full px-2.5 py-2 rounded-lg border text-left transition-all ${isStorePickup ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-bold shadow-xs ring-1 ring-emerald-200' : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400'}">
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex items-center gap-1.5 font-bold"><i data-lucide="store" class="w-3.5 h-3.5 text-emerald-700"></i> Retiro en Local / Tienda</span>
+          <span class="font-black text-emerald-700 text-[11px]">GRATIS ($0)</span>
+        </div>
+        <span class="text-[10px] text-emerald-800/80 block mt-0.5">Sin mínimo de compra · Solo pagas tu producto</span>
+      </button>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <button type="button" onclick="Cart.setShippingType('radio_8km')" class="px-2.5 py-1.5 rounded-lg border text-left transition-all ${shippingType === 'radio_8km' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
           <div class="flex items-center justify-between">
             <span class="text-[11px]">Hasta 8 km</span>
             <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$3.000</span>
           </div>
-          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>' : ''}
+          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>' : '<span class="text-[9px] text-gray-400 block">Mín. $50.000</span>'}
         </button>
         <button type="button" onclick="Cart.setShippingType('mas_8km')" class="px-2.5 py-1.5 rounded-lg border text-left transition-all ${shippingType === 'mas_8km' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
           <div class="flex items-center justify-between">
             <span class="text-[11px]">Más de 8 km</span>
             <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$4.000</span>
           </div>
-          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>' : ''}
+          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>' : '<span class="text-[9px] text-gray-400 block">Mín. $50.000</span>'}
         </button>
       </div>
     </div>
@@ -2387,8 +2418,8 @@ function renderCartDrawer() {
       <div class="flex justify-between"><span>Subtotal:</span><strong class="text-gray-900 font-bold">${formatCLP(subtotal)}</strong></div>
       ${savings > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Ahorro Mayorista:</span><span>-${formatCLP(savings)}</span></div>` : ''}
       <div class="flex justify-between items-center">
-        <span>Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):</span>
-        <strong>${shipping === 0 ? '<span class="text-emerald-700 font-bold">GRATIS</span>' : formatCLP(shipping)}</strong>
+        <span>${isStorePickup ? 'Retiro en Local / Tienda:' : `Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):`}</span>
+        <strong>${shipping === 0 ? '<span class="text-emerald-700 font-bold">GRATIS ($0)</span>' : formatCLP(shipping)}</strong>
       </div>
       <div class="flex justify-between text-sm font-black text-gray-900 pt-2 border-t border-gray-200">
         <span>Total IVA Incluido:</span>
@@ -2414,13 +2445,17 @@ function renderCartDrawer() {
     <!-- Botones Checkout -->
     <div class="mt-4 space-y-2">
       ${!isMinOrderMet ? `
-        <button onclick="alert('El pedido mínimo para despacho es de $50.000. Te faltan ${formatCLP(missingForMin)} para completar tu compra.');" class="w-full flex items-center justify-center gap-2 py-3 bg-gray-400 hover:bg-gray-500 text-white font-black text-xs rounded-xl shadow transition-all cursor-pointer">
-          <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-          <span>Pedido Mínimo $50.000 (Faltan ${formatCLP(missingForMin)})</span>
-        </button>
+        <a href="checkout.html" onclick="Cart.setShippingType('retiro_tienda')" class="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-lg transition-all">
+          <i data-lucide="store" class="w-4 h-4"></i>
+          <span>Pagar con Retiro en Local (Sin mínimo)</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+        <div class="text-[10px] text-center text-amber-800 bg-amber-50 border border-amber-200 rounded-lg py-1.5 px-2 font-semibold">
+          Para despacho a domicilio faltan <strong>${formatCLP(missingForMin)}</strong> (mín. $50.000).
+        </div>
       ` : `
         <a href="checkout.html" class="w-full flex items-center justify-center gap-2 py-3 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-black text-xs rounded-xl shadow-lg transition-all">
-          <span>Ir al Checkout de 1 Paso</span>
+          <span>${isStorePickup ? 'Ir a Pagar (Retiro en Local)' : 'Ir al Checkout de 1 Paso'}</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
       `}
@@ -2435,18 +2470,22 @@ function renderCartDrawer() {
 }
 
 function getWhatsAppCartUrl() {
-  const { subtotal, shipping, total, shippingType, isFreeShipping } = Cart.getTotals();
-  let msg = `Hola Comercializadora Valle Lindo! Deseo confirmar el siguiente pedido mayorista:\n\n`;
+  const { subtotal, shipping, total, shippingType, isStorePickup, isFreeShipping } = Cart.getTotals();
+  let msg = `Hola Comercializadora Valle Lindo! Deseo confirmar el siguiente pedido:\n\n`;
   Cart.cart.forEach((i, idx) => {
     msg += `${idx + 1}. ${i.product.name} (SKU: ${i.product.sku}) - Cantidad: ${i.quantity} x ${formatCLP(i.unitPrice)}\n`;
   });
   msg += `\nSubtotal: ${formatCLP(subtotal)}\n`;
-  const shipText = isFreeShipping 
-    ? "GRATIS (Pedido sobre $299.990)" 
-    : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
-  msg += `Despacho: ${shipText}\n`;
+  const shipText = isStorePickup
+    ? "Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo)"
+    : isFreeShipping 
+      ? "GRATIS (Pedido sobre $299.990)" 
+      : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+  msg += `${isStorePickup ? 'Entrega' : 'Despacho'}: ${shipText}\n`;
   msg += `*TOTAL A PAGAR:* ${formatCLP(total)}\n\n`;
-  msg += `Por favor coordinar emisión de factura y horario de entrega. ¡Gracias!`;
+  msg += isStorePickup
+    ? `Por favor confirmar disponibilidad para retiro en local. ¡Gracias!`
+    : `Por favor coordinar emisión de factura y horario de entrega. ¡Gracias!`;
   return `https://wa.me/56987907981?text=${encodeURIComponent(msg)}`;
 }
 
@@ -2482,10 +2521,12 @@ function renderProductCard(p, isGrid = true) {
       </button>
 
       <!-- Contenedor Imagen con aspect-ratio fijo anti-CLS -->
-      <a href="producto.html?slug=${p.slug}" class="block relative aspect-square bg-gradient-to-b from-neutral-50/80 to-white overflow-hidden" aria-label="Ver ficha de ${p.name}">
+      <a href="producto.html?slug=${p.slug}" class="block relative aspect-square bg-gradient-to-b from-neutral-50/90 to-white overflow-hidden" aria-label="Ver ficha de ${p.name}">
         <img 
           src="${safeImg}" 
           alt="${p.name}" 
+          width="400"
+          height="400"
           class="w-full h-full object-contain p-3 sm:p-5 group-hover:scale-105 transition-transform duration-500 ease-out" 
           loading="lazy" 
           decoding="async" 
@@ -2600,55 +2641,58 @@ function renderProductCard(p, isGrid = true) {
   `;
 }
 
-// Búsqueda predictiva global
+// Búsqueda predictiva global (con debounce para óptimo INP)
 function setupGlobalSearch() {
   const inputs = document.querySelectorAll(".global-search-input");
   const dropdown = document.getElementById("searchDropdown");
+  let debounceTimer = null;
 
   inputs.forEach(input => {
     input.addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
       if (!dropdown) return;
 
-      if (q.length < 2) {
-        dropdown.classList.add("hidden");
-        return;
-      }
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (q.length < 2) {
+          dropdown.classList.add("hidden");
+          return;
+        }
 
-      const results = PRODUCTS_DATA.filter(p => 
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q) ||
-        p.categoryName.toLowerCase().includes(q)
-      ).slice(0, 5);
+        const results = PRODUCTS_DATA.filter(p => 
+          p.name.toLowerCase().includes(q) ||
+          p.brand.toLowerCase().includes(q) ||
+          p.sku.toLowerCase().includes(q) ||
+          p.categoryName.toLowerCase().includes(q)
+        ).slice(0, 5);
 
-      if (results.length === 0) {
-        dropdown.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">No se encontraron productos para "${q}"</div>`;
-      } else {
-        dropdown.innerHTML = `
-          <div class="p-2 bg-gray-50 text-[11px] font-bold text-gray-500 border-b border-gray-100 flex justify-between">
-            <span>Resultados sugeridos (${results.length})</span>
-            <span class="text-[#B71C1C]">Precios Mayoristas</span>
-          </div>
-          <div class="divide-y divide-gray-100">
-            ${results.map(r => `
-              <a href="producto.html?slug=${r.slug}" class="p-3 flex items-center gap-3 hover:bg-gray-50 transition-colors">
-                <img src="${r.image}" class="w-10 h-10 object-cover rounded-lg bg-gray-100 border border-gray-200" />
-                <div class="flex-1 min-w-0">
-                  <div class="text-xs font-bold text-gray-900 truncate">${r.name}</div>
-                  <div class="text-[10px] text-gray-400 font-mono">SKU: ${r.sku} • ${r.unit}</div>
-                </div>
-                <div class="text-xs font-black text-[#B71C1C]">${formatCLP(r.price)}</div>
-              </a>
-            `).join("")}
-          </div>
-          <div class="p-2 bg-gray-50 text-center border-t border-gray-100">
-            <a href="catalogo.html?q=${encodeURIComponent(q)}" class="text-xs font-bold text-[#B71C1C] hover:underline">Ver todos los resultados</a>
-          </div>
-        `;
-      }
-      dropdown.classList.remove("hidden");
-      if (window.lucide) lucide.createIcons();
+        if (results.length === 0) {
+          dropdown.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">No se encontraron productos para "${q}"</div>`;
+        } else {
+          dropdown.innerHTML = `
+            <div class="p-2 bg-gray-50 text-[11px] font-bold text-gray-600 border-b border-gray-100 flex justify-between">
+              <span>Resultados sugeridos (${results.length})</span>
+              <span class="text-[#B71C1C]">Precios Mayoristas</span>
+            </div>
+            <div class="divide-y divide-gray-100">
+              ${results.map(r => `
+                <a href="producto.html?slug=${r.slug}" class="p-3 flex items-center gap-3 hover:bg-gray-50 transition-colors">
+                  <img src="${encodeURI(r.image)}" alt="${r.name}" width="40" height="40" loading="lazy" decoding="async" class="w-10 h-10 object-cover rounded-lg bg-gray-100 border border-gray-200 shrink-0" />
+                  <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold text-gray-900 truncate">${r.name}</div>
+                    <div class="text-[10px] text-gray-500 font-mono">SKU: ${r.sku} • ${r.unit}</div>
+                  </div>
+                  <div class="text-xs font-black text-[#B71C1C] shrink-0">${formatCLP(r.price)}</div>
+                </a>
+              `).join("")}
+            </div>
+            <div class="p-2 bg-gray-50 text-center border-t border-gray-100">
+              <a href="catalogo.html?q=${encodeURIComponent(q)}" class="text-xs font-bold text-[#B71C1C] hover:underline">Ver todos los resultados</a>
+            </div>
+          `;
+        }
+        dropdown.classList.remove("hidden");
+      }, 110);
     });
   });
 
@@ -2664,18 +2708,20 @@ function toggleMobileNav() {
   const drawer = document.getElementById("mobileNavDrawer");
   if (!drawer) return;
   drawer.classList.toggle("hidden");
-  if (!drawer.classList.contains("hidden")) {
-    document.body.style.overflow = "hidden";
-  } else {
-    document.body.style.overflow = "";
-  }
+  const isOpen = !drawer.classList.contains("hidden");
+  drawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
+  document.body.style.overflow = isOpen ? "hidden" : "";
 }
 
 function closeMobileNav() {
   const drawer = document.getElementById("mobileNavDrawer");
   if (!drawer) return;
   drawer.classList.add("hidden");
-  document.body.style.overflow = "";
+  drawer.setAttribute("aria-hidden", "true");
+  const cartDrawer = document.getElementById("cartDrawer");
+  if (!cartDrawer || cartDrawer.classList.contains("hidden")) {
+    document.body.style.overflow = "";
+  }
 }
 
 function toggleMobileFilters() {
@@ -2695,9 +2741,25 @@ function toggleMobileFilters() {
   }
 }
 
-// Inicialización
+// Inicialización & Accesibilidad Teclado (ESC cierra drawers y búsqueda)
 document.addEventListener("DOMContentLoaded", () => {
   updateBadges();
   setupGlobalSearch();
   if (window.lucide) lucide.createIcons();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const cartDrawer = document.getElementById("cartDrawer");
+    if (cartDrawer && !cartDrawer.classList.contains("hidden")) {
+      closeCartDrawer();
+    }
+    const mobileDrawer = document.getElementById("mobileNavDrawer");
+    if (mobileDrawer && !mobileDrawer.classList.contains("hidden")) {
+      closeMobileNav();
+    }
+    const dropdown = document.getElementById("searchDropdown");
+    if (dropdown && !dropdown.classList.contains("hidden")) {
+      dropdown.classList.add("hidden");
+    }
+  });
 });

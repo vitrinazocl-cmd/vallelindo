@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -8,6 +8,7 @@ import {
   CreditCard, 
   Building2, 
   Truck, 
+  Store,
   CheckCircle2, 
   ArrowLeft, 
   FileText, 
@@ -18,7 +19,18 @@ import {
 import { useCart } from "@/context/CartContext";
 
 export default function CheckoutPage() {
-  const { cart, subtotal, savingsTotal, shippingCost, total, clearCart, shippingType, setShippingType, minOrderAmount, freeShippingThreshold } = useCart();
+  const { cart, subtotal, savingsTotal, shippingCost, total, clearCart, shippingType, isStorePickup, setShippingType, minOrderAmount, freeShippingThreshold } = useCart();
+
+  // Auto-seleccionar Retiro en Local la primera vez cuando el pedido es menor a $50.000
+  const didAutoSelectPickup = useRef(false);
+  useEffect(() => {
+    if (!didAutoSelectPickup.current && cart.length > 0 && subtotal > 0) {
+      didAutoSelectPickup.current = true;
+      if (subtotal < minOrderAmount && !isStorePickup) {
+        setShippingType("retiro_tienda");
+      }
+    }
+  }, [cart.length, subtotal, minOrderAmount, isStorePickup, setShippingType]);
 
   // Tipo de documento tributario
   const [docType, setDocType] = useState<"boleta" | "factura">("factura");
@@ -51,22 +63,33 @@ export default function CheckoutPage() {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isStorePickup && subtotal < minOrderAmount) {
+      alert(`El pedido mínimo para despacho a domicilio es de $${minOrderAmount.toLocaleString("es-CL")}. Selecciona Retiro en Tienda para comprar sin mínimo.`);
+      return;
+    }
     setIsSubmitting(true);
 
     const orderNumber = "VL-" + Math.floor(100000 + Math.random() * 900000);
-    const shipLabelSnapshot = subtotal > freeShippingThreshold
-      ? "GRATIS (Sobre $299.990)"
-      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+    const shipLabelSnapshot = isStorePickup
+      ? "Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo de compra)"
+      : subtotal > freeShippingThreshold
+        ? "GRATIS (Sobre $299.990)"
+        : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+    const pickupNote = formData.notasEntrega.trim();
     const orderInfo = {
       orderNumber,
       date: new Date().toLocaleDateString("es-CL"),
       items: [...cart],
       subtotal,
       shippingCost,
+      shippingType,
+      isStorePickup,
       shipLabel: shipLabelSnapshot,
       total,
       docType,
-      customer: formData,
+      customer: isStorePickup
+        ? { ...formData, direccion: pickupNote ? `Retiro en Local (${pickupNote})` : "Retiro en Local", numero: "", comuna: "Santiago" }
+        : formData,
       paymentMethod,
     };
 
@@ -133,9 +156,12 @@ export default function CheckoutPage() {
 
   // Si la orden ya se completó, mostrar pantalla de confirmación exitosa
   if (orderCompleted) {
-    const shipLabel = orderCompleted.shipLabel || (subtotal > freeShippingThreshold
-      ? "GRATIS (Sobre $299.990)"
-      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`);
+    const completedIsPickup = orderCompleted.isStorePickup || orderCompleted.shippingType === 'retiro_tienda';
+    const shipLabel = orderCompleted.shipLabel || (completedIsPickup
+      ? "Retiro en Tienda — GRATIS ($0)"
+      : subtotal > freeShippingThreshold
+        ? "GRATIS (Sobre $299.990)"
+        : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`);
 
     const itemsSummary = Array.isArray(orderCompleted.items)
       ? orderCompleted.items
@@ -144,7 +170,7 @@ export default function CheckoutPage() {
       : "";
 
     const whatsappConfirmation = `https://wa.me/56987907981?text=${encodeURIComponent(
-      `Hola Valle Lindo! Acabo de ingresar la orden *#${orderCompleted.orderNumber}* por un total de $${orderCompleted.total.toLocaleString("es-CL")}.\nCliente: ${orderCompleted.customer.nombre} (${orderCompleted.customer.telefono})\nDespacho: ${shipLabel}\nMétodo: ${orderCompleted.paymentMethod.toUpperCase()}.${itemsSummary ? `\nProductos:\n${itemsSummary}` : ""}\nPor favor confirmar recepción y despacho. ¡Gracias!`
+      `Hola Valle Lindo! Acabo de ingresar la orden *#${orderCompleted.orderNumber}* por un total de $${orderCompleted.total.toLocaleString("es-CL")}.\nCliente: ${orderCompleted.customer.nombre} (${orderCompleted.customer.telefono})\n${completedIsPickup ? "Entrega" : "Despacho"}: ${shipLabel}\nMétodo: ${orderCompleted.paymentMethod.toUpperCase()}.${itemsSummary ? `\nProductos:\n${itemsSummary}` : ""}\n${completedIsPickup ? "Por favor confirmar disponibilidad para retiro en local. ¡Gracias!" : "Por favor confirmar recepción y despacho. ¡Gracias!"}`
     )}`;
 
     return (
@@ -180,8 +206,10 @@ export default function CheckoutPage() {
               <strong className="text-gray-900 uppercase">{orderCompleted.docType} {orderCompleted.customer.rut && `(${orderCompleted.customer.rut})`}</strong>
             </div>
             <div>
-              <span className="block text-gray-400 font-semibold">Dirección de Despacho:</span>
-              <strong className="text-gray-900">{orderCompleted.customer.direccion} {orderCompleted.customer.numero}, {orderCompleted.customer.comuna}</strong>
+              <span className="block text-gray-400 font-semibold">{completedIsPickup ? "Modalidad de Entrega:" : "Dirección de Despacho:"}</span>
+              <strong className={completedIsPickup ? "text-emerald-700" : "text-gray-900"}>
+                {completedIsPickup ? shipLabel : `${orderCompleted.customer.direccion} ${orderCompleted.customer.numero}, ${orderCompleted.customer.comuna}`}
+              </strong>
             </div>
             <div>
               <span className="block text-gray-400 font-semibold">Total Cancelado / a Pagar:</span>
@@ -208,7 +236,7 @@ export default function CheckoutPage() {
             rel="noopener noreferrer"
             className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center gap-2"
           >
-            <span>Confirmar Despacho por WhatsApp</span>
+            <span>{completedIsPickup ? "Coordinar Retiro en Local por WhatsApp" : "Confirmar Despacho por WhatsApp"}</span>
           </a>
 
           <Link
@@ -238,27 +266,8 @@ export default function CheckoutPage() {
     );
   }
 
-  // Validación de Pedido Mínimo ($50.000)
-  if (subtotal < minOrderAmount) {
-    return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto shadow-sm">
-          <AlertCircle className="w-8 h-8" />
-        </div>
-        <h2 className="text-xl font-black text-gray-900">Pedido Mínimo: $50.000</h2>
-        <p className="text-xs text-gray-600 leading-relaxed">
-          El subtotal actual de tus productos es de <strong>${subtotal.toLocaleString("es-CL")}</strong>.<br />
-          Te faltan <strong className="text-[#B71C1C]">${(minOrderAmount - subtotal).toLocaleString("es-CL")}</strong> para alcanzar el mínimo requerido de compra para despacho.
-        </p>
-        <Link
-          href="/catalogo"
-          className="inline-block mt-4 px-6 py-3 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-bold text-xs rounded-xl shadow"
-        >
-          Ir al Catálogo a Completar Pedido
-        </Link>
-      </div>
-    );
-  }
+  const isUnderDeliveryMin = subtotal < minOrderAmount;
+  const needsMinForDelivery = !isStorePickup && isUnderDeliveryMin;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
@@ -410,36 +419,63 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          {/* 2. DIRECCIÓN DE DESPACHO */}
+          {/* 2. MODALIDAD DE ENTREGA (RETIRO EN LOCAL O DESPACHO) */}
           <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
             <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-[#B71C1C] text-white flex items-center justify-center text-xs">
                 2
               </span>
-              Dirección de Despacho & Tarifa por Distancia
+              Modalidad de Entrega (Retiro en Local o Despacho)
             </h2>
 
-            {/* Selector de distancia / zona de despacho */}
-            <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-2">
-              <div className="flex justify-between items-center">
+            {/* Selector de entrega */}
+            <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-2.5">
+              <div className="flex flex-wrap justify-between items-center gap-1">
                 <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                   <Truck className="w-4 h-4 text-[#B71C1C]" />
-                  Tarifa según Zona / Distancia:
+                  Elige cómo recibir tu pedido:
                 </span>
                 {subtotal > freeShippingThreshold ? (
                   <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
                     ¡Despacho GRATIS aplicado!
                   </span>
                 ) : (
-                  <span className="text-[10px] text-gray-500 font-semibold">
-                    Despacho sobre $299.990 es GRATIS
+                  <span className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold px-2 py-0.5 rounded">
+                    Retiro en Local: GRATIS y sin mínimo
                   </span>
                 )}
               </div>
 
+              {/* Opción destacada: Retiro en Local / Tienda */}
+              <label
+                className={`cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all ${
+                  isStorePickup ? 'bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-200' : 'bg-white border-gray-200 hover:border-emerald-400'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="shipping_type"
+                  checked={isStorePickup}
+                  onChange={() => setShippingType('retiro_tienda')}
+                  className="mt-0.5 text-emerald-600 focus:ring-emerald-600"
+                />
+                <div className="flex-1 text-xs">
+                  <div className="font-black text-gray-900 flex justify-between items-center gap-2">
+                    <span className="flex items-center gap-1.5">
+                      <Store className="w-4 h-4 text-emerald-700" />
+                      Retiro en Local / Tienda
+                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Sin mínimo de compra</span>
+                    </span>
+                    <strong className="text-emerald-700 font-black">GRATIS ($0)</strong>
+                  </div>
+                  <span className="text-[11px] text-gray-600 block mt-1">
+                    Compra desde <strong>1 producto de cualquier precio</strong> y retíralo en nuestro local pagando solo tu producto.
+                  </span>
+                </div>
+              </label>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <label 
-                  onClick={() => setShippingType('radio_8km')}
                   className={`cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white ${
                     shippingType === 'radio_8km' ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'
                   }`}
@@ -461,13 +497,14 @@ export default function CheckoutPage() {
                     {subtotal > freeShippingThreshold ? (
                       <span className="text-[10px] text-emerald-700 font-bold block">GRATIS</span>
                     ) : (
-                      <span className="text-[10px] text-gray-500 block mt-0.5">Entorno local / comunas cercanas</span>
+                      <span className="text-[10px] text-gray-500 block mt-0.5">
+                        Comunas cercanas{isUnderDeliveryMin ? " · Mín. $50.000" : ""}
+                      </span>
                     )}
                   </div>
                 </label>
 
                 <label 
-                  onClick={() => setShippingType('mas_8km')}
                   className={`cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white ${
                     shippingType === 'mas_8km' ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'
                   }`}
@@ -489,18 +526,62 @@ export default function CheckoutPage() {
                     {subtotal > freeShippingThreshold ? (
                       <span className="text-[10px] text-emerald-700 font-bold block">GRATIS</span>
                     ) : (
-                      <span className="text-[10px] text-gray-500 block mt-0.5">Santiago extendido y periférico</span>
+                      <span className="text-[10px] text-gray-500 block mt-0.5">
+                        Santiago extendido{isUnderDeliveryMin ? " · Mín. $50.000" : ""}
+                      </span>
                     )}
                   </div>
                 </label>
               </div>
 
+              {needsMinForDelivery && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <strong className="font-bold text-amber-900 block">Pedido mínimo para despacho: $50.000</strong>
+                    <span className="text-[11px]">Te faltan <strong>${(minOrderAmount - subtotal).toLocaleString("es-CL")}</strong> para despacho. Para comprar sin mínimo usa Retiro en Local ($0).</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShippingType('retiro_tienda')}
+                    className="shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] rounded-lg"
+                  >
+                    Usar Retiro en Local ($0)
+                  </button>
+                </div>
+              )}
+
               <div className="text-[11px] text-gray-600 flex flex-col sm:flex-row justify-between gap-1 pt-1 border-t border-gray-200">
-                <span>• Despacho <strong>GRATIS</strong> en compras sobre <strong>$299.990</strong>.</span>
-                <span>• Pedido mínimo de compra: <strong>$50.000</strong>.</span>
+                <span>• <strong>Retiro en Local:</strong> GRATIS ($0) y <strong>sin mínimo de compra</strong>.</span>
+                <span>• <strong>Despacho:</strong> mín. <strong>$50.000</strong> (GRATIS sobre $299.990).</span>
               </div>
             </div>
 
+            {isStorePickup ? (
+              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3 text-xs">
+                <div className="flex items-start gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <Store className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="font-black text-emerald-950">Retiro en Local / Tienda — Comercializadora Valle Lindo</div>
+                    <p className="text-[11px] text-emerald-900 leading-relaxed mt-0.5">
+                      Retira tu pedido en nuestro local (Santiago, Región Metropolitana · Lun–Sáb 08:00 a 19:00 hrs). Pagas solo tus productos ($0 de envío) y coordinamos el retiro inmediato por WhatsApp.
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-emerald-950 font-bold mb-1">Persona que retira o notas (Opcional)</label>
+                  <input
+                    type="text"
+                    name="notasEntrega"
+                    value={formData.notasEntrega}
+                    onChange={handleInputChange}
+                    placeholder="Ej: Retiro hoy a las 15:00 hrs"
+                    className="w-full px-3 py-2 border border-emerald-300 bg-white rounded-lg focus:outline-none focus:border-emerald-600"
+                  />
+                </div>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="block text-gray-700 font-bold mb-1">Región *</label>
@@ -522,7 +603,7 @@ export default function CheckoutPage() {
                 <label className="block text-gray-700 font-bold mb-1">Comuna *</label>
                 <input
                   type="text"
-                  required
+                  required={!isStorePickup}
                   name="comuna"
                   value={formData.comuna}
                   onChange={handleInputChange}
@@ -536,7 +617,7 @@ export default function CheckoutPage() {
                   <label className="block text-gray-700 font-bold mb-1">Calle / Avenida *</label>
                   <input
                     type="text"
-                    required
+                    required={!isStorePickup}
                     name="direccion"
                     value={formData.direccion}
                     onChange={handleInputChange}
@@ -548,7 +629,7 @@ export default function CheckoutPage() {
                   <label className="block text-gray-700 font-bold mb-1">Número *</label>
                   <input
                     type="text"
-                    required
+                    required={!isStorePickup}
                     name="numero"
                     value={formData.numero}
                     onChange={handleInputChange}
@@ -570,6 +651,7 @@ export default function CheckoutPage() {
                 />
               </div>
             </div>
+            )}
           </div>
 
           {/* 3. MÉTODOS DE PAGO SOLICITADOS */}
@@ -678,12 +760,16 @@ export default function CheckoutPage() {
                     className="text-[#B71C1C] focus:ring-[#B71C1C]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-gray-900 block">Pago contra entrega (Clientes B2B Habilitados)</span>
-                    <span className="text-[11px] text-gray-500">Paga en efectivo o POS móvil al recibir en tu local.</span>
+                    <span className="text-xs font-bold text-gray-900 block">
+                      {isStorePickup ? "Pago al Retirar en Local / Tienda" : "Pago contra entrega (Clientes B2B Habilitados)"}
+                    </span>
+                    <span className="text-[11px] text-gray-500">
+                      {isStorePickup ? "Paga en efectivo, débito o crédito directamente en caja al retirar." : "Paga en efectivo o POS móvil al recibir en tu local."}
+                    </span>
                   </div>
                 </div>
                 <span className="text-[10px] font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded">
-                  Contra Entrega
+                  {isStorePickup ? "En Local" : "Contra Entrega"}
                 </span>
               </label>
             </div>
@@ -738,10 +824,10 @@ export default function CheckoutPage() {
               )}
 
               <div className="flex justify-between">
-                <span>Costo de Despacho ({shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):</span>
+                <span>{isStorePickup ? "Retiro en Local / Tienda:" : `Costo de Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):`}</span>
                 <span>
                   {shippingCost === 0 ? (
-                    <strong className="text-emerald-700 font-bold">GRATIS</strong>
+                    <strong className="text-emerald-700 font-bold">GRATIS ($0)</strong>
                   ) : (
                     `$${shippingCost.toLocaleString("es-CL")}`
                   )}
@@ -757,7 +843,7 @@ export default function CheckoutPage() {
             {/* Botón de Confirmar Compra */}
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || needsMinForDelivery}
               className="w-full py-4 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-black text-sm rounded-xl shadow-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isSubmitting ? (

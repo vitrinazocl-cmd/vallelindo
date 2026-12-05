@@ -3,12 +3,15 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, XCircle, AlertCircle, Clock, ShoppingBag, Printer, MessageCircle, RefreshCw, Truck } from "lucide-react";
+import { CheckCircle2, XCircle, AlertCircle, Clock, ShoppingBag, Printer, MessageCircle, RefreshCw, Truck, Store } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 interface SavedOrder {
   orderNumber?: string;
   docType?: string;
+  shippingType?: string;
+  isStorePickup?: boolean;
+  shipLabel?: string;
   customer?: {
     nombre?: string;
     apellido?: string;
@@ -86,6 +89,7 @@ function ComprobanteContent() {
 
   if (isApprovedValid) {
     const customer = pendingOrder?.customer;
+    const isStorePickup = Boolean(pendingOrder?.isStorePickup || pendingOrder?.shippingType === "retiro_tienda");
     const fullName = customer ? `${customer.nombre || ""} ${customer.apellido || ""}`.trim() : "";
     const addressLine = customer ? `${customer.direccion || ""} ${customer.numero || ""}`.trim() : "";
     const facturaLine = pendingOrder?.docType === "factura" && customer?.rut
@@ -97,7 +101,9 @@ function ComprobanteContent() {
       `• Código Auth: *${authCode}*\n` +
       `• Medio: ${paymentTypeTitle} (**** ${cardNumber || "----"})` +
       (fullName ? `\n• Cliente: ${fullName}${customer?.telefono ? " (" + customer.telefono + ")" : ""}` : "") +
-      (addressLine ? `\n• Dirección: ${addressLine}${customer?.comuna ? ", " + customer.comuna : ""}` : "") +
+      (isStorePickup
+        ? `\n• Entrega: ${pendingOrder?.shipLabel || "Retiro en Tienda — GRATIS ($0)"}`
+        : addressLine ? `\n• Dirección: ${addressLine}${customer?.comuna ? ", " + customer.comuna : ""}` : "") +
       facturaLine;
     const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
 
@@ -141,11 +147,29 @@ function ComprobanteContent() {
         {customer && (fullName || addressLine) && (
           <div className="bg-white rounded-2xl p-5 border border-gray-200 space-y-2 text-xs">
             <h2 className="font-black uppercase text-gray-700 flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-[#B71C1C]" /> Datos de Despacho
+              {isStorePickup ? (
+                <>
+                  <Store className="w-4 h-4 text-emerald-700" /> Datos de Retiro en Local / Tienda
+                </>
+              ) : (
+                <>
+                  <Truck className="w-4 h-4 text-[#B71C1C]" /> Datos de Despacho
+                </>
+              )}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700">
               {fullName && <div><span className="text-gray-500 block">Cliente:</span><strong>{fullName}</strong></div>}
-              {addressLine && <div><span className="text-gray-500 block">Dirección:</span><strong>{addressLine}{customer.comuna ? `, ${customer.comuna}` : ""}</strong></div>}
+              {isStorePickup ? (
+                <div>
+                  <span className="text-gray-500 block">Punto de Retiro:</span>
+                  <strong className="text-emerald-700">Local Comercializadora Valle Lindo</strong>
+                  {addressLine && addressLine !== "Retiro en Tienda" && addressLine !== "Retiro en Local" && (
+                    <span className="block text-gray-500">{addressLine}</span>
+                  )}
+                </div>
+              ) : (
+                addressLine && <div><span className="text-gray-500 block">Dirección:</span><strong>{addressLine}{customer.comuna ? `, ${customer.comuna}` : ""}</strong></div>
+              )}
             </div>
           </div>
         )}
@@ -163,7 +187,7 @@ function ComprobanteContent() {
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <a href={wspUrl} target="_blank" rel="noopener noreferrer" className="px-5 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2">
-            <MessageCircle className="w-4 h-4" /> Confirmar por WhatsApp
+            <MessageCircle className="w-4 h-4" /> {isStorePickup ? "Coordinar Retiro en Local por WhatsApp" : "Confirmar por WhatsApp"}
           </a>
           <button onClick={() => window.print()} className="px-5 py-3 bg-gray-100 text-gray-800 font-bold text-xs rounded-xl border flex items-center justify-center gap-2">
             <Printer className="w-4 h-4" /> Imprimir

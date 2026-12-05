@@ -12,12 +12,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
   <script src="security.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
 
   <style>
     @media print {
@@ -34,7 +36,7 @@
     <div class="max-w-4xl mx-auto px-4 flex items-center justify-between">
       <a href="index.html" class="flex items-center gap-2.5 sm:gap-3.5 group">
         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-black p-0.5 border border-gray-200 shadow-sm shrink-0 transition-transform group-hover:scale-105 flex items-center justify-center">
-          <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" class="w-full h-full object-cover rounded-xl scale-110" />
+          <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" width="56" height="56" fetchpriority="high" decoding="async" class="w-full h-full object-cover rounded-xl scale-110" />
         </div>
         <div>
           <span class="font-black text-base sm:text-xl tracking-tight group-hover:text-[#B71C1C] transition-colors block">VALLE LINDO</span>
@@ -118,6 +120,7 @@
                 clientRazonSocial: o.billing?.razonSocial || '',
                 clientGiro: o.billing?.giro || '',
                 shipDetail: o.shipDetail || 'Despacho acordado',
+                shippingType: o.shippingType || 'radio_8km',
                 total: o.total,
                 items: Array.isArray(o.items) ? o.items : []
               };
@@ -192,6 +195,7 @@
         const rawClientRazonSocial = pendingOrder?.clientRazonSocial || '';
         const rawClientGiro = pendingOrder?.clientGiro || '';
         const rawShipDetail = pendingOrder?.shipDetail || 'Despacho acordado';
+        const isStorePickup = pendingOrder?.shippingType === 'retiro_tienda' || pendingOrder?.isStorePickup === true || rawShipDetail.toLowerCase().includes('retiro');
         const items = Array.isArray(pendingOrder?.items) ? pendingOrder.items : [];
 
         const clientName = esc(rawClientName);
@@ -211,15 +215,18 @@
         const itemsLine = items.length > 0
           ? `• Productos:\n${items.map(item => `  - ${Number(item.quantity) || 1}x ${item.name} ($${(Number(item.total || (item.unitPrice * item.quantity)) || 0).toLocaleString('es-CL')})`).join('\n')}\n`
           : '';
+        const deliveryLine = isStorePickup
+          ? `• Entrega: ${rawShipDetail}${rawClientAddress && rawClientAddress !== 'Retiro en Tienda' && rawClientAddress !== 'Retiro en Local' ? ' — ' + rawClientAddress : ''}.\n`
+          : `• Despacho: ${rawShipDetail} en ${rawClientAddress}${rawClientComuna ? ', ' + rawClientComuna : ''}.\n`;
         const wspMessage = `¡Hola Valle Lindo! Acabo de pagar exitosamente mi orden Webpay *#${buyOrder}* por un total de *${formattedAmount}*.\n` +
           `• Código de Autorización Transbank: *${authCode}*\n` +
           `• Medio: ${getPaymentTypeName(paymentTypeCode, shares)} (Terminada en ${cardNumber || '----'})\n` +
           `• Cliente: ${rawClientName}${rawClientPhone ? ' (' + rawClientPhone + ')' : ''}\n` +
-          `• Despacho: ${rawShipDetail} en ${rawClientAddress}${rawClientComuna ? ', ' + rawClientComuna : ''}.\n` +
+          deliveryLine +
           `• Documento: ${rawDocType} Electrónica.\n` +
           facturaLine +
           itemsLine +
-          `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`;
+          (isStorePickup ? `Adjunto comprobante Webpay. Por favor coordinar retiro en local. ¡Muchas gracias!` : `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`);
         const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
 
         container.innerHTML = `
@@ -289,10 +296,10 @@
               </div>
             </div>
 
-            <!-- DATOS DE DESPACHO & RECEPTOR -->
+            <!-- DATOS DE ENTREGA / RETIRO EN LOCAL -->
             <div class="bg-white rounded-2xl p-5 border border-gray-200 space-y-3">
               <h3 class="font-black text-xs uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-                <i data-lucide="truck" class="w-4 h-4 text-[#B71C1C]"></i> Datos de Entrega y Despacho
+                <i data-lucide="${isStorePickup ? 'store' : 'truck'}" class="w-4 h-4 text-${isStorePickup ? 'emerald-700' : '[#B71C1C]'}"></i> ${isStorePickup ? 'Datos de Retiro en Local / Tienda' : 'Datos de Entrega y Despacho'}
               </h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-gray-700">
                 <div>
@@ -300,11 +307,12 @@
                   <strong>${clientName}</strong> ${clientPhone ? `<br><span class="text-gray-500">${clientPhone}</span>` : ''}
                 </div>
                 <div>
-                  <span class="text-gray-500 block">Dirección de Entrega:</span>
-                  <strong>${clientAddress}</strong> ${clientComuna ? `<br><span class="text-gray-500">${clientComuna}</span>` : ''}
+                  <span class="text-gray-500 block">${isStorePickup ? 'Punto de Retiro:' : 'Dirección de Entrega:'}</span>
+                  <strong>${isStorePickup ? 'Local Comercializadora Valle Lindo' : clientAddress}</strong>
+                  ${isStorePickup ? `<br><span class="text-gray-500">${rawClientAddress && rawClientAddress !== 'Retiro en Tienda' && rawClientAddress !== 'Retiro en Local' ? clientAddress : 'Santiago, Región Metropolitana (Lun–Sáb 08:00–19:00)'}</span>` : (clientComuna ? `<br><span class="text-gray-500">${clientComuna}</span>` : '')}
                 </div>
                 <div>
-                  <span class="text-gray-500 block">Modalidad de Despacho:</span>
+                  <span class="text-gray-500 block">${isStorePickup ? 'Modalidad:' : 'Modalidad de Despacho:'}</span>
                   <strong class="text-emerald-700">${shipDetail}</strong>
                 </div>
               </div>
@@ -333,7 +341,7 @@
             <!-- ACCIONES Y BOTONES -->
             <div class="pt-4 flex flex-col sm:flex-row gap-3 justify-center items-center no-print">
               <a href="${wspUrl}" target="_blank" class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 transition-colors">
-                <i data-lucide="message-circle" class="w-4 h-4"></i> Confirmar Despacho por WhatsApp
+                <i data-lucide="message-circle" class="w-4 h-4"></i> ${isStorePickup ? 'Coordinar Retiro en Local por WhatsApp' : 'Confirmar Despacho por WhatsApp'}
               </a>
 
               <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-xl border border-gray-300 shadow-xs flex items-center justify-center gap-2 transition-colors">

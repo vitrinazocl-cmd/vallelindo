@@ -1,41 +1,253 @@
 /* ========================================================
-   COMERCIALIZADORA VALLE LINDO - DESIGN SYSTEM & PERFORMANCE
-   Senior UX/UI, Core Web Vitals & Accessibility Enhancements
+   COMERCIALIZADORA VALLE LINDO — SENIOR DESIGN SYSTEM
+   Visual Hierarchy, Typography, Accessibility & CWV Engine
    ======================================================== */
 
-/* 1. Core Web Vitals & Font Rendering */
-@layer base {
-  html {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-  }
-  body {
-    overflow-x: hidden;
-    width: 100%;
-    min-width: 320px;
-    -webkit-tap-highlight-color: transparent;
-  }
+:root {
+  /* Brand Palette Tokens */
+  --vl-red: #B71C1C;
+  --vl-red-hover: #961414;
+  --vl-red-deep: #7F0000;
+  --vl-red-tint: rgba(183, 28, 28, 0.08);
+  --vl-gold: #FFC107;
+  --vl-amber: #F59E0B;
+  --vl-emerald: #1B7A43;
+  --vl-ink: #111315;
+  --vl-ink-muted: #4B5563;
+  --vl-canvas: #F5F6F8;
+  --vl-surface: #FFFFFF;
+  --vl-border: rgba(17, 19, 21, 0.09);
+  --vl-border-strong: rgba(17, 19, 21, 0.16);
+
+  /* Layered Elevation System */
+  --vl-shadow-xs: 0 1px 2px rgba(17, 19, 21, 0.04);
+  --vl-shadow-sm: 0 2px 8px -2px rgba(17, 19, 21, 0.06), 0 1px 3px rgba(17, 19, 21, 0.04);
+  --vl-shadow-md: 0 10px 26px -8px rgba(17, 19, 21, 0.10), 0 4px 10px -4px rgba(17, 19, 21, 0.05);
+  --vl-shadow-lg: 0 22px 48px -14px rgba(17, 19, 21, 0.16), 0 8px 18px -6px rgba(17, 19, 21, 0.06);
+  --vl-shadow-brand: 0 12px 28px -8px rgba(183, 28, 28, 0.28);
+
+  /* Motion Tokens */
+  --vl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --vl-fast: 160ms;
+  --vl-base: 240ms;
+  --vl-slow: 360ms;
+
+  /* Typography */
+  --vl-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vl-font-display: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* 2. Custom Sleek Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
+/* 1. Base Rendering, Typography & Overflow Guard */
+html {
+  font-family: var(--vl-font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  background-color: var(--vl-canvas);
+  color: var(--vl-ink);
+}
+
+body {
+  overflow-x: clip;
+  width: 100%;
+  min-width: 320px;
+  background-color: var(--vl-canvas);
+  color: var(--vl-ink);
+  font-family: var(--vl-font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Display Typography Hierarchy */
+h1, h2, h3 {
+  font-family: var(--vl-font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Tabular Numerals for Prices, SKUs, Quantities & Financial Tables */
+.font-mono,
+table td,
+table th,
+#checkoutOrderTotals,
+#cartDrawerTotals,
+#calcTotal,
+#qSubtotal,
+#qIva,
+#qTotal {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selection Brand Polish */
+::selection {
+  background-color: rgba(183, 28, 28, 0.16);
+  color: var(--vl-red-deep);
+}
+
+/* 2. Frosted Glass Sticky Header & Mobile Navigation */
+header.sticky {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom-color: var(--vl-border);
+  box-shadow: 0 4px 20px -10px rgba(17, 19, 21, 0.10);
+  transition: box-shadow var(--vl-base) var(--vl-ease), background-color var(--vl-base) var(--vl-ease);
+}
+
+.mobile-bottom-nav {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-top-color: var(--vl-border);
+  box-shadow: 0 -6px 24px -8px rgba(17, 19, 21, 0.12);
+}
+
+/* 3. Elevated Cards, Surfaces & Subtle Hover Micro-Interactions */
+article {
+  contain: layout style;
+  box-shadow: var(--vl-shadow-xs);
+  transition:
+    transform var(--vl-base) var(--vl-ease),
+    box-shadow var(--vl-base) var(--vl-ease),
+    border-color var(--vl-fast) ease;
+}
+
+article:hover {
+  box-shadow: var(--vl-shadow-md);
+}
+
+.interactive-card {
+  transition:
+    transform var(--vl-base) var(--vl-ease),
+    box-shadow var(--vl-base) var(--vl-ease),
+    border-color var(--vl-fast) ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--vl-shadow-lg);
+}
+
+/* Refined Buttons & Interactive Controls */
+button,
+[role="button"],
+a {
+  transition-timing-function: var(--vl-ease);
+}
+
+button:not(:disabled),
+a[href] {
+  cursor: pointer;
+}
+
+/* 4. Form Inputs, Selects & Focus Experience */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  transition:
+    border-color var(--vl-fast) ease,
+    box-shadow var(--vl-fast) ease,
+    background-color var(--vl-fast) ease;
+}
+
+input[type="text"]:hover:not(:disabled),
+input[type="email"]:hover:not(:disabled),
+input[type="tel"]:hover:not(:disabled),
+input[type="password"]:hover:not(:disabled),
+input[type="number"]:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: rgba(17, 19, 21, 0.28);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--vl-red);
+  box-shadow: 0 0 0 3px rgba(183, 28, 28, 0.14);
+}
+
+/* Custom Range Input Polish */
+input[type="range"] {
+  accent-color: var(--vl-red);
   height: 6px;
+  border-radius: 9999px;
+}
+
+/* 5. Drawer Slide-In & Backdrop Animations (GPU Composited) */
+@keyframes vlFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vlSlideInRight {
+  from { opacity: 0.6; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes vlSlideInLeft {
+  from { opacity: 0.6; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+#cartDrawer:not(.hidden) > div:first-child,
+#mobileNavDrawer:not(.hidden) > div:first-child {
+  animation: vlFadeIn 200ms var(--vl-ease) both;
+}
+
+#cartDrawer:not(.hidden) > div:last-child {
+  animation: vlSlideInRight 260ms var(--vl-ease) both;
+}
+
+#mobileNavDrawer:not(.hidden) > div:last-child {
+  animation: vlSlideInLeft 260ms var(--vl-ease) both;
+}
+
+/* Search Dropdown Smooth Reveal */
+#searchDropdown:not(.hidden) {
+  animation: vlFadeIn 150ms var(--vl-ease) both;
+  box-shadow: var(--vl-shadow-lg);
+}
+
+/* 6. Tables Visual Rhythm */
+table thead th {
+  letter-spacing: 0.04em;
+}
+
+table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+/* 7. Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f3f5;
+  background: #eceff3;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c4cbd4;
   border-radius: 9999px;
-  transition: background-color 0.2s ease;
+  border: 1px solid #eceff3;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B71C1C;
+  background: var(--vl-red);
 }
 
 /* Hide scrollbar for clean horizontal mobile scrolls */
@@ -47,85 +259,98 @@
   scrollbar-width: none;
 }
 
-/* 3. WCAG Keyboard Focus Ring */
+/* 8. WCAG 2.1 AA Keyboard Focus Ring & Contrast Support */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid #B71C1C !important;
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--vl-red) !important;
   outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(183, 28, 28, 0.16);
 }
 
-/* Soporte para iPhone Notch / Safe Area Inset */
+/* Improved readable contrast for subtle gray captions on light surfaces */
+.bg-white .text-gray-400,
+.bg-gray-50 .text-gray-400,
+.bg-neutral-50 .text-gray-400,
+.bg-white .text-neutral-400 {
+  color: #5C6470;
+}
+
+/* 9. Safe Area Inset Support (iOS / Android Gesture Bars) */
 @supports (padding: max(0px)) {
-  body {
-    padding-bottom: max(4.5rem, calc(4rem + env(safe-area-inset-bottom)));
-  }
-  .mobile-bottom-nav {
-    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  @media (max-width: 767px) {
+    body {
+      padding-bottom: max(4.75rem, calc(4.25rem + env(safe-area-inset-bottom)));
+    }
+    .mobile-bottom-nav {
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom));
+    }
   }
 }
 
-/* Touch responsiveness utilities */
+/* Touch Targets & Prevent Safari Auto-Zoom on Mobile Inputs */
 @media (max-width: 640px) {
-  button, 
-  a.touch-target, 
-  input[type="button"], 
+  button,
+  a.touch-target,
+  input[type="button"],
   input[type="submit"] {
     min-height: 42px;
   }
-  input, select, textarea {
-    font-size: 16px !important; /* Previene auto-zoom molesto en Safari iOS al enfocar campos */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 
-/* 5. Performance: Content Visibility (Below-the-fold render optimization) */
+/* 10. Core Web Vitals: Content-Visibility for Below-the-Fold Sections */
 .cv-auto {
   content-visibility: auto;
-  contain-intrinsic-size: 1px 480px;
+  contain-intrinsic-size: 1px 520px;
 }
 
-/* 6. Hardware-Accelerated Micro-Interactions */
-.interactive-card {
-  will-change: transform, box-shadow;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-}
-.interactive-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 640px;
 }
 
-/* 7. Glassmorphism Utilities */
+/* 11. Glassmorphism Utilities */
 .glass-panel-dark {
-  background: rgba(22, 22, 22, 0.78);
+  background: rgba(18, 20, 23, 0.80);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .glass-panel-light {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--vl-border);
 }
 
-/* 8. Pulsing Status Indicator */
+/* 12. Subtle Pulsing Indicator */
 @keyframes softPulse {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
+  50% { opacity: 0.82; transform: scale(1.04); }
 }
 .pulse-subtle {
-  animation: softPulse 2.5s infinite ease-in-out;
+  animation: softPulse 2.6s infinite ease-in-out;
 }
 
-/* 9. Image Anti-Layout-Shift and Smooth Zoom */
-img {
+/* 13. Smooth Media Rendering */
+img, video {
   image-rendering: auto;
+  max-width: 100%;
 }
 
-/* 10. Motion reduction preference support */
+/* 14. Full Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

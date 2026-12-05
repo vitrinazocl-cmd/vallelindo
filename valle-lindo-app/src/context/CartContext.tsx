@@ -22,8 +22,9 @@ interface CartContextType {
   shippingCost: number;
   freeShippingThreshold: number;
   minOrderAmount: number;
-  shippingType: 'radio_8km' | 'mas_8km';
-  setShippingType: (type: 'radio_8km' | 'mas_8km') => void;
+  shippingType: 'retiro_tienda' | 'radio_8km' | 'mas_8km';
+  isStorePickup: boolean;
+  setShippingType: (type: 'retiro_tienda' | 'radio_8km' | 'mas_8km') => void;
   total: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
@@ -46,7 +47,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [couponCode, setCouponCode] = useState("");
   const [discountRate, setDiscountRate] = useState(0);
-  const [shippingType, setShippingTypeState] = useState<'radio_8km' | 'mas_8km'>('radio_8km');
+  const [shippingType, setShippingTypeState] = useState<'retiro_tienda' | 'radio_8km' | 'mas_8km'>('radio_8km');
 
   // Cargar de localStorage
   useEffect(() => {
@@ -58,7 +59,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
 
       const savedShipping = localStorage.getItem("valle_shipping_type");
-      if (savedShipping === 'mas_8km' || savedShipping === 'radio_8km') {
+      if (savedShipping === 'retiro_tienda' || savedShipping === 'mas_8km' || savedShipping === 'radio_8km') {
         setShippingTypeState(savedShipping);
       }
     } catch (e) {
@@ -66,7 +67,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setShippingType = (type: 'radio_8km' | 'mas_8km') => {
+  const setShippingType = (type: 'retiro_tienda' | 'radio_8km' | 'mas_8km') => {
     setShippingTypeState(type);
     try {
       localStorage.setItem("valle_shipping_type", type);
@@ -216,9 +217,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const freeShippingThreshold = 299990;
   const minOrderAmount = 50000;
+  const isStorePickup = shippingType === 'retiro_tienda';
 
   let shippingCost = 0;
-  if (subtotal === 0) {
+  if (subtotal === 0 || isStorePickup) {
     shippingCost = 0;
   } else if (subtotal > freeShippingThreshold) {
     shippingCost = 0;
@@ -243,6 +245,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         freeShippingThreshold,
         minOrderAmount,
         shippingType,
+        isStorePickup,
         setShippingType,
         total,
         isCartOpen,

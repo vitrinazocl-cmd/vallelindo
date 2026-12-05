@@ -16,7 +16,8 @@ import {
   Check, 
   MessageCircle, 
   AlertCircle,
-  ShieldCheck 
+  ShieldCheck,
+  Store
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
@@ -33,6 +34,7 @@ export default function CartDrawer() {
     freeShippingThreshold,
     minOrderAmount,
     shippingType,
+    isStorePickup,
     setShippingType,
     total,
     couponCode,
@@ -70,10 +72,12 @@ export default function CartDrawer() {
       msg += `${idx + 1}. ${item.product.name} (SKU: ${item.product.sku}) - Cantidad: ${item.quantity} x $${item.unitPrice.toLocaleString("es-CL")}\n`;
     });
     msg += `\nSubtotal: $${subtotal.toLocaleString("es-CL")}\n`;
-    const shipLabel = subtotal > freeShippingThreshold 
-      ? "GRATIS (Pedido sobre $299.990)" 
-      : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
-    msg += `Despacho: ${shipLabel}\n`;
+    const shipLabel = isStorePickup
+      ? "Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo)"
+      : subtotal > freeShippingThreshold 
+        ? "GRATIS (Pedido sobre $299.990)" 
+        : `$${shippingCost.toLocaleString("es-CL")} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+    msg += `${isStorePickup ? "Entrega" : "Despacho"}: ${shipLabel}\n`;
     msg += `TOTAL: $${total.toLocaleString("es-CL")}\n\n`;
     msg += `Por favor coordinar facturación y fecha de entrega. ¡Gracias!`;
     return `https://wa.me/56987907981?text=${encodeURIComponent(msg)}`;
@@ -106,32 +110,41 @@ export default function CartDrawer() {
             </button>
           </div>
 
-          {/* Barra de progreso Envío Gratis */}
+          {/* Barra de progreso Envío Gratis / Retiro en Tienda */}
           <div className="bg-emerald-50 border-b border-emerald-100 p-3 text-xs">
-            <div className="flex items-center justify-between font-semibold text-emerald-900 mb-1.5">
-              <span className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-emerald-600" />
-                {missingForFreeShipping === 0 ? (
-                  <span className="text-emerald-700 font-bold">¡Felicidades! Tienes Despacho GRATIS 🚚</span>
-                ) : (
-                  <span>
-                    Te faltan <strong className="text-emerald-700">${missingForFreeShipping.toLocaleString("es-CL")}</strong> para Despacho Gratis
-                  </span>
-                )}
-              </span>
-              <span className="font-mono text-emerald-700">{progressPercent}%</span>
-            </div>
-            <div className="w-full bg-emerald-200 h-2 rounded-full overflow-hidden">
-              <div 
-                className="bg-emerald-600 h-full rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-            {subtotal > 0 && subtotal < minOrderAmount && (
-              <div className="flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded-md font-semibold mt-2">
-                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <span>Pedido mínimo: <strong>$50.000</strong> (Faltan <strong>${(minOrderAmount - subtotal).toLocaleString("es-CL")}</strong>)</span>
+            {isStorePickup ? (
+              <div className="flex items-center gap-2 font-semibold text-emerald-900">
+                <Store className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span><strong className="text-emerald-800">Retiro en Local / Tienda GRATIS ($0)</strong> — Sin mínimo de compra.</span>
               </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between font-semibold text-emerald-900 mb-1.5">
+                  <span className="flex items-center gap-1.5">
+                    <Truck className="w-4 h-4 text-emerald-600" />
+                    {missingForFreeShipping === 0 ? (
+                      <span className="text-emerald-700 font-bold">¡Felicidades! Tienes Despacho GRATIS 🚚</span>
+                    ) : (
+                      <span>
+                        Te faltan <strong className="text-emerald-700">${missingForFreeShipping.toLocaleString("es-CL")}</strong> para Despacho Gratis
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono text-emerald-700">{progressPercent}%</span>
+                </div>
+                <div className="w-full bg-emerald-200 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className="bg-emerald-600 h-full rounded-full transition-all duration-500 ease-out"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                {subtotal > 0 && subtotal < minOrderAmount && (
+                  <div className="flex items-center gap-1.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2 py-1 rounded-md font-semibold mt-2">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                    <span>Despacho mín. <strong>$50.000</strong> (faltan <strong>${(minOrderAmount - subtotal).toLocaleString("es-CL")}</strong>) — o usa <strong>Retiro en Local</strong> sin mínimo.</span>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
@@ -278,16 +291,40 @@ export default function CartDrawer() {
                   </div>
                 )}
 
-                {/* Selector de distancia de despacho */}
-                <div className="py-2 border-y border-gray-200">
-                  <div className="flex justify-between items-center text-[11px] font-bold text-gray-700 mb-1.5">
-                    <span>Distancia de Despacho:</span>
-                    {subtotal > freeShippingThreshold && (
+                {/* Selector de modalidad de entrega */}
+                <div className="py-2 border-y border-gray-200 space-y-1.5">
+                  <div className="flex justify-between items-center text-[11px] font-bold text-gray-700">
+                    <span>Modalidad de Entrega:</span>
+                    {isStorePickup ? (
+                      <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
+                        Sin mínimo · $0
+                      </span>
+                    ) : subtotal > freeShippingThreshold ? (
                       <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
                         ¡Despacho GRATIS!
                       </span>
-                    )}
+                    ) : null}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShippingType('retiro_tienda')}
+                    className={`w-full p-2 rounded-lg border text-left transition-all ${
+                      isStorePickup
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-bold'
+                        : 'border-gray-200 bg-white text-gray-700 hover:border-emerald-400'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 font-bold">
+                        <Store className="w-3.5 h-3.5 text-emerald-700" />
+                        Retiro en Local / Tienda
+                      </span>
+                      <span className="font-extrabold text-emerald-700 text-[11px]">GRATIS ($0)</span>
+                    </div>
+                    <span className="text-[10px] text-emerald-800/80 block mt-0.5">
+                      Sin mínimo de compra · Solo pagas tu producto
+                    </span>
+                  </button>
                   <div className="grid grid-cols-2 gap-1.5 text-xs">
                     <button
                       type="button"
@@ -304,8 +341,10 @@ export default function CartDrawer() {
                           $3.000
                         </span>
                       </div>
-                      {subtotal > freeShippingThreshold && (
+                      {subtotal > freeShippingThreshold ? (
                         <span className="text-[10px] text-emerald-700 font-bold block">GRATIS</span>
+                      ) : (
+                        <span className="text-[9px] text-gray-400 block">Mín. $50.000</span>
                       )}
                     </button>
                     <button
@@ -323,18 +362,20 @@ export default function CartDrawer() {
                           $4.000
                         </span>
                       </div>
-                      {subtotal > freeShippingThreshold && (
+                      {subtotal > freeShippingThreshold ? (
                         <span className="text-[10px] text-emerald-700 font-bold block">GRATIS</span>
+                      ) : (
+                        <span className="text-[9px] text-gray-400 block">Mín. $50.000</span>
                       )}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Despacho ({shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):</span>
+                  <span>{isStorePickup ? 'Retiro en Local / Tienda:' : `Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):`}</span>
                   <span>
                     {shippingCost === 0 ? (
-                      <strong className="text-emerald-700 font-bold">GRATIS</strong>
+                      <strong className="text-emerald-700 font-bold">GRATIS ($0)</strong>
                     ) : (
                       `$${shippingCost.toLocaleString("es-CL")}`
                     )}
@@ -349,22 +390,31 @@ export default function CartDrawer() {
 
               {/* Botones de acción */}
               <div className="space-y-2 pt-1">
-                {subtotal < minOrderAmount ? (
-                  <button
-                    type="button"
-                    onClick={() => alert(`El pedido mínimo para despacho es de $50.000. Te faltan $${(minOrderAmount - subtotal).toLocaleString("es-CL")} para completar tu pedido.`)}
-                    className="w-full flex items-center justify-center gap-2 py-3 bg-gray-400 hover:bg-gray-500 text-white font-extrabold text-xs rounded-xl shadow cursor-pointer transition-colors"
-                  >
-                    <AlertCircle className="w-4 h-4" />
-                    <span>Pedido Mínimo $50.000 (Faltan ${(minOrderAmount - subtotal).toLocaleString("es-CL")})</span>
-                  </button>
+                {!isStorePickup && subtotal < minOrderAmount ? (
+                  <>
+                    <Link
+                      href="/checkout"
+                      onClick={() => {
+                        setShippingType('retiro_tienda');
+                        setIsCartOpen(false);
+                      }}
+                      className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-lg transition-all"
+                    >
+                      <Store className="w-4 h-4" />
+                      <span>Pagar con Retiro en Local (Sin mínimo)</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <p className="text-[10px] text-center text-amber-800 bg-amber-50 border border-amber-200 rounded-lg py-1.5 px-2 font-semibold">
+                      Para despacho a domicilio faltan <strong>${(minOrderAmount - subtotal).toLocaleString("es-CL")}</strong> (mín. $50.000).
+                    </p>
+                  </>
                 ) : (
                   <Link
                     href="/checkout"
                     onClick={() => setIsCartOpen(false)}
                     className="w-full flex items-center justify-center gap-2 py-3 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-extrabold text-sm rounded-xl shadow-lg transition-all active:scale-[0.99]"
                   >
-                    <span>Continuar al Checkout</span>
+                    <span>{isStorePickup ? "Ir a Pagar (Retiro en Local)" : "Continuar al Checkout"}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 )}

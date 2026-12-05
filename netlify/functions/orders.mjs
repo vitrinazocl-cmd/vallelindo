@@ -83,6 +83,7 @@ export default async (req) => {
       subtotal: calc.subtotal,
       savings: calc.savings,
       shippingType: calc.shippingType,
+      isStorePickup: calc.isStorePickup,
       isFreeShipping: calc.isFreeShipping,
       shipping: calc.shipping,
       shipDetail: calc.shipDetail,
@@ -101,6 +102,8 @@ export default async (req) => {
         subtotal: calc.subtotal,
         savings: calc.savings,
         shipping: calc.shipping,
+        shippingType: calc.shippingType,
+        isStorePickup: calc.isStorePickup,
         shipDetail: calc.shipDetail,
         total: calc.total,
         items: calc.items
@@ -144,6 +147,8 @@ export default async (req) => {
             items: record.items,
             subtotal: record.subtotal,
             shipping: record.shipping,
+            shippingType: record.shippingType || 'radio_8km',
+            isStorePickup: record.isStorePickup ?? (record.shippingType === 'retiro_tienda'),
             shipDetail: record.shipDetail,
             total: record.total,
             transbank: record.transbank

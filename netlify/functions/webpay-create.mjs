@@ -173,6 +173,7 @@ export default async (req) => {
       subtotal: calc.subtotal,
       savings: calc.savings,
       shippingType: calc.shippingType,
+      isStorePickup: calc.isStorePickup,
       isFreeShipping: calc.isFreeShipping,
       shipping: calc.shipping,
       shipDetail: calc.shipDetail,
@@ -192,6 +193,8 @@ export default async (req) => {
         amount: calc.total,
         subtotal: calc.subtotal,
         shipping: calc.shipping,
+        shippingType: calc.shippingType,
+        isStorePickup: calc.isStorePickup,
         shipDetail: calc.shipDetail,
         environment
       }),

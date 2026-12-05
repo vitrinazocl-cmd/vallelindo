@@ -16,6 +16,7 @@ export const MIN_ORDER_AMOUNT = 50000;
 export const FREE_SHIPPING_THRESHOLD = 299990;
 export const SHIPPING_RADIO_8KM = 3000;
 export const SHIPPING_MAS_8KM = 4000;
+export const SHIPPING_RETIRO_TIENDA = 0;
 
 export const ALLOWED_COUPONS = {
   BIENVENIDAB2B: 0.10,
@@ -256,22 +257,39 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
   const subtotal = Math.max(0, rawSubtotal - discountAmt);
   const savings = Math.max(0, originalTotal - subtotal);
 
-  if (subtotal < MIN_ORDER_AMOUNT) {
+  const shippingType = rawShippingType === 'retiro_tienda'
+    ? 'retiro_tienda'
+    : rawShippingType === 'mas_8km'
+      ? 'mas_8km'
+      : 'radio_8km';
+  const isStorePickup = shippingType === 'retiro_tienda';
+
+  if (subtotal <= 0) {
     return {
       ok: false,
-      error: `El pedido mínimo para despacho es de ${formatCLP(MIN_ORDER_AMOUNT)}. Subtotal calculado: ${formatCLP(subtotal)}.`
+      error: 'El total del pedido debe ser mayor a $0.'
     };
   }
 
-  const shippingType = rawShippingType === 'mas_8km' ? 'mas_8km' : 'radio_8km';
+  if (!isStorePickup && subtotal < MIN_ORDER_AMOUNT) {
+    return {
+      ok: false,
+      error: `El pedido mínimo para despacho a domicilio es de ${formatCLP(MIN_ORDER_AMOUNT)}. Subtotal calculado: ${formatCLP(subtotal)}. Para compras sin mínimo selecciona Retiro en Local / Tienda.`
+    };
+  }
+
   const isFreeShipping = subtotal > FREE_SHIPPING_THRESHOLD;
-  const shipping = isFreeShipping
-    ? 0
-    : (shippingType === 'mas_8km' ? SHIPPING_MAS_8KM : SHIPPING_RADIO_8KM);
+  const shipping = isStorePickup
+    ? SHIPPING_RETIRO_TIENDA
+    : isFreeShipping
+      ? 0
+      : (shippingType === 'mas_8km' ? SHIPPING_MAS_8KM : SHIPPING_RADIO_8KM);
   const total = subtotal + shipping;
-  const shipDetail = isFreeShipping
-    ? 'GRATIS (Pedido sobre $299.990)'
-    : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+  const shipDetail = isStorePickup
+    ? 'Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo de compra)'
+    : isFreeShipping
+      ? 'GRATIS (Pedido sobre $299.990)'
+      : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
 
   return {
     ok: true,
@@ -283,6 +301,7 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     subtotal,
     savings,
     shippingType,
+    isStorePickup,
     isFreeShipping,
     shipping,
     shipDetail,

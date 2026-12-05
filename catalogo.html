@@ -16,14 +16,15 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="//cdn.tailwindcss.com">
-  <link rel="dns-prefetch" href="//unpkg.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preload" as="image" href="assets/branding/logo-valle-lindo.jpeg" fetchpriority="high">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
   <script src="security.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="bg-[#F8F9FA] text-[#121212] font-sans antialiased overflow-x-hidden pb-16 md:pb-0">
 
@@ -31,7 +32,7 @@
   <div class="bg-[#121212] text-white text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4">
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <span class="text-emerald-400 font-bold flex items-center gap-1">
-        🚚 Despacho GRATIS sobre $299.990 | Pedido Mínimo $50.000
+        🏪 Retiro en Local GRATIS (Sin mínimo) | 🚚 Despacho GRATIS sobre $299.990
       </span>
       <div class="flex items-center space-x-3 text-gray-300 text-[11px]">
         <a href="catalogo_pizzerias_vallelindo.pdf" target="_blank" class="hover:text-white hidden xs:inline underline">PDF Pizzerías</a>
@@ -50,7 +51,7 @@
 
         <a href="index.html" class="flex items-center gap-2 sm:gap-3.5 shrink-0 group">
           <div class="w-14 h-14 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-2xl overflow-hidden bg-black p-0.5 border border-gray-200 shadow-sm shrink-0 transition-transform group-hover:scale-105 flex items-center justify-center">
-            <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" class="w-full h-full object-cover rounded-xl scale-110" />
+            <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" width="88" height="88" fetchpriority="high" decoding="async" class="w-full h-full object-cover rounded-xl scale-110" />
           </div>
           <div>
             <span class="font-black text-base sm:text-2xl md:text-3xl tracking-tight block leading-none group-hover:text-[#B71C1C] transition-colors">VALLE LINDO</span>
@@ -69,7 +70,7 @@
         <a href="cotizacion.html" class="hidden sm:flex px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-bold hover:border-[#B71C1C]">
           Cotizador B2B
         </a>
-        <a href="cliente.html" class="p-1.5 text-gray-600 hover:text-black rounded-full hover:bg-gray-100" title="Mi Cuenta">
+        <a href="cliente.html" class="p-1.5 text-gray-600 hover:text-black rounded-full hover:bg-gray-100" title="Mi Cuenta" aria-label="Mi Cuenta">
           <i data-lucide="user" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </a>
         <button onclick="openCartDrawer()" class="flex items-center gap-1.5 sm:gap-2 bg-[#B71C1C] hover:bg-[#8E0000] text-white px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-xs transition-all active:scale-95">
@@ -92,7 +93,7 @@
   </header>
 
   <!-- MENÚ LATERAL MÓVIL (DRAWER) -->
-  <div id="mobileNavDrawer" class="hidden fixed inset-0 z-50 overflow-hidden">
+  <div id="mobileNavDrawer" role="dialog" aria-modal="true" aria-label="Menú de navegación" aria-hidden="true" class="hidden fixed inset-0 z-50 overflow-hidden">
     <div onclick="closeMobileNav()" class="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"></div>
     <div class="fixed inset-y-0 left-0 max-w-full flex">
       <div class="w-72 sm:w-80 bg-white shadow-2xl flex flex-col justify-between">
@@ -107,7 +108,7 @@
                 <span class="text-xs text-[#B71C1C] font-bold uppercase mt-1 block">Catálogo Mayorista</span>
               </div>
             </div>
-            <button onclick="closeMobileNav()" class="p-1.5 text-gray-400 hover:text-white rounded-lg">
+            <button onclick="closeMobileNav()" aria-label="Cerrar menú" class="p-1.5 text-gray-400 hover:text-white rounded-lg">
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
@@ -179,10 +180,10 @@
         </div>
 
         <div class="flex items-center border border-gray-300 rounded-lg p-0.5 bg-gray-50">
-          <button id="btnGrid" onclick="setViewMode('grid')" class="p-1 rounded bg-white shadow-xs text-[#B71C1C]">
+          <button id="btnGrid" onclick="setViewMode('grid')" aria-label="Vista en cuadrícula" class="p-1 rounded bg-white shadow-xs text-[#B71C1C]">
             <i data-lucide="grid" class="w-4 h-4"></i>
           </button>
-          <button id="btnList" onclick="setViewMode('list')" class="p-1 rounded text-gray-400">
+          <button id="btnList" onclick="setViewMode('list')" aria-label="Vista en lista" class="p-1 rounded text-gray-400">
             <i data-lucide="list" class="w-4 h-4"></i>
           </button>
         </div>
@@ -264,13 +265,13 @@
   </main>
 
   <!-- DRAWER CARRITO -->
-  <div id="cartDrawer" class="hidden fixed inset-0 z-50 overflow-hidden">
+  <div id="cartDrawer" role="dialog" aria-modal="true" aria-label="Tu Carro de Compras" aria-hidden="true" class="hidden fixed inset-0 z-50 overflow-hidden">
     <div onclick="closeCartDrawer()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
     <div class="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
       <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
         <div class="p-4 bg-gray-900 text-white flex justify-between items-center">
           <h3 class="font-bold text-sm">Tu Carro de Compras</h3>
-          <button onclick="closeCartDrawer()"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <button onclick="closeCartDrawer()" aria-label="Cerrar carro de compras" class="p-1 rounded-full text-gray-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <div id="freeShippingProgress" class="bg-emerald-50 p-3 text-xs border-b border-emerald-100"></div>
         <div id="cartDrawerItems" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
@@ -324,7 +325,7 @@
       <div class="space-y-3">
         <div class="flex items-center gap-3.5">
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-black border border-gray-700 p-0.5 shrink-0">
-            <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" class="w-full h-full object-cover rounded-xl scale-110" />
+            <img src="assets/branding/logo-valle-lindo.jpeg" alt="Logo" width="80" height="80" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-xl scale-110" />
           </div>
           <div>
             <span class="font-black text-lg sm:text-2xl block leading-tight">VALLE LINDO</span>

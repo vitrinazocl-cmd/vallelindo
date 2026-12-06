@@ -17,7 +17,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-llanero-barra",
     "slug": "queso-llanero-por-barra-santa-barbara",
-    "name": "Queso Llanero Artesanal por Barra (Santa Bárbara R&C)",
+    "name": "Queso Llanero Artesanal por Barra (Santa Bárbara R&E)",
     "price": 7990,
     "originalPrice": 8990,
     "wholesaleTiers": [
@@ -41,7 +41,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-llanero-kilo",
     "slug": "queso-llanero-presentacion-kilo-santa-barbara",
-    "name": "Queso Llanero Formato Kilo Sellado (Santa Bárbara R&C)",
+    "name": "Queso Llanero Formato Kilo Sellado (Santa Bárbara R&E)",
     "price": 7990,
     "originalPrice": 8990,
     "wholesaleTiers": [
@@ -60,7 +60,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-guayanes",
     "slug": "queso-guayanes-artesanal-santa-barbara",
-    "name": "Queso Guayanés Artesanal Cremoso (Santa Bárbara R&C)",
+    "name": "Queso Guayanés Artesanal Cremoso (Santa Bárbara R&E)",
     "price": 7590,
     "originalPrice": 8590,
     "wholesaleTiers": [
@@ -79,7 +79,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-mano-arepero",
     "slug": "queso-de-mano-arepero-santa-barbara",
-    "name": "Queso de Mano Arepero Artesanal (Santa Bárbara R&C)",
+    "name": "Queso de Mano Arepero Artesanal (Santa Bárbara R&E)",
     "price": 7590,
     "originalPrice": 8590,
     "wholesaleTiers": [
@@ -98,7 +98,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-mano-cachapero",
     "slug": "queso-de-mano-cachapero-santa-barbara",
-    "name": "Queso de Mano Cachapero Rueda Grande (Santa Bárbara R&C)",
+    "name": "Queso de Mano Cachapero Rueda Grande (Santa Bárbara R&E)",
     "price": 7590,
     "originalPrice": 8590,
     "wholesaleTiers": [
@@ -117,7 +117,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-de-ano",
     "slug": "queso-de-ano-madurado-santa-barbara",
-    "name": "Queso de Año Madurado Intenso (Santa Bárbara R&C)",
+    "name": "Queso de Año Madurado Intenso (Santa Bárbara R&E)",
     "price": 2790,
     "originalPrice": 3290,
     "wholesaleTiers": [
@@ -141,7 +141,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-madurado-premium",
     "slug": "queso-madurado-premium-santa-barbara",
-    "name": "Queso Madurado Selección Especial (Santa Bárbara R&C)",
+    "name": "Queso Madurado Selección Especial (Santa Bárbara R&E)",
     "price": 8490,
     "originalPrice": 9490,
     "wholesaleTiers": [
@@ -160,7 +160,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-gouda-santa-barbara",
     "slug": "queso-gouda-barra-santa-barbara",
-    "name": "Queso Gouda Barra Tradicional (Santa Bárbara R&C)",
+    "name": "Queso Gouda Barra Tradicional (Santa Bárbara R&E)",
     "price": 7290,
     "originalPrice": 8190,
     "wholesaleTiers": [
@@ -255,7 +255,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-natillas-santa-barbara",
     "slug": "natillas-cremosas-dulce-santa-barbara",
-    "name": "Natillas Tradicionales Venezolanas (Santa Bárbara R&C)",
+    "name": "Natillas Tradicionales Venezolanas (Santa Bárbara R&E)",
     "price": 1990,
     "originalPrice": 2490,
     "wholesaleTiers": [
@@ -279,7 +279,7 @@ export const CATALOG_PRODUCTS = [
   {
     "id": "prod-suero-criollo-santa-barbara",
     "slug": "suero-criollo-cremoso-santa-barbara",
-    "name": "Suero Criollo Cremoso Llanero (Santa Bárbara R&C 500ml)",
+    "name": "Suero Criollo Cremoso Llanero (Santa Bárbara R&E 500ml)",
     "price": 2190,
     "originalPrice": 2690,
     "wholesaleTiers": [

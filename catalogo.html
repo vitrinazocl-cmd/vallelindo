@@ -192,10 +192,10 @@
 
     <!-- Pills de Categorías Rápidas Móviles (Scroll horizontal táctil fluido estilo app nativa) -->
     <div class="lg:hidden flex overflow-x-auto no-scrollbar scroll-smooth gap-2 pb-1 whitespace-nowrap text-xs font-bold">
-      <button onclick="setCategory('todos')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-[#B71C1C] text-white shadow-xs transition-colors">Todos (38)</button>
-      <button onclick="setCategory('ofertas')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-emerald-400 text-emerald-800 font-extrabold shadow-xs transition-colors">🔥 Ofertas (5)</button>
-      <button onclick="setCategory('quesos')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 shadow-xs transition-colors">🧀 Quesos (17)</button>
-      <button onclick="setCategory('pizzeria')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 shadow-xs transition-colors">🍕 Pizzería (12)</button>
+      <button onclick="setCategory('todos')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-[#B71C1C] text-white shadow-xs transition-colors">Todos (16)</button>
+      <button onclick="setCategory('ofertas')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-emerald-400 text-emerald-800 font-extrabold shadow-xs transition-colors">🔥 Ofertas (1)</button>
+      <button onclick="setCategory('quesos')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 shadow-xs transition-colors">🧀 Quesos (2)</button>
+      <button onclick="setCategory('pizzeria')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 shadow-xs transition-colors">🍕 Pizzería (2)</button>
       <button onclick="setCategory('carnes')" class="cat-pill-btn shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-700 shadow-xs transition-colors">🥩 Carnes (12)</button>
     </div>
 
@@ -225,10 +225,10 @@
         <div class="space-y-1.5">
           <label class="text-xs font-bold text-gray-800 uppercase tracking-wider block">Categoría</label>
           <div class="space-y-1 text-xs font-semibold">
-            <button onclick="setCategory('todos')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg bg-[#B71C1C] text-white">Todas las Categorías (38)</button>
-            <button onclick="setCategory('ofertas')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-emerald-700 font-extrabold hover:bg-emerald-50">🔥 Ofertas Más Vendidas (5)</button>
-            <button onclick="setCategory('quesos')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100">🧀 Quesos y Lácteos (17)</button>
-            <button onclick="setCategory('pizzeria')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100">🍕 Productos para Pizzería (12)</button>
+            <button onclick="setCategory('todos')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg bg-[#B71C1C] text-white">Todas las Categorías (16)</button>
+            <button onclick="setCategory('ofertas')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-emerald-700 font-extrabold hover:bg-emerald-50">🔥 Ofertas Más Vendidas (1)</button>
+            <button onclick="setCategory('quesos')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100">🧀 Quesos y Lácteos (2)</button>
+            <button onclick="setCategory('pizzeria')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100">🍕 Productos para Pizzería (2)</button>
             <button onclick="setCategory('carnes')" class="cat-filter-btn w-full text-left px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100">🥩 Carnes y Combos (12)</button>
           </div>
         </div>
@@ -539,47 +539,53 @@
         const pizzeria = filtered.filter(p => p.category === 'pizzeria' || p.category === 'pizza');
 
         container.innerHTML = `
-          <div class="col-span-full pt-2 pb-1">
-            <div class="flex items-center justify-between pb-2.5 border-b-2 border-red-700">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl">🥩</span>
-                <div>
-                  <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Carnes & Combos Parrilleros</h3>
-                  <p class="text-[11px] text-gray-500">Cortes magros, combos familiares y parrilladas al por mayor</p>
+          ${carnes.length > 0 ? `
+            <div class="col-span-full pt-2 pb-1">
+              <div class="flex items-center justify-between pb-2.5 border-b-2 border-red-700">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">🥩</span>
+                  <div>
+                    <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Carnes & Combos Parrilleros</h3>
+                    <p class="text-[11px] text-gray-500">Cortes magros, combos familiares y parrilladas al por mayor</p>
+                  </div>
                 </div>
+                <span class="bg-red-50 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full border border-red-200">${carnes.length} productos</span>
               </div>
-              <span class="bg-red-50 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full border border-red-200">${carnes.length} productos</span>
             </div>
-          </div>
-          ${carnes.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+            ${carnes.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+          ` : ''}
 
-          <div class="col-span-full pt-8 pb-1">
-            <div class="flex items-center justify-between pb-2.5 border-b-2 border-amber-600">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl">🧀</span>
-                <div>
-                  <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Quesos Tradicionales & Lácteos</h3>
-                  <p class="text-[11px] text-gray-500">Llanero, Guayanés, Queso de Mano, Gouda, Mantecoso, sueros y natillas</p>
+          ${quesos.length > 0 ? `
+            <div class="col-span-full pt-8 pb-1">
+              <div class="flex items-center justify-between pb-2.5 border-b-2 border-amber-600">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">🧀</span>
+                  <div>
+                    <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Quesos Tradicionales & Lácteos</h3>
+                    <p class="text-[11px] text-gray-500">Llanero, Guayanés, Queso de Mano, Gouda, Mantecoso, sueros y natillas</p>
+                  </div>
                 </div>
+                <span class="bg-amber-50 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-200">${quesos.length} productos</span>
               </div>
-              <span class="bg-amber-50 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full border border-amber-200">${quesos.length} productos</span>
             </div>
-          </div>
-          ${quesos.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+            ${quesos.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+          ` : ''}
 
-          <div class="col-span-full pt-8 pb-1">
-            <div class="flex items-center justify-between pb-2.5 border-b-2 border-emerald-600">
-              <div class="flex items-center gap-2">
-                <span class="text-2xl">🍕</span>
-                <div>
-                  <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Productos para Pizzería</h3>
-                  <p class="text-[11px] text-gray-500">Mozzarella gastronómica, pepperoni PF, salame, salsas pomarola y orégano</p>
+          ${pizzeria.length > 0 ? `
+            <div class="col-span-full pt-8 pb-1">
+              <div class="flex items-center justify-between pb-2.5 border-b-2 border-emerald-600">
+                <div class="flex items-center gap-2">
+                  <span class="text-2xl">🍕</span>
+                  <div>
+                    <h3 class="text-base sm:text-lg font-black text-gray-900">Sección Productos para Pizzería</h3>
+                    <p class="text-[11px] text-gray-500">Mozzarella gastronómica, pepperoni PF, salame, salsas pomarola y orégano</p>
+                  </div>
                 </div>
+                <span class="bg-emerald-50 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-200">${pizzeria.length} productos</span>
               </div>
-              <span class="bg-emerald-50 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-200">${pizzeria.length} productos</span>
             </div>
-          </div>
-          ${pizzeria.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+            ${pizzeria.map(p => renderProductCard(p, viewMode === 'grid')).join("")}
+          ` : ''}
         `;
       } else {
         container.innerHTML = filtered.map(p => renderProductCard(p, viewMode === 'grid')).join("");

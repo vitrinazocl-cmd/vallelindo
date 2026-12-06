@@ -155,7 +155,7 @@
     <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="font-black text-sm text-gray-900">Control de Stock & Frigoríficos</h3>
-        <span class="text-xs text-gray-500">22 productos catalogados con imágenes</span>
+        <span id="adminInventoryCount" class="text-xs text-gray-500">12 productos catalogados con imágenes</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -373,6 +373,10 @@
         SecurityGuard.protectForm(form);
       }
 
+      const invCount = document.getElementById('adminInventoryCount');
+      if (invCount) {
+        invCount.textContent = `${PRODUCTS_DATA.length} productos catalogados con imágenes`;
+      }
       const tbody = document.getElementById('inventoryBody');
       tbody.innerHTML = PRODUCTS_DATA.map(p => `
         <tr class="hover:bg-gray-50">

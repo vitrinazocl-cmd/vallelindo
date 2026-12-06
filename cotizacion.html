@@ -145,11 +145,12 @@
 
   <script src="app.js"></script>
   <script>
+    const defaultPuraCarne = PRODUCTS_DATA.find(p => p.id === 'prod-combo-pura-carne') || PRODUCTS_DATA.find(p => p.price > 0);
+    const defaultParrillero = PRODUCTS_DATA.find(p => p.id === 'prod-super-combo-parrillero') || PRODUCTS_DATA.filter(p => p.price > 0)[1];
     let quoteItems = [
-      { product: PRODUCTS_DATA[0], qty: 2 }, // Combo Pura Carne
-      { product: PRODUCTS_DATA[13] || PRODUCTS_DATA[1], qty: 5 }, // Queso Llanero Barra
-      { product: PRODUCTS_DATA[33] || PRODUCTS_DATA[2], qty: 10 } // Mozzarella Pampa Cheese
-    ];
+      { product: defaultPuraCarne, qty: 2 },
+      { product: defaultParrillero, qty: 1 }
+    ].filter(i => Boolean(i.product));
 
     function renderQuote() {
       const tbody = document.getElementById('quoteTableBody');

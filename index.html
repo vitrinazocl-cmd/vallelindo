@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <link rel="preload" as="image" href="assets/products/named/queso-llanero-artesanal-bloque.jpeg" fetchpriority="high">
+  <link rel="preload" as="image" href="productos/WhatsApp%20Image%202026-11-18%20at%2010.42.08%20(1).jpeg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/branding/logo-valle-lindo.jpeg" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
 
@@ -324,87 +324,62 @@
         </div>
       </div>
 
-      <!-- Banner Visual del Hero con Video Oferta Relámpago -->
+      <!-- Banner Visual del Hero con Producto Destacado de Carnes -->
       <div class="lg:col-span-5">
         <div class="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-red-700/80 bg-[#1A1A1A] p-4 group">
-          <!-- Contenedor del Video -->
-          <div class="relative h-80 sm:h-[420px] w-full rounded-2xl overflow-hidden bg-black flex items-center justify-center shadow-inner">
-            <video
-              id="heroPromoVideo"
-              autoplay
-              loop
-              muted
-              playsinline
-              controls
-              preload="metadata"
-              poster="assets/products/named/queso-llanero-artesanal-bloque.jpeg"
-              class="w-full h-full object-cover sm:object-contain rounded-2xl cursor-pointer"
-              title="Oferta Relámpago Queso Llanero Valle Lindo"
-            >
-              <source src="assets/videos/oferta-queso-llanero.mp4" type="video/mp4">
-              <p class="text-xs text-white p-4 text-center">Tu navegador no soporta reproducción de video MP4.</p>
-            </video>
+          <!-- Contenedor Visual -->
+          <a href="producto.html?slug=super-combo-parrillero-valle-lindo" class="relative h-80 sm:h-[420px] w-full rounded-2xl overflow-hidden bg-black flex items-center justify-center shadow-inner">
+            <img
+              src="productos/WhatsApp%20Image%202026-11-18%20at%2010.42.08%20(1).jpeg"
+              alt="Súper Combo Parrillero Premium Valle Lindo"
+              width="480"
+              height="420"
+              fetchpriority="high"
+              decoding="async"
+              class="w-full h-full object-contain rounded-2xl group-hover:scale-105 transition-transform duration-500"
+            />
 
             <!-- Badges Superiores Flotantes -->
             <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
-              <span class="bg-[#B71C1C] text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5 animate-pulse">
-                <span>🌩️ OFERTA RELÁMPAGO</span>
+              <span class="bg-[#B71C1C] text-white text-[11px] font-black px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
+                <span>🥩 SELECCIÓN CARNES</span>
               </span>
             </div>
+          </a>
 
-            <!-- Botón flotante para Alternar Sonido (Esquina superior derecha para no tapar controles) -->
-            <button
-              type="button"
-              onclick="toggleHeroAudio()"
-              id="heroAudioBtn"
-              class="absolute top-3 right-3 p-2 rounded-full bg-black/80 hover:bg-black text-white border border-white/20 shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 text-xs font-bold z-10"
-              title="Activar / Desactivar Sonido"
-            >
-              <i data-lucide="volume-x" id="heroAudioIcon" class="w-3.5 h-3.5 text-amber-400"></i>
-              <span id="heroAudioText" class="text-[10px]">Audio</span>
-            </button>
-          </div>
-
-          <!-- Barra de Precio y Acción del Video -->
+          <!-- Barra de Precio y Acción -->
           <div class="mt-4 p-4 rounded-xl bg-black/80 border border-gray-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-1.5">
                 <span class="text-[10px] text-amber-400 font-extrabold uppercase tracking-wider">
-                  ¡Promoción Exclusiva Gastronomía!
+                  ¡Cortes Nobles Seleccionados!
                 </span>
               </div>
               <h3 class="text-sm font-black text-white leading-snug">
-                Queso Llanero Artesanal
+                Súper Combo Parrillero Premium (6 kg + Prietas)
               </h3>
               <div class="flex items-baseline gap-2 mt-0.5">
-                <span class="text-2xl font-black text-[#B71C1C]">$7.990</span>
-                <span class="text-xs text-gray-400 font-bold">el kilo</span>
-                <span class="text-xs text-gray-500 line-through">$8.990</span>
+                <span class="text-2xl font-black text-[#B71C1C]">$53.990</span>
+                <span class="text-xs text-gray-400 font-bold">pack 6 kg</span>
+                <span class="text-xs text-gray-500 line-through">$62.990</span>
               </div>
               <div class="text-[11px] font-black text-amber-300 mt-0.5">
-                🧀 Pieza completa barra (~5 kg): $39.950
+                🔥 3+ combos asado: $50.990 c/u
               </div>
             </div>
 
             <div class="flex items-center gap-2 w-full sm:w-auto">
               <button
-                onclick="Cart.addItem('prod-queso-llanero-barra', 5)"
-                class="flex-1 sm:flex-none px-4 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-neutral-950 text-xs font-black rounded-xl shadow-lg flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
-                title="Añadir 1 Pieza Completa (5 kg)"
+                onclick="Cart.addItem('prod-super-combo-parrillero', 1)"
+                class="flex-1 sm:flex-none px-4 py-2.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white text-xs font-black rounded-xl shadow-lg flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
               >
-                <i data-lucide="package" class="w-4 h-4"></i> Añadir Pieza (5 kg)
-              </button>
-              <button
-                onclick="Cart.addItem('prod-queso-llanero-barra', 1)"
-                class="flex-1 sm:flex-none px-3.5 py-2.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white text-xs font-black rounded-xl shadow-lg flex items-center justify-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
-              >
-                <i data-lucide="shopping-cart" class="w-4 h-4"></i> 1 Kilo
+                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Añadir al Carro
               </button>
               <a
-                href="https://wa.me/56987907981?text=Hola%20Valle%20Lindo!%20Deseo%20aprovechar%20la%20OFERTA%20REL%C3%81MPAGO%20del%20Queso%20Llanero%20a%20$7.990%20el%20kilo"
+                href="https://wa.me/56987907981?text=Hola%20Valle%20Lindo!%20Deseo%20pedir%20el%20S%C3%BAper%20Combo%20Parrillero%20Premium%20(6%20kg%20%2B%20Prietas)%20a%20$53.990"
                 target="_blank"
                 class="p-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow transition-colors flex items-center justify-center"
-                title="Pedir Oferta por WhatsApp"
+                title="Pedir por WhatsApp"
               >
                 <i data-lucide="message-circle" class="w-4 h-4"></i>
               </a>
@@ -422,7 +397,7 @@
         <div>
           <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 border border-amber-300 text-neutral-900 text-xs font-black uppercase tracking-wider mb-2 shadow-xs">
             <span class="w-2.5 h-2.5 rounded-full bg-[#B71C1C] animate-ping"></span>
-            <span>Vitrina en Vivo • 42 Productos Disponibles</span>
+            <span>Vitrina en Vivo • 16 Productos Disponibles</span>
           </div>
           <h2 class="text-2xl sm:text-4xl font-black text-neutral-950 tracking-tight">
             Catálogo Completo en Movimiento
@@ -469,10 +444,10 @@
       <!-- Filtros rápidos para el Slider (Scroll horizontal táctil fluido en móviles) -->
       <div class="flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-2 pt-4 pb-1 text-xs font-bold border-t border-amber-600/30 whitespace-nowrap">
         <span class="text-neutral-900 font-extrabold text-[11px] uppercase tracking-wider mr-1 shrink-0">Filtrar:</span>
-        <button onclick="filterSlider('todos', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-[#B71C1C] text-white shadow-md transition-all cursor-pointer">Todos los Productos (38)</button>
-        <button onclick="filterSlider('ofertas', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-emerald-800 font-extrabold border border-emerald-400 shadow-xs transition-all cursor-pointer">🔥 Ofertas Más Vendidas (5)</button>
-        <button onclick="filterSlider('quesos', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-neutral-900 border border-amber-300 shadow-xs transition-all cursor-pointer">🧀 Quesos (17)</button>
-        <button onclick="filterSlider('pizzeria', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-neutral-900 border border-amber-300 shadow-xs transition-all cursor-pointer">🍕 Productos para Pizzería (12)</button>
+        <button onclick="filterSlider('todos', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-[#B71C1C] text-white shadow-md transition-all cursor-pointer">Todos los Productos (16)</button>
+        <button onclick="filterSlider('ofertas', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-emerald-800 font-extrabold border border-emerald-400 shadow-xs transition-all cursor-pointer">🔥 Ofertas Más Vendidas (1)</button>
+        <button onclick="filterSlider('quesos', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-neutral-900 border border-amber-300 shadow-xs transition-all cursor-pointer">🧀 Quesos (2)</button>
+        <button onclick="filterSlider('pizzeria', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-neutral-900 border border-amber-300 shadow-xs transition-all cursor-pointer">🍕 Productos para Pizzería (2)</button>
         <button onclick="filterSlider('carnes', this)" class="slider-cat-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-neutral-900 border border-amber-300 shadow-xs transition-all cursor-pointer">🥩 Carnes (12)</button>
       </div>
     </div>
@@ -512,16 +487,16 @@
       <!-- 🧀 Quesos -->
       <a href="catalogo.html?cat=quesos" class="group bg-white rounded-3xl border-2 border-neutral-200/90 p-5 sm:p-6 hover:border-[#B71C1C] hover:shadow-[0_20px_40px_-12px_rgba(183,28,28,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
         <div class="relative aspect-4/3 rounded-2xl bg-neutral-50 overflow-hidden mb-4 border border-neutral-100 flex items-center justify-center p-3">
-          <img src="productos/WhatsApp%20Image%202026-11-19%20at%2009.03.29.jpeg" alt="Quesos Tradicionales y Lácteos" width="480" height="360" class="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500 ease-out" loading="lazy" decoding="async" />
+          <img src="assets/products/clean/queso-llanero-santa-barbara-barra-5kg.jpg" alt="Quesos Tradicionales y Lácteos" width="480" height="360" class="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500 ease-out" loading="lazy" decoding="async" />
           <span class="absolute top-3 right-3 text-2xl drop-shadow-xs">🧀</span>
-          <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">18 Productos</span>
+          <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">2 Productos</span>
         </div>
         <div>
           <h3 class="text-lg sm:text-xl font-black text-neutral-900 group-hover:text-[#B71C1C] transition-colors leading-tight">Quesos y Tradición Láctea</h3>
-          <p class="text-xs text-neutral-500 mt-1.5 leading-relaxed">Llanero en barra y kilo, Guayanés, Queso de Mano, Queso de Año, Gouda, Mantecoso Valdivia, natillas, suero y tequeños.</p>
+          <p class="text-xs text-neutral-500 mt-1.5 leading-relaxed">Queso Llanero Santa Bárbara en barra envasada al vacío (~5 kg) y formato redondo (~1 kg).</p>
         </div>
         <div class="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between">
-          <span class="text-xs font-bold text-neutral-400">Ver 18 productos</span>
+          <span class="text-xs font-bold text-neutral-400">Ver 2 productos</span>
           <span class="text-xs font-extrabold text-[#B71C1C] flex items-center group-hover:translate-x-1 transition-transform">
             Explorar Quesos <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
           </span>
@@ -531,16 +506,16 @@
       <!-- 🍕 Productos para Pizzería -->
       <a href="catalogo.html?cat=pizzeria" class="group bg-white rounded-3xl border-2 border-neutral-200/90 p-5 sm:p-6 hover:border-[#B71C1C] hover:shadow-[0_20px_40px_-12px_rgba(183,28,28,0.18)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
         <div class="relative aspect-4/3 rounded-2xl bg-neutral-50 overflow-hidden mb-4 border border-neutral-100 flex items-center justify-center p-3">
-          <img src="productos/WhatsApp%20Image%202026-11-19%20at%2009.27.39.jpeg" alt="Productos para Pizzería" width="480" height="360" class="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500 ease-out" loading="lazy" decoding="async" />
+          <img src="assets/products/clean/pomarola-salsa-pizza-3kg-2026.jpg" alt="Productos para Pizzería" width="480" height="360" class="w-full h-full object-contain group-hover:scale-108 transition-transform duration-500 ease-out" loading="lazy" decoding="async" />
           <span class="absolute top-3 right-3 text-2xl drop-shadow-xs">🍕</span>
-          <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">12 Productos</span>
+          <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">2 Productos</span>
         </div>
         <div>
           <h3 class="text-lg sm:text-xl font-black text-neutral-900 group-hover:text-[#B71C1C] transition-colors leading-tight">Productos para Pizzería</h3>
-          <p class="text-xs text-neutral-500 mt-1.5 leading-relaxed">Mozzarella Pampa Cheese y Président, granulado 2 kg, pepperoni PF, salame, tocino para pizza, salsa Pomarola y orégano.</p>
+          <p class="text-xs text-neutral-500 mt-1.5 leading-relaxed">Salsa de tomate para pizza Pomarola en formatos de 1 kg y 3 kg, lista para usar.</p>
         </div>
         <div class="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between">
-          <span class="text-xs font-bold text-neutral-400">Ver 12 productos</span>
+          <span class="text-xs font-bold text-neutral-400">Ver 2 productos</span>
           <span class="text-xs font-extrabold text-[#B71C1C] flex items-center group-hover:translate-x-1 transition-transform">
             Explorar Insumos Pizza <i data-lucide="arrow-right" class="w-4 h-4 ml-1"></i>
           </span>
@@ -580,10 +555,10 @@
 
       <!-- Filtros rápidos (Scroll horizontal táctil en móvil, flex-wrap en desktop) -->
       <div class="flex overflow-x-auto no-scrollbar scroll-smooth items-center gap-2 pb-2 sm:pb-0 sm:flex-wrap text-xs font-bold whitespace-nowrap">
-        <button onclick="renderFeatured('todos', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-[#B71C1C] text-white transition-all cursor-pointer">Todos (38)</button>
-        <button onclick="renderFeatured('ofertas', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-[#2E7D32] font-extrabold hover:bg-emerald-50 transition-all cursor-pointer">🔥 Ofertas Más Vendidas (5)</button>
-        <button onclick="renderFeatured('quesos', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">🧀 Quesos (17)</button>
-        <button onclick="renderFeatured('pizzeria', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">🍕 Productos para Pizzería (12)</button>
+        <button onclick="renderFeatured('todos', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-[#B71C1C] text-white transition-all cursor-pointer">Todos (16)</button>
+        <button onclick="renderFeatured('ofertas', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-[#2E7D32] font-extrabold hover:bg-emerald-50 transition-all cursor-pointer">🔥 Ofertas Más Vendidas (1)</button>
+        <button onclick="renderFeatured('quesos', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">🧀 Quesos (2)</button>
+        <button onclick="renderFeatured('pizzeria', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">🍕 Productos para Pizzería (2)</button>
         <button onclick="renderFeatured('carnes', this)" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">🥩 Carnes (12)</button>
       </div>
     </div>
@@ -1015,8 +990,22 @@
         return orderA - orderB;
       });
 
+      if (filtered.length === 0) {
+        track.innerHTML = `
+          <div class="w-full max-w-xl mx-auto bg-white/95 border border-amber-200 rounded-2xl p-6 text-center shadow-md">
+            <div class="text-2xl mb-1">📦</div>
+            <h4 class="text-sm font-black text-neutral-900">Próximamente nuevos productos en esta sección</h4>
+            <p class="text-xs text-neutral-600 mt-1">Estamos renovando nuestro catálogo de quesos e insumos para pizzería. Explora nuestra sección de Carnes disponible.</p>
+          </div>
+        `;
+        track.scrollLeft = 0;
+        sliderHalfWidth = 0;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
       // Duplicamos items para permitir scroll infinito continuo
-      const displayItems = filtered.length > 0 ? [...filtered, ...filtered] : PRODUCTS_DATA;
+      const displayItems = [...filtered, ...filtered];
 
       track.innerHTML = displayItems.map((p, idx) => {
         const isFree = !p.price || p.price === 0;
@@ -1179,7 +1168,20 @@
         return pCats.includes(cat);
       });
 
-      container.innerHTML = filtered.map(p => renderProductCard(p)).join("");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-gray-200 p-8 sm:p-10 text-center space-y-3">
+            <div class="text-3xl">📦</div>
+            <h3 class="text-base font-black text-gray-900">Próximamente nuevos productos en esta sección</h3>
+            <p class="text-xs text-gray-500 max-w-md mx-auto">Estamos actualizando esta categoría con nuevos productos. Mientras tanto puedes revisar nuestra sección de Carnes.</p>
+            <button onclick="renderFeatured('carnes')" class="px-5 py-2.5 bg-[#B71C1C] hover:bg-[#8E0000] text-white text-xs font-bold rounded-xl shadow cursor-pointer">
+              🥩 Ver Sección Carnes (12)
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(p => renderProductCard(p)).join("");
+      }
       if (window.lucide) lucide.createIcons();
 
       // Actualizar estilo botones tabs

@@ -105,6 +105,603 @@ const PRODUCTS_DATA = [
     ]
   },
   {
+    "id": "prod-queso-madurado-santa-barbara",
+    "slug": "queso-madurado-santa-barbara",
+    "name": "Queso Madurado Santa Bárbara R&E",
+    "brand": "Santa Bárbara R&E",
+    "sku": "QUE-MAD-SB",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Madurados",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 100,
+    "stockStatus": "in_stock",
+    "unit": "Pieza envasada al vacío (Consultar formato)",
+    "weight": "Consultar formato",
+    "origin": "Artesanal / 100% Leche Natural",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-madurado-santa-barbara-2026.jpg",
+    "shortDescription": "Queso madurado artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con 100% leche natural de vaca. Libre de gluten.",
+    "description": "Queso maduro artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con leche de vaca natural pasteurizada, cuajo, cloruro de calcio y cultivos lácteos. Producto libre de gluten y alto en sodio.",
+    "ingredients": "Leche de vaca natural pasteurizada, cuajo, cloruro de calcio, cultivos lácteos. Producto artesanal libre de gluten. Alto en sodio. Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 1 °C y 6 °C. Una vez abierto, conservar en refrigeración y consumir en un máximo de 7 días.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "queso madurado",
+      "santa barbara",
+      "artesanal",
+      "libre de gluten"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-queso-mano-santa-barbara-descremado",
+    "slug": "queso-de-mano-santa-barbara-leche-parcialmente-descremada",
+    "name": "Queso de Mano Santa Bárbara R&E | Leche Parcialmente Descremada",
+    "brand": "Santa Bárbara R&E",
+    "sku": "QUE-MANO-SB-PD",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Queso de Mano",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 100,
+    "stockStatus": "in_stock",
+    "unit": "Pieza envasada al vacío (Consultar formato)",
+    "weight": "Consultar formato",
+    "origin": "Venezuela",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mano-santa-barbara-descremado-2026.jpg",
+    "shortDescription": "Queso de Mano venezolano Santa Bárbara R&E elaborado con leche de vaca natural pasteurizada parcialmente descremada. Producto libre de gluten.",
+    "description": "Queso de Mano de origen venezolano marca Santa Bárbara R&E, elaborado con leche de vaca natural pasteurizada parcialmente descremada. Producto libre de gluten y alto en sodio, tradicional para rellenar arepas y cachapas.",
+    "ingredients": "Leche de vaca natural pasteurizada parcialmente descremada, sal, cloruro de calcio, cuajo líquido, fermentos lácticos. Producto libre de gluten. Alérgenos: contiene leche.",
+    "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
+    "nutrition": {
+      "calories": "331 kcal (100g)",
+      "protein": "17,6 g",
+      "fat": "24,9 g (sat. 15,3 g)",
+      "sodium": "529 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "queso de mano",
+      "arepero",
+      "arepas",
+      "cachapas",
+      "santa barbara",
+      "venezuela",
+      "libre de gluten"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-queso-mano-santa-barbara-entero",
+    "slug": "queso-de-mano-santa-barbara-leche-natural-pasteurizada",
+    "name": "Queso de Mano Santa Bárbara R&E | Leche Natural Pasteurizada",
+    "brand": "Santa Bárbara R&E",
+    "sku": "QUE-MANO-SB-ENT",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Queso de Mano",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 100,
+    "stockStatus": "in_stock",
+    "unit": "Pieza envasada al vacío (Consultar formato)",
+    "weight": "Consultar formato",
+    "origin": "Venezuela",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mano-santa-barbara-entero-2026.jpg",
+    "shortDescription": "Queso de Mano venezolano Santa Bárbara R&E elaborado con leche de vaca natural pasteurizada. Producto libre de gluten.",
+    "description": "Queso de Mano de origen venezolano marca Santa Bárbara R&E, elaborado con leche de vaca natural pasteurizada, sal, cuajo, cloruro de calcio y fermentos lácticos. Producto libre de gluten y alto en sodio, ideal para cachapas y arepas.",
+    "ingredients": "Leche de vaca natural pasteurizada, sal, cuajo, cloruro de calcio, fermentos lácticos. Producto libre de gluten. Alérgenos: contiene leche.",
+    "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
+    "nutrition": {
+      "calories": "373 kcal (100g)",
+      "protein": "17,6 g",
+      "fat": "24,0 g (sat. 14,8 g)",
+      "sodium": "640 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "queso de mano",
+      "cachapero",
+      "cachapas",
+      "arepas",
+      "santa barbara",
+      "venezuela",
+      "libre de gluten"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-queso-guayanes-santa-barbara",
+    "slug": "queso-guayanes-artesanal-santa-barbara",
+    "name": "Queso Guayanés Artesanal | Santa Bárbara R&E",
+    "brand": "Santa Bárbara R&E",
+    "sku": "QUE-GUAY-SB",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Guayanés",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 100,
+    "stockStatus": "in_stock",
+    "unit": "Pieza envasada (Consultar formato)",
+    "weight": "Consultar formato",
+    "origin": "Chile",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-guayanes-santa-barbara-2026.jpg",
+    "shortDescription": "Queso Guayanés artesanal Santa Bárbara R&E. Producto chileno libre de lactosa y alto en sodio.",
+    "description": "Queso Guayanés artesanal de quesos lácteos naturales Santa Bárbara R&E. Producto chileno libre de lactosa, ideal para acompañar cachapas y arepas.",
+    "ingredients": "Queso lácteo natural artesanal. Libre de lactosa. Alto en sodio.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "queso guayanes",
+      "santa barbara",
+      "artesanal",
+      "libre de lactosa",
+      "cachapas",
+      "arepas"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-queso-mozzarella-pampa-cheese",
+    "slug": "queso-mozzarella-pampa-cheese",
+    "name": "Queso Mozzarella en Barra | Pampa Cheese",
+    "brand": "Pampa Cheese",
+    "sku": "QUE-MOZZ-PAMPA",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Mozzarella",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Barra venta al peso (Consultar formato)",
+    "weight": "Venta al peso",
+    "origin": "Argentina",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mozzarella-pampa-cheese-2026.jpg",
+    "shortDescription": "Queso Mozzarella Pampa Cheese de industria argentina para venta al peso. Alto en sodio.",
+    "description": "Queso Mozzarella Pampa Cheese de industria argentina, presentación venta al peso. Apto tanto para quesería como para fundido en pizzerías.",
+    "storage": "Mantener refrigerado.",
+    "nutrition": {
+      "calories": "106 kcal (porción 30g)",
+      "protein": "7,2 g",
+      "fat": "8,1 g (sat. 5,4 g)",
+      "sodium": "272 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "pizzeria",
+      "mozzarella",
+      "pampa cheese",
+      "argentina",
+      "barra",
+      "pizza"
+    ],
+    "categories": [
+      "quesos",
+      "pizzeria"
+    ]
+  },
+  {
+    "id": "prod-queso-sucedaneo-gauda-lago-gaive",
+    "slug": "queso-sucedaneo-gauda-lago-gaive-elvicia",
+    "name": "Queso Sucedáneo Sabor Gauda | Lago Gaive (Elvicia)",
+    "brand": "Lago Gaive / Elvicia",
+    "sku": "QUE-GAUDA-LG",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Sucedáneos",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 120,
+    "stockStatus": "in_stock",
+    "unit": "Barra ~3,2 kg aprox. (107 porciones de 30g)",
+    "weight": "3,2 kg aprox.",
+    "origin": "Lituania",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-sucedaneo-gauda-lago-gaive-2026.jpg",
+    "shortDescription": "Producto lácteo europeo sabor Gauda Lago Gaive (Elvicia), origen Lituania. Aprox. 107 porciones de 30g (~3,2 kg).",
+    "description": "Queso sucedáneo producto lácteo sabor Gauda Lago Gaive / Elvicia de origen europeo (Lituania). Aprox. 107 porciones de 30g por pieza (~3,2 kg aprox.), versátil para cocina y pizzerías.",
+    "ingredients": "Leche descremada pasteurizada, suero de quesería (lácteo) concentrado, sal, cloruro de calcio, sabores autorizados, colorante (anato de achiote), almidón modificado (E1422). Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "nutrition": {
+      "calories": "83 kcal (porción 30g)",
+      "protein": "5,1 g",
+      "fat": "6,4 g",
+      "sodium": "220 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "pizzeria",
+      "queso sucedaneo",
+      "gauda",
+      "gouda",
+      "lago gaive",
+      "elvicia",
+      "lituania",
+      "barra"
+    ],
+    "categories": [
+      "quesos",
+      "pizzeria"
+    ]
+  },
+  {
+    "id": "prod-queso-mantecoso-valdivia",
+    "slug": "queso-mantecoso-el-orgullo-de-valdivia",
+    "name": "Queso Mantecoso | El Orgullo de Valdivia",
+    "brand": "El Orgullo de Valdivia",
+    "sku": "QUE-MANT-VALD",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Mantecoso",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 120,
+    "stockStatus": "in_stock",
+    "unit": "Pieza envasada al vacío (Consultar formato)",
+    "weight": "Consultar formato",
+    "origin": "Chile - Valdivia",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mantecoso-el-orgullo-de-valdivia-2026.jpg",
+    "shortDescription": "Queso Mantecoso El Orgullo de Valdivia elaborado con leche bovina. Sabor suave y libre de gluten.",
+    "description": "Queso Mantecoso El Orgullo de Valdivia, elaborado con leche bovina, de sabor suave y certificado libre de gluten. Ideal para empanadas, sándwiches y cocina diaria.",
+    "ingredients": "Leche bovina. Producto libre de gluten. Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "queso mantecoso",
+      "valdivia",
+      "el orgullo de valdivia",
+      "leche bovina",
+      "libre de gluten"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-queso-granulado-2k",
+    "slug": "queso-granulado-bolsa-2kg",
+    "name": "Queso Granulado | Bolsa 2 kg",
+    "brand": "Selección Pizzería",
+    "sku": "PIZ-GRAN-2K",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Queso Granulado",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 140,
+    "stockStatus": "in_stock",
+    "unit": "Bolsa 2 kg",
+    "weight": "2 kg",
+    "origin": "Consultar envase",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-granulado-2kg-2026.jpg",
+    "shortDescription": "Queso granulado suelto en bolsa sellada de 2 kilos, práctico para distribuir sobre pizzas y preparaciones horneadas.",
+    "description": "Queso granulado en presentación bolsa de 2 kilos. Formato cómodo para dosificar directamente sobre masas de pizza, lasañas y gratinados.",
+    "storage": "Mantener refrigerado.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "quesos",
+      "queso granulado",
+      "2 kilos",
+      "pizza"
+    ],
+    "categories": [
+      "pizzeria",
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-mozzarella-granulado-fondi-1k",
+    "slug": "queso-mozzarella-granulado-fondi-industrial-1kg",
+    "name": "Queso Mozzarella Granulado Fondi Industrial | 1 kg",
+    "brand": "Fondi Industrial (Quesos Don Jaime)",
+    "sku": "PIZ-FONDI-1K",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Mozzarella Granulado",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Bolsa Cont. Neto 1 kg",
+    "weight": "1 kg",
+    "origin": "Elaborado con leche natural procedente de Argentina",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mozzarella-granulado-fondi-1kg-2026.jpg",
+    "shortDescription": "Queso Mozzarella Granulado Fondi Industrial (marca Quesos Don Jaime), contenido neto 1 kg. Elaborado con leche natural de Argentina.",
+    "description": "Queso Mozzarella Granulado Fondi Industrial, una marca Quesos Don Jaime, elaborado con leche natural procedente de Argentina. Bolsa de contenido neto 1 kg, ideal para pizzerías y cocinas.",
+    "storage": "Mantener refrigerado entre 0 °C y 6 °C.",
+    "nutrition": {
+      "calories": "327 kcal (100g)",
+      "protein": "24,6 g",
+      "fat": "22,6 g",
+      "sodium": "357 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "quesos",
+      "fondi",
+      "mozzarella",
+      "granulado",
+      "don jaime",
+      "1 kg",
+      "pizza"
+    ],
+    "categories": [
+      "pizzeria",
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-mozzarella-granulado-fondi-4k",
+    "slug": "queso-mozzarella-granulado-fondi-4kg",
+    "name": "Queso Mozzarella Granulado Fondi | 4 kg",
+    "brand": "Fondi",
+    "sku": "PIZ-FONDI-4K",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Mozzarella Granulado",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 140,
+    "stockStatus": "in_stock",
+    "unit": "Bolsa Peso Neto 4 kg",
+    "weight": "4 kg",
+    "origin": "Fondi",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/queso-mozzarella-granulado-fondi-4kg-2026.jpg",
+    "shortDescription": "Queso Mozzarella Granulado Fondi en bolsa gastronómica peso neto 4 kg. Alto en sodio.",
+    "description": "Queso Mozzarella Granulado Fondi en formato bolsa peso neto 4 kg, elaborado con leche pasteurizada, sal, cultivo lácteo y cuajo. Pensado para pizzerías y cocinas de alta demanda.",
+    "ingredients": "Leche pasteurizada, sal, cultivo lácteo y cuajo. Alto en sodio. Alérgenos: contiene leche.",
+    "storage": "Conservar refrigerado entre 0 °C y 5 °C.",
+    "nutrition": {
+      "calories": "332 kcal (100g)",
+      "protein": "23,7 g",
+      "fat": "25,6 g",
+      "sodium": "505 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "quesos",
+      "fondi",
+      "mozzarella",
+      "granulado",
+      "4 kg",
+      "pizza"
+    ],
+    "categories": [
+      "pizzeria",
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-oregano-500g",
+    "slug": "oregano-seleccionado-500g",
+    "name": "Orégano Seleccionado | 500 g",
+    "brand": "Valle Lindo Especias",
+    "sku": "PIZ-OREG-500G",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Especias Pizza",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 120,
+    "stockStatus": "in_stock",
+    "unit": "Bolsa 500 g",
+    "weight": "500 g",
+    "origin": "Seleccionado",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/oregano-500g-2026.jpg",
+    "shortDescription": "Orégano seleccionado en bolsa sellada de 500 g para sazonar pizzas, salsas y preparaciones.",
+    "description": "Orégano en bolsa de 500 g, formato práctico para pizzerías y cocinas en la preparación de pizzas, salsas de tomate y masas.",
+    "storage": "Almacenar en lugar fresco, seco y oscuro, bien cerrado.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "oregano",
+      "especias",
+      "500g",
+      "pizza"
+    ],
+    "categories": [
+      "pizzeria"
+    ]
+  },
+  {
+    "id": "prod-oregano-1k",
+    "slug": "oregano-seleccionado-1kg",
+    "name": "Orégano Seleccionado | 1 kg",
+    "brand": "Valle Lindo Especias",
+    "sku": "PIZ-OREG-1K",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Especias Pizza",
+    "price": 0,
+    "originalPrice": 0,
+    "discountPercent": 0,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Bolsa 1 kg",
+    "weight": "1 kg",
+    "origin": "Seleccionado",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/oregano-1kg-2026.jpg",
+    "shortDescription": "Orégano seleccionado en formato mayorista de 1 kg para pizzerías y cocinas de alto consumo.",
+    "description": "Orégano en bolsa mayorista de 1 kg pensado para pizzerías, panaderías y locales gastronómicos.",
+    "storage": "Almacenar en lugar fresco, seco y oscuro, bien cerrado.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "oregano",
+      "especias",
+      "1kg",
+      "mayorista",
+      "pizza"
+    ],
+    "categories": [
+      "pizzeria"
+    ]
+  },
+  {
     "id": "prod-salsa-tomate-pomarola-1k",
     "slug": "salsa-tomate-pomarola-pizza-1kg",
     "name": "Salsa de tomate para pizza Pomarola | 1 kg",

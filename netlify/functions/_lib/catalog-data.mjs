@@ -1,4 +1,4 @@
-// Auto-generado desde new_products_data.json para validación de precios en servidor
+// Catálogo servidor derivado de PRODUCTS_DATA para validar totales en Webpay y Órdenes.
 export const CATALOG_PRODUCTS = [
   {
     "id": "prod-queso-llanero-santa-barbara-barra",
@@ -18,6 +18,174 @@ export const CATALOG_PRODUCTS = [
     "id": "prod-queso-llanero-santa-barbara-redondo-1k",
     "slug": "queso-llanero-santa-barbara-formato-redondo-1kg",
     "name": "Queso Llanero Santa Bárbara | Formato redondo (1 kg)",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-madurado-santa-barbara",
+    "slug": "queso-madurado-santa-barbara",
+    "name": "Queso Madurado Santa Bárbara R&E",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-mano-santa-barbara-descremado",
+    "slug": "queso-de-mano-santa-barbara-leche-parcialmente-descremada",
+    "name": "Queso de Mano Santa Bárbara R&E | Leche Parcialmente Descremada",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-mano-santa-barbara-entero",
+    "slug": "queso-de-mano-santa-barbara-leche-natural-pasteurizada",
+    "name": "Queso de Mano Santa Bárbara R&E | Leche Natural Pasteurizada",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-guayanes-santa-barbara",
+    "slug": "queso-guayanes-artesanal-santa-barbara",
+    "name": "Queso Guayanés Artesanal | Santa Bárbara R&E",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-mozzarella-pampa-cheese",
+    "slug": "queso-mozzarella-pampa-cheese",
+    "name": "Queso Mozzarella en Barra | Pampa Cheese",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-sucedaneo-gauda-lago-gaive",
+    "slug": "queso-sucedaneo-gauda-lago-gaive-elvicia",
+    "name": "Queso Sucedáneo Sabor Gauda | Lago Gaive (Elvicia)",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-mantecoso-valdivia",
+    "slug": "queso-mantecoso-el-orgullo-de-valdivia",
+    "name": "Queso Mantecoso | El Orgullo de Valdivia",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-queso-granulado-2k",
+    "slug": "queso-granulado-bolsa-2kg",
+    "name": "Queso Granulado | Bolsa 2 kg",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-mozzarella-granulado-fondi-1k",
+    "slug": "queso-mozzarella-granulado-fondi-industrial-1kg",
+    "name": "Queso Mozzarella Granulado Fondi Industrial | 1 kg",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-mozzarella-granulado-fondi-4k",
+    "slug": "queso-mozzarella-granulado-fondi-4kg",
+    "name": "Queso Mozzarella Granulado Fondi | 4 kg",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-oregano-500g",
+    "slug": "oregano-seleccionado-500g",
+    "name": "Orégano Seleccionado | 500 g",
+    "price": 0,
+    "originalPrice": 0,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 0,
+        "label": "Consultar precio"
+      }
+    ]
+  },
+  {
+    "id": "prod-oregano-1k",
+    "slug": "oregano-seleccionado-1kg",
+    "name": "Orégano Seleccionado | 1 kg",
     "price": 0,
     "originalPrice": 0,
     "wholesaleTiers": [

@@ -78,18 +78,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Llanero",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7990,
+    "originalPrice": 8990,
+    "discountPercent": 11,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Barra envasada al vacío (5 kg aprox.)",
+    "unit": "Barra sellada (~5 kg | Precio por Kilo)",
     "weight": "5 kilos aproximadamente",
     "origin": "Chile / Estilo Venezolano",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-llanero-santa-barbara-barra-5kg.jpg",
-    "shortDescription": "Queso llanero de estilo venezolano, elaborado con leche de vaca pasteurizada. Barra envasada al vacío de 5 kilos aproximadamente. Alérgenos: contiene leche.",
+    "shortDescription": "Precio por kilo: $7.990/kg | Barra completa (~5 kg): $39.950 aprox. Desde 20 kg $7.690/kg | Desde 60 kg $7.390/kg. Queso llanero estilo venezolano elaborado con leche de vaca pasteurizada.",
     "description": "Queso llanero de estilo venezolano, elaborado con leche de vaca pasteurizada. Su textura firme lo hace ideal para rallar sobre arepas, cachapas o empanadas, o para servir en trozos con el desayuno.",
     "ingredients": "Leche de vaca natural, pasteurizada parcialmente descremada, sal, cloruro de titanio, cloruro de calcio, nitrato de sodio, cuajo y cultivos lácteos seleccionados. Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado entre 2 °C y 8 °C, según el envase.",
@@ -102,13 +102,23 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7990,
+        "label": "1 a 19 kg ($7.990/kg)"
+      },
+      {
+        "minQty": 20,
+        "price": 7690,
+        "label": "20 a 59 kg ($7.690/kg)"
+      },
+      {
+        "minQty": 60,
+        "price": 7390,
+        "label": "Desde 60 kg ($7.390/kg)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
-    "isOffer": false,
+    "isBestSeller": true,
+    "isOffer": true,
     "tags": [
       "quesos",
       "queso llanero",
@@ -121,7 +131,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 5,
+    "pieceWeight": "~5 kg",
+    "piecePrice": 39950,
+    "pieceLabel": "Pieza completa (~5 kg): $39.950"
   },
   {
     "id": "prod-queso-llanero-santa-barbara-redondo-1k",
@@ -132,9 +147,9 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Llanero",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7990,
+    "originalPrice": 8990,
+    "discountPercent": 11,
     "stock": 100,
     "stockStatus": "in_stock",
     "unit": "Pieza redonda envasada al vacío (1 kg aprox.)",
@@ -143,19 +158,24 @@ export const PRODUCTS_DATA: Product[] = [
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-llanero-santa-barbara-redondo-1kg.jpg",
-    "shortDescription": "Queso blanco de estilo venezolano, de textura firme. Pieza redonda envasada al vacío de 1 kilo aproximadamente. Alérgenos: contiene leche.",
+    "shortDescription": "Precio pieza 1 kg sellada: $7.990 | Desde 2 cajas: $7.590/kg. Queso blanco estilo venezolano de textura firme, en pieza redonda envasada al vacío (~1 kg).",
     "description": "Queso blanco de estilo venezolano, de textura firme. Rállalo sobre cachapas o arepas, córtalo en láminas para rellenarlas o sírvelo en trozos con tus desayunos.",
     "ingredients": "Leche de vaca pasteurizada. Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7990,
+        "label": "1 caja ($7.990/kg)"
+      },
+      {
+        "minQty": 2,
+        "price": 7590,
+        "label": "2+ cajas ($7.590/kg)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "quesos",
@@ -168,7 +188,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 1,
+    "pieceWeight": "Pieza 1 kg",
+    "piecePrice": 7990,
+    "pieceLabel": "Pieza completa (1 kg): $7.990"
   },
   {
     "id": "prod-queso-madurado-santa-barbara",
@@ -179,26 +204,31 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Madurados",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 8490,
+    "originalPrice": 9490,
+    "discountPercent": 11,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Pieza envasada al vacío (Consultar formato)",
-    "weight": "Consultar formato",
+    "unit": "Por Kilo",
+    "weight": "1 kg",
     "origin": "Artesanal / 100% Leche Natural",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-madurado-santa-barbara-2026.jpg",
-    "shortDescription": "Queso madurado artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con 100% leche natural de vaca. Libre de gluten.",
+    "shortDescription": "Precio por kilo: $8.490/kg | Pieza completa (~5 kg): $42.450 aprox. | 10+ kg: $7.990/kg. Queso madurado artesanal Santa Bárbara R&E (>30 días), 100% leche natural, libre de gluten.",
     "description": "Queso maduro artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con leche de vaca natural pasteurizada, cuajo, cloruro de calcio y cultivos lácteos. Producto libre de gluten y alto en sodio.",
     "ingredients": "Leche de vaca natural pasteurizada, cuajo, cloruro de calcio, cultivos lácteos. Producto artesanal libre de gluten. Alto en sodio. Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado entre 1 °C y 6 °C. Una vez abierto, conservar en refrigeración y consumir en un máximo de 7 días.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 8490,
+        "label": "1 a 9 kg ($8.490)"
+      },
+      {
+        "minQty": 10,
+        "price": 7990,
+        "label": "10+ kg mayorista"
       }
     ],
     "isFeatured": true,
@@ -213,7 +243,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 5,
+    "pieceWeight": "~5 kg",
+    "piecePrice": 42450,
+    "pieceLabel": "Pieza completa (~5 kg): $42.450"
   },
   {
     "id": "prod-queso-mano-santa-barbara-descremado",
@@ -224,18 +259,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Queso de Mano",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7590,
+    "originalPrice": 8590,
+    "discountPercent": 12,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Pieza envasada al vacío (Consultar formato)",
-    "weight": "Consultar formato",
+    "unit": "Por Kilo",
+    "weight": "1 kg",
     "origin": "Venezuela",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mano-santa-barbara-descremado-2026.jpg",
-    "shortDescription": "Queso de Mano venezolano Santa Bárbara R&E elaborado con leche de vaca natural pasteurizada parcialmente descremada. Producto libre de gluten.",
+    "shortDescription": "Precio por kilo: $7.590/kg | 10+ kg: $7.190/kg. Queso de Mano venezolano Santa Bárbara R&E elaborado con leche pasteurizada parcialmente descremada, libre de gluten.",
     "description": "Queso de Mano de origen venezolano marca Santa Bárbara R&E, elaborado con leche de vaca natural pasteurizada parcialmente descremada. Producto libre de gluten y alto en sodio, tradicional para rellenar arepas y cachapas.",
     "ingredients": "Leche de vaca natural pasteurizada parcialmente descremada, sal, cloruro de calcio, cuajo líquido, fermentos lácticos. Producto libre de gluten. Alérgenos: contiene leche.",
     "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
@@ -248,8 +283,13 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7590,
+        "label": "1 a 9 kg ($7.590)"
+      },
+      {
+        "minQty": 10,
+        "price": 7190,
+        "label": "10+ kg mayorista"
       }
     ],
     "isFeatured": true,
@@ -267,7 +307,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 1,
+    "pieceWeight": "Paquete 1 kg",
+    "piecePrice": 7590,
+    "pieceLabel": "Paquete / Pieza (1 kg): $7.590"
   },
   {
     "id": "prod-queso-mano-santa-barbara-entero",
@@ -278,18 +323,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Queso de Mano",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7590,
+    "originalPrice": 8590,
+    "discountPercent": 12,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Pieza envasada al vacío (Consultar formato)",
-    "weight": "Consultar formato",
+    "unit": "Por Kilo",
+    "weight": "1 kg",
     "origin": "Venezuela",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mano-santa-barbara-entero-2026.jpg",
-    "shortDescription": "Queso de Mano venezolano Santa Bárbara R&E elaborado con leche de vaca natural pasteurizada. Producto libre de gluten.",
+    "shortDescription": "Precio por kilo: $7.590/kg | 10+ kg: $7.190/kg. Queso de Mano venezolano Santa Bárbara R&E elaborado con leche de vaca natural pasteurizada, libre de gluten.",
     "description": "Queso de Mano de origen venezolano marca Santa Bárbara R&E, elaborado con leche de vaca natural pasteurizada, sal, cuajo, cloruro de calcio y fermentos lácticos. Producto libre de gluten y alto en sodio, ideal para cachapas y arepas.",
     "ingredients": "Leche de vaca natural pasteurizada, sal, cuajo, cloruro de calcio, fermentos lácticos. Producto libre de gluten. Alérgenos: contiene leche.",
     "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
@@ -302,12 +347,17 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7590,
+        "label": "1 a 9 kg ($7.590)"
+      },
+      {
+        "minQty": 10,
+        "price": 7190,
+        "label": "10+ kg mayorista"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "quesos",
@@ -321,7 +371,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 1,
+    "pieceWeight": "Rueda 1 kg",
+    "piecePrice": 7590,
+    "pieceLabel": "Pieza / Rueda (1 kg): $7.590"
   },
   {
     "id": "prod-queso-guayanes-santa-barbara",
@@ -332,26 +387,31 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Guayanés",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7590,
+    "originalPrice": 8590,
+    "discountPercent": 12,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Pieza envasada (Consultar formato)",
-    "weight": "Consultar formato",
+    "unit": "Por Kilo",
+    "weight": "1 kg",
     "origin": "Chile",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-guayanes-santa-barbara-2026.jpg",
-    "shortDescription": "Queso Guayanés artesanal Santa Bárbara R&E. Producto chileno libre de lactosa y alto en sodio.",
+    "shortDescription": "Precio por kilo / formato 1 kg: $7.590 | 10+ kg: $7.190/kg. Queso Guayanés artesanal Santa Bárbara R&E, producto chileno libre de lactosa y alto en sodio.",
     "description": "Queso Guayanés artesanal de quesos lácteos naturales Santa Bárbara R&E. Producto chileno libre de lactosa, ideal para acompañar cachapas y arepas.",
     "ingredients": "Queso lácteo natural artesanal. Libre de lactosa. Alto en sodio.",
     "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7590,
+        "label": "1 a 9 kg ($7.590)"
+      },
+      {
+        "minQty": 10,
+        "price": 7190,
+        "label": "10+ kg ($7.190)"
       }
     ],
     "isFeatured": true,
@@ -368,7 +428,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 1,
+    "pieceWeight": "Formato 1 kg",
+    "piecePrice": 7590,
+    "pieceLabel": "Pieza cuña (1 kg): $7.590"
   },
   {
     "id": "prod-queso-mozzarella-pampa-cheese",
@@ -379,18 +444,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Mozzarella",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 6790,
+    "originalPrice": 7590,
+    "discountPercent": 11,
     "stock": 150,
     "stockStatus": "in_stock",
-    "unit": "Barra venta al peso (Consultar formato)",
-    "weight": "Venta al peso",
+    "unit": "Kilo (Caja 20 kg aprox)",
+    "weight": "Por Kilo",
     "origin": "Argentina",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mozzarella-pampa-cheese-2026.jpg",
-    "shortDescription": "Queso Mozzarella Pampa Cheese de industria argentina para venta al peso. Alto en sodio.",
+    "shortDescription": "Precio por kilo: $6.790/kg | Pieza en barra (~5 kg): $33.950 aprox. | Desde 60 kg: $6.490/kg. Queso Mozzarella Pampa Cheese industria argentina para venta al peso.",
     "description": "Queso Mozzarella Pampa Cheese de industria argentina, presentación venta al peso. Apto tanto para quesería como para fundido en pizzerías.",
     "storage": "Mantener refrigerado.",
     "nutrition": {
@@ -402,13 +467,18 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 6790,
+        "label": "Caja 20 kg ($6.790/kg)"
+      },
+      {
+        "minQty": 60,
+        "price": 6490,
+        "label": "Desde 60 kg ($6.490/kg)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
-    "isOffer": false,
+    "isBestSeller": true,
+    "isOffer": true,
     "tags": [
       "quesos",
       "pizzeria",
@@ -421,7 +491,12 @@ export const PRODUCTS_DATA: Product[] = [
     "categories": [
       "quesos",
       "pizzeria"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 5,
+    "pieceWeight": "~5 kg",
+    "piecePrice": 33950,
+    "pieceLabel": "Pieza completa (~5 kg): $33.950"
   },
   {
     "id": "prod-queso-sucedaneo-gauda-lago-gaive",
@@ -432,18 +507,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Sucedáneos",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 5490,
+    "originalPrice": 6290,
+    "discountPercent": 13,
     "stock": 120,
     "stockStatus": "in_stock",
-    "unit": "Barra ~3,2 kg aprox. (107 porciones de 30g)",
+    "unit": "Kilo (Barra aprox 3,2 kg)",
     "weight": "3,2 kg aprox.",
     "origin": "Lituania",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-sucedaneo-gauda-lago-gaive-2026.jpg",
-    "shortDescription": "Producto lácteo europeo sabor Gauda Lago Gaive (Elvicia), origen Lituania. Aprox. 107 porciones de 30g (~3,2 kg).",
+    "shortDescription": "Precio por kilo: $5.490/kg | Barra completa (~3,2 kg): $17.568 aprox. | 20+ kg: $5.190/kg. Producto lácteo europeo sabor Gauda Lago Gaive (Elvicia), origen Lituania.",
     "description": "Queso sucedáneo producto lácteo sabor Gauda Lago Gaive / Elvicia de origen europeo (Lituania). Aprox. 107 porciones de 30g por pieza (~3,2 kg aprox.), versátil para cocina y pizzerías.",
     "ingredients": "Leche descremada pasteurizada, suero de quesería (lácteo) concentrado, sal, cloruro de calcio, sabores autorizados, colorante (anato de achiote), almidón modificado (E1422). Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
@@ -456,8 +531,13 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 5490,
+        "label": "Por Kilo ($5.490)"
+      },
+      {
+        "minQty": 20,
+        "price": 5190,
+        "label": "20+ kg ($5.190)"
       }
     ],
     "isFeatured": false,
@@ -477,7 +557,12 @@ export const PRODUCTS_DATA: Product[] = [
     "categories": [
       "quesos",
       "pizzeria"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 3.2,
+    "pieceWeight": "~3,2 kg",
+    "piecePrice": 17568,
+    "pieceLabel": "Pieza completa (~3,2 kg): $17.568"
   },
   {
     "id": "prod-queso-mantecoso-valdivia",
@@ -488,30 +573,35 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "quesos",
     "categoryName": "Quesos",
     "subCategory": "Mantecoso",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 8790,
+    "originalPrice": 9690,
+    "discountPercent": 9,
     "stock": 120,
     "stockStatus": "in_stock",
-    "unit": "Pieza envasada al vacío (Consultar formato)",
-    "weight": "Consultar formato",
+    "unit": "Kilo (Caja 20 kg aprox)",
+    "weight": "Por Kilo",
     "origin": "Chile - Valdivia",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mantecoso-el-orgullo-de-valdivia-2026.jpg",
-    "shortDescription": "Queso Mantecoso El Orgullo de Valdivia elaborado con leche bovina. Sabor suave y libre de gluten.",
+    "shortDescription": "Precio por kilo: $8.790/kg | Pieza en barra (~5 kg): $43.950 aprox. | Desde 60 kg: $8.290/kg. Queso Mantecoso El Orgullo de Valdivia con leche bovina, libre de gluten.",
     "description": "Queso Mantecoso El Orgullo de Valdivia, elaborado con leche bovina, de sabor suave y certificado libre de gluten. Ideal para empanadas, sándwiches y cocina diaria.",
     "ingredients": "Leche bovina. Producto libre de gluten. Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 8790,
+        "label": "Caja 20 kg ($8.790/kg)"
+      },
+      {
+        "minQty": 60,
+        "price": 8290,
+        "label": "Desde 60 kg ($8.290/kg)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "quesos",
@@ -523,7 +613,12 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 5,
+    "pieceWeight": "~5 kg",
+    "piecePrice": 43950,
+    "pieceLabel": "Pieza completa (~5 kg): $43.950"
   },
   {
     "id": "prod-queso-granulado-2k",
@@ -534,30 +629,40 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Queso Granulado",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 6690,
+    "originalPrice": 7490,
+    "discountPercent": 11,
     "stock": 140,
     "stockStatus": "in_stock",
-    "unit": "Bolsa 2 kg",
+    "unit": "Kilo (Bolsa de 2 kg a $13.380)",
     "weight": "2 kg",
     "origin": "Consultar envase",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-granulado-2kg-2026.jpg",
-    "shortDescription": "Queso granulado suelto en bolsa sellada de 2 kilos, práctico para distribuir sobre pizzas y preparaciones horneadas.",
+    "shortDescription": "Precio por kilo: $6.690/kg | Bolsa completa 2 kg: $13.380 | Caja 20 kg: $5.990/kg | 80+ kg: $5.690/kg. Queso granulado suelto en bolsa sellada de 2 kilos.",
     "description": "Queso granulado en presentación bolsa de 2 kilos. Formato cómodo para dosificar directamente sobre masas de pizza, lasañas y gratinados.",
     "storage": "Mantener refrigerado.",
     "wholesaleTiers": [
       {
-        "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "minQty": 2,
+        "price": 6690,
+        "label": "Bolsa 2 kg ($6.690/kg)"
+      },
+      {
+        "minQty": 20,
+        "price": 5990,
+        "label": "Caja 20 kg (10 bolsas a $5.990/kg)"
+      },
+      {
+        "minQty": 80,
+        "price": 5690,
+        "label": "Desde 4 cajas / 80 kg ($5.690/kg)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
-    "isOffer": false,
+    "isBestSeller": true,
+    "isOffer": true,
     "tags": [
       "pizzeria",
       "quesos",
@@ -568,7 +673,12 @@ export const PRODUCTS_DATA: Product[] = [
     "categories": [
       "pizzeria",
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 2,
+    "pieceWeight": "Bolsa 2 kg",
+    "piecePrice": 13380,
+    "pieceLabel": "Bolsa completa (2 kg): $13.380"
   },
   {
     "id": "prod-mozzarella-granulado-fondi-1k",
@@ -579,18 +689,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Mozzarella Granulado",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7990,
+    "originalPrice": 8890,
+    "discountPercent": 10,
     "stock": 150,
     "stockStatus": "in_stock",
-    "unit": "Bolsa Cont. Neto 1 kg",
+    "unit": "Bolsa Cont. Neto 1 kg ($7.990)",
     "weight": "1 kg",
     "origin": "Elaborado con leche natural procedente de Argentina",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mozzarella-granulado-fondi-1kg-2026.jpg",
-    "shortDescription": "Queso Mozzarella Granulado Fondi Industrial (marca Quesos Don Jaime), contenido neto 1 kg. Elaborado con leche natural de Argentina.",
+    "shortDescription": "Bolsa sellada 1 kg: $7.990 | Desde 4 kg: $7.790/kg. Queso Mozzarella Granulado Fondi Industrial (Quesos Don Jaime), elaborado con leche natural de Argentina.",
     "description": "Queso Mozzarella Granulado Fondi Industrial, una marca Quesos Don Jaime, elaborado con leche natural procedente de Argentina. Bolsa de contenido neto 1 kg, ideal para pizzerías y cocinas.",
     "storage": "Mantener refrigerado entre 0 °C y 6 °C.",
     "nutrition": {
@@ -602,8 +712,13 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7990,
+        "label": "1 Kilo ($7.990)"
+      },
+      {
+        "minQty": 4,
+        "price": 7790,
+        "label": "Desde 4 kg ($7.790/kg)"
       }
     ],
     "isFeatured": true,
@@ -622,7 +737,12 @@ export const PRODUCTS_DATA: Product[] = [
     "categories": [
       "pizzeria",
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 1,
+    "pieceWeight": "Bolsa 1 kg",
+    "piecePrice": 7990,
+    "pieceLabel": "Bolsa completa (1 kg): $7.990"
   },
   {
     "id": "prod-mozzarella-granulado-fondi-4k",
@@ -633,18 +753,18 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Mozzarella Granulado",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 7790,
+    "originalPrice": 8890,
+    "discountPercent": 12,
     "stock": 140,
     "stockStatus": "in_stock",
-    "unit": "Bolsa Peso Neto 4 kg",
+    "unit": "Kilo (Bolsa Peso Neto 4 kg a $31.160)",
     "weight": "4 kg",
     "origin": "Fondi",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-mozzarella-granulado-fondi-4kg-2026.jpg",
-    "shortDescription": "Queso Mozzarella Granulado Fondi en bolsa gastronómica peso neto 4 kg. Alto en sodio.",
+    "shortDescription": "Precio por kilo: $7.790/kg | Bolsa completa 4 kg: $31.160. Queso Mozzarella Granulado Fondi en formato gastronómico peso neto 4 kg.",
     "description": "Queso Mozzarella Granulado Fondi en formato bolsa peso neto 4 kg, elaborado con leche pasteurizada, sal, cultivo lácteo y cuajo. Pensado para pizzerías y cocinas de alta demanda.",
     "ingredients": "Leche pasteurizada, sal, cultivo lácteo y cuajo. Alto en sodio. Alérgenos: contiene leche.",
     "storage": "Conservar refrigerado entre 0 °C y 5 °C.",
@@ -657,8 +777,8 @@ export const PRODUCTS_DATA: Product[] = [
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 7790,
+        "label": "Por Kilo / Bolsa 4 kg ($7.790/kg | $31.160 total)"
       }
     ],
     "isFeatured": true,
@@ -676,7 +796,12 @@ export const PRODUCTS_DATA: Product[] = [
     "categories": [
       "pizzeria",
       "quesos"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 4,
+    "pieceWeight": "Bolsa 4 kg",
+    "piecePrice": 31160,
+    "pieceLabel": "Bolsa completa (4 kg): $31.160"
   },
   {
     "id": "prod-oregano-500g",
@@ -687,28 +812,33 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Especias Pizza",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 3990,
+    "originalPrice": 4690,
+    "discountPercent": 15,
     "stock": 120,
     "stockStatus": "in_stock",
-    "unit": "Bolsa 500 g",
+    "unit": "Bolsa 500 gramos",
     "weight": "500 g",
     "origin": "Seleccionado",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/oregano-500g-2026.jpg",
-    "shortDescription": "Orégano seleccionado en bolsa sellada de 500 g para sazonar pizzas, salsas y preparaciones.",
+    "shortDescription": "Presentación 500 gramos: $3.990 | Desde 5 bolsas: $3.690 c/u. Orégano seleccionado en bolsa sellada de 500 g para pizzas, salsas y preparaciones.",
     "description": "Orégano en bolsa de 500 g, formato práctico para pizzerías y cocinas en la preparación de pizzas, salsas de tomate y masas.",
     "storage": "Almacenar en lugar fresco, seco y oscuro, bien cerrado.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 3990,
+        "label": "1 a 4 bolsas ($3.990 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 3690,
+        "label": "Desde 5 bolsas ($3.690 c/u)"
       }
     ],
-    "isFeatured": false,
+    "isFeatured": true,
     "isBestSeller": false,
     "isOffer": false,
     "tags": [
@@ -731,29 +861,34 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Especias Pizza",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 6990,
+    "originalPrice": 7990,
+    "discountPercent": 13,
     "stock": 150,
     "stockStatus": "in_stock",
-    "unit": "Bolsa 1 kg",
+    "unit": "Bolsa 1 Kilo Mayorista",
     "weight": "1 kg",
     "origin": "Seleccionado",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/oregano-1kg-2026.jpg",
-    "shortDescription": "Orégano seleccionado en formato mayorista de 1 kg para pizzerías y cocinas de alto consumo.",
+    "shortDescription": "Presentación Mayorista 1 Kilo: $6.990 | Desde 5 kg: $6.490 c/u. Orégano seleccionado en bolsa de 1 kg para pizzerías y cocinas de alto consumo.",
     "description": "Orégano en bolsa mayorista de 1 kg pensado para pizzerías, panaderías y locales gastronómicos.",
     "storage": "Almacenar en lugar fresco, seco y oscuro, bien cerrado.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 6990,
+        "label": "1 a 4 kg ($6.990 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 6490,
+        "label": "Desde 5 kg ($6.490 c/u)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "pizzeria",
@@ -776,29 +911,34 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Salsas Pizza",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 2990,
+    "originalPrice": 3490,
+    "discountPercent": 14,
     "stock": 150,
     "stockStatus": "in_stock",
-    "unit": "Bolsa 1 kg",
+    "unit": "Bolsa 1 kg sellada",
     "weight": "1 kg",
     "origin": "Chile / Carozzi",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/pomarola-salsa-pizza-1kg-2026.jpg",
-    "shortDescription": "Salsa lista para usar como base de pizza. Bolsa de 1 kg, práctica para preparar tandas pequeñas.",
+    "shortDescription": "Formato 1 Kilo: $2.990 | Desde 5 bolsas: $2.790 c/u. Salsa lista para usar como base de pizza. Bolsa de 1 kg, práctica para preparar tandas pequeñas.",
     "description": "Salsa lista para usar como base de pizza. Extiéndela sobre la masa antes de añadir el queso y los demás ingredientes. Bolsa de 1 kg, práctica para preparar tandas pequeñas.",
     "storage": "Conservar en lugar fresco y seco; una vez abierto, mantener refrigerado.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 2990,
+        "label": "1 a 4 bolsas ($2.990 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 2790,
+        "label": "Desde 5 bolsas ($2.790 c/u)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "pizzeria",
@@ -821,29 +961,34 @@ export const PRODUCTS_DATA: Product[] = [
     "category": "pizzeria",
     "categoryName": "Productos para Pizzería",
     "subCategory": "Salsas Pizza",
-    "price": 0,
-    "originalPrice": 0,
-    "discountPercent": 0,
+    "price": 6690,
+    "originalPrice": 7490,
+    "discountPercent": 11,
     "stock": 150,
     "stockStatus": "in_stock",
-    "unit": "Bolsa 3 kg",
+    "unit": "Bolsa 3 kg gastronómica",
     "weight": "3 kg",
     "origin": "Chile / Carozzi",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/pomarola-salsa-pizza-3kg-2026.jpg",
-    "shortDescription": "Salsa lista para usar, en formato de 3 kg para pizzerías y cocinas que preparan varias tandas.",
+    "shortDescription": "Presentación Mayorista 3 Kilos: $6.690 ($2.230 el kilo) | Desde 5 bolsas: $6.290 c/u. Salsa lista para usar para pizzerías y cocinas.",
     "description": "Salsa lista para usar, en formato de 3 kg para pizzerías y cocinas que preparan varias tandas. Aplícala directamente sobre la masa y agrega tus ingredientes antes de hornear.",
     "storage": "Conservar en lugar fresco y seco; una vez abierto, mantener refrigerado.",
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 0,
-        "label": "Consultar precio"
+        "price": 6690,
+        "label": "1 a 4 bolsas ($6.690 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 6290,
+        "label": "Desde 5 bolsas ($6.290 c/u)"
       }
     ],
     "isFeatured": true,
-    "isBestSeller": false,
+    "isBestSeller": true,
     "isOffer": false,
     "tags": [
       "pizzeria",
@@ -855,7 +1000,8 @@ export const PRODUCTS_DATA: Product[] = [
     ],
     "categories": [
       "pizzeria"
-    ]
+    ],
+    "pricePerUnitLabel": "/ 3 kg ($2.230/kg)"
   },
   {
     "id": "prod-combo-pura-carne",

@@ -177,6 +177,90 @@ export const CATALOG_PRODUCTS = [
     ]
   },
   {
+    "id": "prod-natilla-santa-barbara-250g",
+    "slug": "natilla-santa-barbara-250g",
+    "name": "Natilla Santa Bárbara | 250 g",
+    "price": 1990,
+    "originalPrice": 1990,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 1990,
+        "label": "Por unidad ($1.990)"
+      }
+    ]
+  },
+  {
+    "id": "prod-natilla-santa-barbara-500g",
+    "slug": "natilla-santa-barbara-500g",
+    "name": "Natilla Santa Bárbara | 500 g",
+    "price": 3190,
+    "originalPrice": 3190,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 3190,
+        "label": "Por unidad ($3.190)"
+      }
+    ]
+  },
+  {
+    "id": "prod-suero-cremoso-santa-barbara",
+    "slug": "suero-cremoso-santa-barbara-500ml",
+    "name": "Suero Cremoso Santa Bárbara | 500 ml",
+    "price": 2190,
+    "originalPrice": 2190,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2190,
+        "label": "Por unidad ($2.190)"
+      }
+    ]
+  },
+  {
+    "id": "prod-suero-picante-santa-barbara",
+    "slug": "suero-picante-santa-barbara-500ml",
+    "name": "Suero Picante Santa Bárbara | 500 ml",
+    "price": 2390,
+    "originalPrice": 2390,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2390,
+        "label": "Por unidad ($2.390)"
+      }
+    ]
+  },
+  {
+    "id": "prod-mantequilla-con-sal-santa-barbara-250g",
+    "slug": "mantequilla-con-sal-santa-barbara-250g",
+    "name": "Mantequilla con Sal Santa Bárbara | 250 g",
+    "price": 2490,
+    "originalPrice": 2490,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2490,
+        "label": "Por unidad ($2.490)"
+      }
+    ]
+  },
+  {
+    "id": "prod-tequenos-santa-barbara-20u",
+    "slug": "tequenos-santa-barbara-20-unidades",
+    "name": "Tequeños Santa Bárbara | 20 unidades",
+    "price": 6890,
+    "originalPrice": 6890,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 6890,
+        "label": "Por paquete ($6.890)"
+      }
+    ]
+  },
+  {
     "id": "prod-queso-granulado-2k",
     "slug": "queso-granulado-bolsa-2kg",
     "name": "Queso Granulado | Bolsa 2 kg",
@@ -306,6 +390,39 @@ export const CATALOG_PRODUCTS = [
         "minQty": 5,
         "price": 6290,
         "label": "Desde 5 bolsas ($6.290 c/u)"
+      }
+    ]
+  },
+  {
+    "id": "prod-pepperoni-pf-850g",
+    "slug": "pepperoni-pf-850g",
+    "name": "Pepperoni PF | 850 g",
+    "price": 9990,
+    "originalPrice": 9990,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 9990,
+        "label": "Por paquete 850 g ($9.990)"
+      }
+    ]
+  },
+  {
+    "id": "prod-salame-la-preferida-1-6kg",
+    "slug": "salame-la-preferida-1-6kg",
+    "name": "Salame La Preferida | 1,6 kg",
+    "price": 15990,
+    "originalPrice": 15990,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 15990,
+        "label": "1 a 4 paquetes ($15.990 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 15490,
+        "label": "Desde 5 paquetes ($15.490 c/u)"
       }
     ]
   },
@@ -462,59 +579,53 @@ export const CATALOG_PRODUCTS = [
     ]
   },
   {
-    "id": "prod-chuleta-ahumada-premium",
-    "slug": "chuleta-ahumada-premium-cerdo",
-    "name": "Chuleta Ahumada Premium de Cerdo Seleccionada (Por Kilo)",
+    "id": "prod-chuleta-ahumada-sin-hueso-santa-barbara",
+    "slug": "chuleta-ahumada-sin-hueso-santa-barbara",
+    "name": "Chuleta Ahumada Sin Hueso Santa Bárbara",
+    "price": 6390,
+    "originalPrice": 6390,
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 6390,
+        "label": "Por Kilo ($6.390/kg)"
+      }
+    ]
+  },
+  {
+    "id": "prod-chuleta-ahumada-con-hueso-santa-barbara",
+    "slug": "chuleta-ahumada-con-hueso-santa-barbara",
+    "name": "Chuleta Ahumada con hueso Santa Bárbara",
     "price": 5990,
-    "originalPrice": 6990,
+    "originalPrice": 5990,
     "wholesaleTiers": [
       {
         "minQty": 1,
         "price": 5990,
-        "label": "Con Hueso ($5.990/kg)"
-      },
-      {
-        "minQty": 10,
-        "price": 5690,
-        "label": "10+ kg Con Hueso ($5.690/kg)"
-      },
-      {
-        "minQty": 1,
-        "price": 6390,
-        "label": "Sin Hueso ($6.390/kg)"
-      },
-      {
-        "minQty": 10,
-        "price": 5990,
-        "label": "10+ kg Sin Hueso ($5.990/kg)"
+        "label": "Por Kilo ($5.990/kg)"
       }
     ]
   },
   {
     "id": "prod-tocino-ahumado-laminado",
     "slug": "tocino-ahumado-laminado-premium",
-    "name": "Tocino Ahumado Laminado Selección Premium (Por Kilo)",
+    "name": "Tocino Ahumado Santa Bárbara",
     "price": 8990,
-    "originalPrice": 9990,
+    "originalPrice": 8990,
     "wholesaleTiers": [
       {
         "minQty": 1,
         "price": 8990,
-        "label": "1 a 4 kg ($8.990)"
-      },
-      {
-        "minQty": 5,
-        "price": 8490,
-        "label": "5+ kg ($8.490)"
+        "label": "Por Kilo ($8.990/kg)"
       }
     ]
   },
   {
     "id": "prod-tocino-ahumado-tipo-molde-kg",
     "slug": "tocino-ahumado-tipo-molde-barra",
-    "name": "Tocino Ahumado Tipo Molde en Bloque / Barra (Por Kilo)",
+    "name": "Tocino Ahumado Tipo Molde Santa Bárbara",
     "price": 6990,
-    "originalPrice": 7990,
+    "originalPrice": 6990,
     "wholesaleTiers": [
       {
         "minQty": 1,

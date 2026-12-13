@@ -514,20 +514,22 @@
             </div>
             <div id="tab-ing" class="tab-content hidden space-y-3">
               <h4 class="font-bold text-gray-900 text-sm">Ficha Técnica e Ingredientes</h4>
-              <p class="font-mono bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs">${currentProduct.ingredients || "Ingredientes seleccionados de máxima calidad alimentaria."}</p>
+              <p class="font-mono bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs">${currentProduct.ingredients || "Consultar ingredientes y alérgenos directamente en el envase del producto."}</p>
             </div>
             <div id="tab-cons" class="tab-content hidden space-y-3">
               <h4 class="font-bold text-gray-900 text-sm">Normas de Conservación</h4>
               <p class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-blue-900 text-xs">${currentProduct.storage}</p>
             </div>
             <div id="tab-nut" class="tab-content hidden space-y-3">
-              <h4 class="font-bold text-gray-900 text-sm">Información Nutricional por 100g</h4>
-              <div class="max-w-xs border border-gray-200 rounded-xl divide-y divide-gray-100 text-xs">
-                <div class="flex justify-between p-2"><span>Calorías</span><strong>${currentProduct.nutrition?.calories || "320 kcal"}</strong></div>
-                <div class="flex justify-between p-2"><span>Proteínas</span><strong>${currentProduct.nutrition?.protein || "22g"}</strong></div>
-                <div class="flex justify-between p-2"><span>Grasas</span><strong>${currentProduct.nutrition?.fat || "25g"}</strong></div>
-                <div class="flex justify-between p-2"><span>Sodio</span><strong>${currentProduct.nutrition?.sodium || "580mg"}</strong></div>
-              </div>
+              <h4 class="font-bold text-gray-900 text-sm">Información Nutricional</h4>
+              ${currentProduct.nutrition ? `
+                <div class="max-w-xs border border-gray-200 rounded-xl divide-y divide-gray-100 text-xs">
+                  <div class="flex justify-between p-2"><span>Calorías</span><strong>${currentProduct.nutrition.calories}</strong></div>
+                  <div class="flex justify-between p-2"><span>Proteínas</span><strong>${currentProduct.nutrition.protein}</strong></div>
+                  <div class="flex justify-between p-2"><span>Grasas</span><strong>${currentProduct.nutrition.fat}</strong></div>
+                  <div class="flex justify-between p-2"><span>Sodio</span><strong>${currentProduct.nutrition.sodium}</strong></div>
+                </div>
+              ` : `<p class="text-xs text-gray-500">Consultar información nutricional declarada en el envase del producto.</p>`}
             </div>
             <div id="tab-op" class="tab-content hidden space-y-3">
               <div class="p-4 rounded-xl border border-gray-200 bg-white">

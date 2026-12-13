@@ -58,13 +58,13 @@ export const CATEGORIES = [
     "id": "quesos",
     "name": "Quesos",
     "icon": "🧀",
-    "description": "Llanero, Madurado, Mano, Guayanés, Mozzarella, Gauda y Mantecoso"
+    "description": "Llanero, Madurado, Mano, Guayanés, Mantecoso, Natillas, Sueros, Mantequilla y Tequeños"
   },
   {
     "id": "pizzeria",
     "name": "Productos para Pizzería",
     "icon": "🍕",
-    "description": "Mozzarella Barra y Granulado, Fondi, Salsas Pomarola y Orégano"
+    "description": "Mozzarella Barra y Granulado, Fondi, Pepperoni PF, Salame, Tocinos, Salsas Pomarola y Orégano"
   }
 ];
 
@@ -621,6 +621,302 @@ export const PRODUCTS_DATA: Product[] = [
     "pieceLabel": "Pieza completa (~5 kg): $43.950"
   },
   {
+    "id": "prod-natilla-santa-barbara-250g",
+    "slug": "natilla-santa-barbara-250g",
+    "name": "Natilla Santa Bárbara | 250 g",
+    "brand": "Santa Bárbara R&E",
+    "sku": "LAC-NAT-SB-250",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Lácteos",
+    "price": 1990,
+    "originalPrice": 1990,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Pote 250 g",
+    "weight": "250 g",
+    "origin": "Chile / Estilo Venezolano",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/natilla-santa-barbara-250g-2026.jpg",
+    "shortDescription": "Precio por unidad: $1.990 (pote 250 g). Natilla de textura cremosa para untar en pan, arepas o tostadas, práctica para acompañar el desayuno o la once.",
+    "description": "Natilla de textura cremosa para untar en pan, arepas o tostadas. El pote de 250 g es práctico para acompañar el desayuno o la once.",
+    "ingredients": "Crema de leche pasteurizada, sal y cultivos lácticos seleccionados. Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 1990,
+        "label": "Por unidad ($1.990)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "lacteos",
+      "natilla",
+      "santa barbara",
+      "250g",
+      "arepas",
+      "desayuno",
+      "once"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-natilla-santa-barbara-500g",
+    "slug": "natilla-santa-barbara-500g",
+    "name": "Natilla Santa Bárbara | 500 g",
+    "brand": "Santa Bárbara R&E",
+    "sku": "LAC-NAT-SB-500",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Lácteos",
+    "price": 3190,
+    "originalPrice": 3190,
+    "stock": 140,
+    "stockStatus": "in_stock",
+    "unit": "Pote 500 g",
+    "weight": "500 g",
+    "origin": "Chile / Estilo Venezolano",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/natilla-santa-barbara-500g-2026.jpg",
+    "shortDescription": "Precio por unidad: $3.190 (pote 500 g). Natilla cremosa en formato de 500 g para compartir con arepas recién hechas, cachapas o pan tostado.",
+    "description": "Natilla cremosa en formato de 500 g para compartir. Sírvela con arepas recién hechas, cachapas o pan tostado.",
+    "ingredients": "Producto lácteo cremoso elaborado con leche y crema pasteurizada. Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 3190,
+        "label": "Por unidad ($3.190)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "lacteos",
+      "natilla",
+      "santa barbara",
+      "500g",
+      "arepas",
+      "cachapas",
+      "pan tostado"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-suero-cremoso-santa-barbara",
+    "slug": "suero-cremoso-santa-barbara-500ml",
+    "name": "Suero Cremoso Santa Bárbara | 500 ml",
+    "brand": "Santa Bárbara R&E",
+    "sku": "LAC-SUE-CREM-500",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Sueros",
+    "price": 2190,
+    "originalPrice": 2190,
+    "stock": 160,
+    "stockStatus": "in_stock",
+    "unit": "Botella 500 ml",
+    "weight": "500 ml",
+    "origin": "Chile / Estilo Venezolano",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/suero-cremoso-santa-barbara-2026.jpg",
+    "shortDescription": "Precio por unidad: $2.190 (500 ml). Suero de estilo venezolano y textura cremosa para servir con arepas, cachapas, empanadas o como dip para tequeños.",
+    "description": "Suero de estilo venezolano y textura cremosa. Sírvelo con arepas, cachapas o empanadas, o úsalo como dip para tequeños.",
+    "ingredients": "Crema de leche pasteurizada, leche, estabilizantes (almidón y goma xantana), sal, cuajo y cultivos lácticos. Alérgenos: contiene leche.",
+    "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
+    "nutrition": {
+      "calories": "11,0 kcal (porción 15g)",
+      "protein": "0,2 g",
+      "fat": "0,9 g",
+      "sodium": "56,0 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2190,
+        "label": "Por unidad ($2.190)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": true,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "lacteos",
+      "suero",
+      "suero cremoso",
+      "santa barbara",
+      "500ml",
+      "arepas",
+      "cachapas",
+      "empanadas",
+      "tequenos"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-suero-picante-santa-barbara",
+    "slug": "suero-picante-santa-barbara-500ml",
+    "name": "Suero Picante Santa Bárbara | 500 ml",
+    "brand": "Santa Bárbara R&E",
+    "sku": "LAC-SUE-PIC-500",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Sueros",
+    "price": 2390,
+    "originalPrice": 2390,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Botella 500 ml",
+    "weight": "500 ml",
+    "origin": "Chile / Estilo Venezolano",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/suero-picante-santa-barbara-2026.jpg",
+    "shortDescription": "Precio por unidad: $2.390 (500 ml). Suero cremoso con un toque picante, ideal para acompañar empanadas, tequeños y arepas calientes.",
+    "description": "Suero cremoso con un toque picante, ideal para acompañar empanadas, tequeños y arepas calientes.",
+    "ingredients": "Crema de leche pasteurizada, ají picante, especias, sal y cultivos lácticos. Alérgenos: contiene leche.",
+    "storage": "Conservar refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2390,
+        "label": "Por unidad ($2.390)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "lacteos",
+      "suero",
+      "suero picante",
+      "santa barbara",
+      "500ml",
+      "empanadas",
+      "tequenos",
+      "arepas"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-mantequilla-con-sal-santa-barbara-250g",
+    "slug": "mantequilla-con-sal-santa-barbara-250g",
+    "name": "Mantequilla con Sal Santa Bárbara | 250 g",
+    "brand": "Santa Bárbara R&E",
+    "sku": "LAC-MANT-SB-250",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Lácteos",
+    "price": 2490,
+    "originalPrice": 2490,
+    "stock": 150,
+    "stockStatus": "in_stock",
+    "unit": "Bloque 250 g",
+    "weight": "250 g",
+    "origin": "Chile / Leche Natural",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/mantequilla-con-sal-santa-barbara-250g-2026.jpg",
+    "shortDescription": "Precio por unidad: $2.490 (bloque 250 g). Mantequilla con sal para untar en pan caliente o arepas, dorar verduras o darle sabor a un puré.",
+    "description": "Mantequilla con sal para untar en pan caliente o arepas, dorar verduras o darle sabor a un puré. Cada bloque contiene 250 g.",
+    "ingredients": "Crema de leche natural pasteurizada y sal. Alérgenos: contiene leche.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 2490,
+        "label": "Por unidad ($2.490)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "lacteos",
+      "mantequilla",
+      "con sal",
+      "santa barbara",
+      "250g",
+      "arepas",
+      "pan"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
+    "id": "prod-tequenos-santa-barbara-20u",
+    "slug": "tequenos-santa-barbara-20-unidades",
+    "name": "Tequeños Santa Bárbara | 20 unidades",
+    "brand": "Santa Bárbara R&E",
+    "sku": "QUE-TEQ-SB-20U",
+    "category": "quesos",
+    "categoryName": "Quesos",
+    "subCategory": "Tequeños",
+    "price": 6890,
+    "originalPrice": 6890,
+    "stock": 130,
+    "stockStatus": "in_stock",
+    "unit": "Paquete 20 unidades",
+    "weight": "20 unidades",
+    "origin": "Chile / Estilo Venezolano",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/tequenos-santa-barbara-20u-2026.jpg",
+    "shortDescription": "Precio por paquete: $6.890 (20 unidades). Palitos de masa rellenos de queso blanco, perfectos para el picoteo.",
+    "description": "Palitos de masa rellenos de queso blanco, perfectos para el picoteo. Cocínalos según las indicaciones del envase y sírvelos calientes con tus salsas favoritas.",
+    "ingredients": "Harina de trigo, agua, queso blanco, margarina vegetal, huevos, leche entera, azúcar y sal. Alérgenos: contiene trigo (gluten), leche y huevo.",
+    "storage": "Conservar según indicaciones del envase; consumir cocido.",
+    "nutrition": {
+      "calories": "348 kcal",
+      "protein": "10 g",
+      "fat": "16 g",
+      "sodium": "935 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 6890,
+        "label": "Por paquete ($6.890)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": true,
+    "isOffer": false,
+    "tags": [
+      "quesos",
+      "tequenos",
+      "santa barbara",
+      "20 unidades",
+      "queso blanco",
+      "picoteo",
+      "pasapalos"
+    ],
+    "categories": [
+      "quesos"
+    ]
+  },
+  {
     "id": "prod-queso-granulado-2k",
     "slug": "queso-granulado-bolsa-2kg",
     "name": "Queso Granulado | Bolsa 2 kg",
@@ -1002,6 +1298,118 @@ export const PRODUCTS_DATA: Product[] = [
       "pizzeria"
     ],
     "pricePerUnitLabel": "/ 3 kg ($2.230/kg)"
+  },
+  {
+    "id": "prod-pepperoni-pf-850g",
+    "slug": "pepperoni-pf-850g",
+    "name": "Pepperoni PF | 850 g",
+    "brand": "PF Alimentos",
+    "sku": "PIZ-PEPP-PF-850",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Fiambres Pizza",
+    "price": 9990,
+    "originalPrice": 9990,
+    "stock": 120,
+    "stockStatus": "in_stock",
+    "unit": "Paquete 850 g",
+    "weight": "850 g",
+    "origin": "Chile / PF Alimentos",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/pepperoni-pf-850g-2026.jpg",
+    "shortDescription": "Precio (IVA incluido): $9.990 el paquete (850 g). Pepperoni de sabor especiado, cortado en rodajas y listo para repartir sobre pizzas y calzones.",
+    "description": "Pepperoni de sabor especiado, cortado en rodajas y listo para repartir sobre pizzas y calzones. El paquete de 850 g es práctico para preparar varias tandas.",
+    "ingredients": "Carne de cerdo, agua, sal, especias, azúcar, dextrosa, ajo, extracto de levadura, conservante (nitrito de sodio), antioxidante (eritorbato de sodio), colorante (extracto de pimentón). Libre de gluten. Puede contener trazas de soya, leche, huevo y gluten.",
+    "storage": "Mantener refrigerado entre 0 °C y 5 °C. Una vez abierto, consumir dentro de 5 días.",
+    "nutrition": {
+      "calories": "390 kcal",
+      "protein": "24,4 g",
+      "fat": "31,3 g",
+      "sodium": "1.360 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 9990,
+        "label": "Por paquete 850 g ($9.990)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": true,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "pepperoni",
+      "pf",
+      "pf alimentos",
+      "850g",
+      "pizzas",
+      "calzones",
+      "libre de gluten"
+    ],
+    "categories": [
+      "pizzeria"
+    ]
+  },
+  {
+    "id": "prod-salame-la-preferida-1-6kg",
+    "slug": "salame-la-preferida-1-6kg",
+    "name": "Salame La Preferida | 1,6 kg",
+    "brand": "La Preferida",
+    "sku": "PIZ-SALAME-16K",
+    "category": "pizzeria",
+    "categoryName": "Productos para Pizzería",
+    "subCategory": "Fiambres Pizza",
+    "price": 15990,
+    "originalPrice": 15990,
+    "stock": 80,
+    "stockStatus": "in_stock",
+    "unit": "Paquete 1,6 kg",
+    "weight": "1,6 kg",
+    "origin": "Chile / La Preferida",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/salame-la-preferida-1-6kg-2026.jpg",
+    "shortDescription": "Precio (IVA incluido): $15.990 el paquete | Desde 5 paquetes: $15.490 c/u. Salame laminado de sabor intenso en paquete de 1,6 kg.",
+    "description": "Salame laminado de sabor intenso, ideal para pizzas, sándwiches y tablas de picoteo. Viene en un paquete de 1,6 kg.",
+    "ingredients": "Carne de cerdo, tocino, agua, sal, proteína de soya, azúcar, dextrosa, condimentos naturales, conservadores (INS 250, INS 252), antioxidante (INS 300). Libre de gluten.",
+    "storage": "Mantener refrigerado entre 0 °C y 5 °C.",
+    "nutrition": {
+      "calories": "430 kcal",
+      "protein": "22,0 g",
+      "fat": "34,0 g",
+      "sodium": "980 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 15990,
+        "label": "1 a 4 paquetes ($15.990 c/u)"
+      },
+      {
+        "minQty": 5,
+        "price": 15490,
+        "label": "Desde 5 paquetes ($15.490 c/u)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": false,
+    "isOffer": false,
+    "tags": [
+      "pizzeria",
+      "salame",
+      "la preferida",
+      "1.6 kg",
+      "1,6 kg",
+      "pizzas",
+      "sandwiches",
+      "picoteo",
+      "libre de gluten"
+    ],
+    "categories": [
+      "pizzeria"
+    ]
   },
   {
     "id": "prod-combo-pura-carne",
@@ -1399,48 +1807,39 @@ export const PRODUCTS_DATA: Product[] = [
     ]
   },
   {
-    "id": "prod-chuleta-ahumada-premium",
-    "slug": "chuleta-ahumada-premium-cerdo",
-    "name": "Chuleta Ahumada Premium de Cerdo Seleccionada (Por Kilo)",
-    "brand": "Valle Lindo Ahumados",
-    "sku": "CAR-CHUL-AHUM-KG",
+    "id": "prod-chuleta-ahumada-sin-hueso-santa-barbara",
+    "slug": "chuleta-ahumada-sin-hueso-santa-barbara",
+    "name": "Chuleta Ahumada Sin Hueso Santa Bárbara",
+    "brand": "Santa Bárbara R&E",
+    "sku": "CAR-CHUL-SH-SB",
     "category": "carnes",
     "categoryName": "Carnes",
     "subCategory": "Ahumados",
-    "price": 5990,
-    "originalPrice": 6990,
-    "discountPercent": 14,
-    "stock": 120,
+    "price": 6390,
+    "originalPrice": 6390,
+    "stock": 110,
     "stockStatus": "in_stock",
-    "unit": "Kilo (Con Hueso $5.990 / Sin Hueso $6.390)",
-    "weight": "1 kg",
+    "unit": "Paquetes de ~500 g aprox. (Precio por kilo)",
+    "weight": "Paquetes de 500 g aprox.",
     "origin": "Chile",
-    "rating": 4.9,
-    "reviewCount": 73,
-    "image": "productos/WhatsApp Image 2026-11-19 at 09.16.39.jpeg",
-    "shortDescription": "Ahumado natural a leña. Con hueso $5.990 el kilo | Sin hueso $6.390 el kilo. 100% carne de cerdo seleccionada con sabor único que realza cada momento.",
-    "description": "Chuletas de cerdo seleccionadas ahumadas lentamente al calor de maderas nobles. Jugosas, tiernas y con el punto justo de sal, ideales para asar, hornear o sellar a la plancha.",
-    "storage": "Mantener refrigerado entre 2°C y 6°C.",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/chuleta-ahumada-sin-hueso-santa-barbara-2026.jpg",
+    "shortDescription": "Precio por kilo: $6.390/kg | Paquetes de 500 g aproximadamente. Chuleta de cerdo sin hueso, en cortes de sabor ahumado.",
+    "description": "Chuleta de cerdo sin hueso, en cortes de sabor ahumado. Cocínala a la plancha y sírvela con arroz, puré o ensalada.",
+    "ingredients": "Lomo de cerdo, sal común, almidón de maíz, polifosfato de sodio, nitrito de sodio, antioxidante (eritorbato de sodio), saborizante y especias.",
+    "storage": "Mantener refrigerado entre 0 °C y 4 °C. Una vez abierto, mantener en refrigeración. Se recomienda calentar previamente.",
+    "nutrition": {
+      "calories": "103 kcal (porción 40g)",
+      "protein": "8,9 g",
+      "fat": "6,4 g",
+      "sodium": "846 mg"
+    },
     "wholesaleTiers": [
       {
         "minQty": 1,
-        "price": 5990,
-        "label": "Con Hueso ($5.990/kg)"
-      },
-      {
-        "minQty": 10,
-        "price": 5690,
-        "label": "10+ kg Con Hueso ($5.690/kg)"
-      },
-      {
-        "minQty": 1,
         "price": 6390,
-        "label": "Sin Hueso ($6.390/kg)"
-      },
-      {
-        "minQty": 10,
-        "price": 5990,
-        "label": "10+ kg Sin Hueso ($5.990/kg)"
+        "label": "Por Kilo ($6.390/kg)"
       }
     ],
     "isFeatured": true,
@@ -1449,47 +1848,97 @@ export const PRODUCTS_DATA: Product[] = [
     "tags": [
       "carnes",
       "chuleta ahumada",
+      "sin hueso",
+      "santa barbara",
+      "cerdo",
+      "ahumados",
+      "500g"
+    ],
+    "categories": [
+      "carnes"
+    ],
+    "pricePerUnitLabel": "/ kg"
+  },
+  {
+    "id": "prod-chuleta-ahumada-con-hueso-santa-barbara",
+    "slug": "chuleta-ahumada-con-hueso-santa-barbara",
+    "name": "Chuleta Ahumada con hueso Santa Bárbara",
+    "brand": "Santa Bárbara R&E",
+    "sku": "CAR-CHUL-CH-SB",
+    "category": "carnes",
+    "categoryName": "Carnes",
+    "subCategory": "Ahumados",
+    "price": 5990,
+    "originalPrice": 5990,
+    "stock": 120,
+    "stockStatus": "in_stock",
+    "unit": "Por Kilo",
+    "weight": "1 kg",
+    "origin": "Chile",
+    "rating": 5,
+    "reviewCount": 0,
+    "image": "assets/products/clean/chuleta-ahumada-con-hueso-santa-barbara-2026.jpg",
+    "shortDescription": "Precio por kilo: $5.990/kg. Chuleta de cerdo con hueso de sabor ahumado, para preparar a la sartén o a la parrilla.",
+    "description": "Chuleta de cerdo de sabor ahumado, para preparar a la sartén o a la parrilla. Va muy bien con papas doradas o verduras asadas.",
+    "ingredients": "Carne de cerdo, agua, sal (cloruro de sodio), mezcla de fosfatos (tripolifosfato de sodio, polifosfato de sodio), azúcar, ácido ascórbico (vitamina C), nitrito de sodio y especias.",
+    "storage": "Mantener refrigerado de 0 °C a 5 °C. Una vez abierto, consumir dentro de 5 días.",
+    "nutrition": {
+      "calories": "112 kcal",
+      "protein": "11,4 g",
+      "fat": "7,5 g",
+      "sodium": "520 mg"
+    },
+    "wholesaleTiers": [
+      {
+        "minQty": 1,
+        "price": 5990,
+        "label": "Por Kilo ($5.990/kg)"
+      }
+    ],
+    "isFeatured": true,
+    "isBestSeller": true,
+    "isOffer": false,
+    "tags": [
+      "carnes",
+      "chuleta ahumada",
+      "con hueso",
+      "santa barbara",
       "cerdo",
       "ahumados",
       "parrilla"
     ],
     "categories": [
       "carnes"
-    ]
+    ],
+    "pricePerUnitLabel": "/ kg"
   },
   {
     "id": "prod-tocino-ahumado-laminado",
     "slug": "tocino-ahumado-laminado-premium",
-    "name": "Tocino Ahumado Laminado Selección Premium (Por Kilo)",
-    "brand": "Santa Bárbara / Valle Lindo",
+    "name": "Tocino Ahumado Santa Bárbara",
+    "brand": "Santa Bárbara R&E",
     "sku": "CAR-TOC-LAM-KG",
     "category": "carnes",
     "categoryName": "Carnes",
     "subCategory": "Ahumados",
     "price": 8990,
-    "originalPrice": 9990,
-    "discountPercent": 10,
+    "originalPrice": 8990,
     "stock": 80,
     "stockStatus": "in_stock",
-    "unit": "Kilo laminado al vacío",
+    "unit": "En tiras (Precio por kilo)",
     "weight": "1 kg",
     "origin": "Chile / Venezuela",
     "rating": 5,
     "reviewCount": 65,
-    "image": "productos/WhatsApp Image 2026-11-19 at 09.17.15.jpeg",
-    "shortDescription": "Ahumado lentamente para un sabor único e irresistible. $8.990 el kilo. 100% carne de cerdo premium seleccionada.",
-    "description": "Tocino de panceta curada y ahumada con maderas seleccionadas. Láminas homogéneas de dorado crujiente y aroma inconfundible, indispensables en hamburguesas, desayunos y platos gourmet.",
-    "storage": "Mantener refrigerado entre 2°C y 5°C.",
+    "image": "assets/products/clean/tocino-ahumado-santa-barbara-2026.jpg",
+    "shortDescription": "Precio (IVA incluido): $8.990 por kilo. Tocino de cerdo ahumado en tiras, ideal para hamburguesas, desayunos, pizzas y pastas.",
+    "description": "Tocino de cerdo ahumado en tiras. Dóralo en la sartén para servirlo crujiente en hamburguesas y desayunos, o córtalo en trozos para pizzas y pastas.",
+    "storage": "Mantener refrigerado entre 2 °C y 5 °C.",
     "wholesaleTiers": [
       {
         "minQty": 1,
         "price": 8990,
-        "label": "1 a 4 kg ($8.990)"
-      },
-      {
-        "minQty": 5,
-        "price": 8490,
-        "label": "5+ kg ($8.490)"
+        "label": "Por Kilo ($8.990/kg)"
       }
     ],
     "isFeatured": true,
@@ -1497,38 +1946,43 @@ export const PRODUCTS_DATA: Product[] = [
     "isOffer": false,
     "tags": [
       "carnes",
+      "pizzeria",
       "tocino ahumado",
-      "panceta",
-      "bacon",
+      "tiras",
+      "santa barbara",
+      "hamburguesas",
+      "pizzas",
+      "pastas",
       "ahumados"
     ],
     "categories": [
-      "carnes"
-    ]
+      "carnes",
+      "pizzeria"
+    ],
+    "pricePerUnitLabel": "/ kg"
   },
   {
     "id": "prod-tocino-ahumado-tipo-molde-kg",
     "slug": "tocino-ahumado-tipo-molde-barra",
-    "name": "Tocino Ahumado Tipo Molde en Bloque / Barra (Por Kilo)",
+    "name": "Tocino Ahumado Tipo Molde Santa Bárbara",
     "brand": "Santa Bárbara R&E",
     "sku": "CAR-TOC-MOLDE-KG",
     "category": "carnes",
     "categoryName": "Carnes",
     "subCategory": "Ahumados",
     "price": 6990,
-    "originalPrice": 7990,
-    "discountPercent": 13,
+    "originalPrice": 6990,
     "stock": 95,
     "stockStatus": "in_stock",
-    "unit": "Bloque / Kilo ($6.990 el kilo)",
+    "unit": "Formato tipo molde (Precio por kilo)",
     "weight": "1 kg",
     "origin": "Chile / Venezuela",
     "rating": 4.9,
     "reviewCount": 42,
     "image": "productos/WhatsApp Image 2026-11-19 at 09.18.28.jpeg",
-    "shortDescription": "Precio por kilo $6.990 | A partir de 20 kilos $6.390 el kilo. Ahumado natural lentamente para un sabor único y rendimiento profesional.",
-    "description": "Tocino tipo molde con alto rendimiento en máquina rebanadora o para corte en cubos. Perfecto para restaurantes, locales de comida rápida y cecinas.",
-    "storage": "Mantener refrigerado entre 2°C y 6°C.",
+    "shortDescription": "Precio (IVA incluido): $6.990 por kilo | Desde 20 kg: $6.390 por kilo. Tocino de cerdo ahumado en formato tipo molde, práctico para cortar y porcionar.",
+    "description": "Tocino de cerdo ahumado en formato tipo molde, práctico para cortar y porcionar. Úsalo para darle un toque ahumado a pizzas, hamburguesas y sándwiches calientes.",
+    "storage": "Mantener refrigerado entre 2 °C y 6 °C.",
     "wholesaleTiers": [
       {
         "minQty": 1,
@@ -1541,22 +1995,25 @@ export const PRODUCTS_DATA: Product[] = [
         "label": "Desde 20 kg ($6.390/kg)"
       }
     ],
-    "isFeatured": false,
+    "isFeatured": true,
     "isBestSeller": true,
     "isOffer": true,
     "tags": [
-      "pizzeria",
-      "ahumado",
-      "tipo molde",
-      "pizza",
-      "tocino",
       "carnes",
-      "tocino pizza",
-      "mayorista"
+      "pizzeria",
+      "tocino ahumado",
+      "tipo molde",
+      "santa barbara",
+      "pizzas",
+      "hamburguesas",
+      "sandwiches",
+      "ahumados"
     ],
     "categories": [
-      "carnes"
-    ]
+      "carnes",
+      "pizzeria"
+    ],
+    "pricePerUnitLabel": "/ kg"
   },
   {
     "id": "prod-combos-familia-personalizado",

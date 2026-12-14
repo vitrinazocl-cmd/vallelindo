@@ -244,7 +244,7 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     if (isCheeseBarProduct(product)) {
       return {
         ok: false,
-        error: `El producto "${product.name}" (queso por barra) solo está disponible para retiro en local con pago en caja y no puede pagarse por Webpay.`
+        error: `El producto "${product.name}" (queso por barra) solo se puede pagar de forma presencial en caja del local o al repartidor del delivery, no por Webpay.`
       };
     }
     const qty = parseInt(entry?.quantity, 10);

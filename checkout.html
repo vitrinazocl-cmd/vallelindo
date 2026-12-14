@@ -68,7 +68,7 @@
       if (method === 'mercadopago') return;
       const { hasCheeseBarOnly } = Cart.getTotals();
       if (hasCheeseBarOnly && method !== 'contraentrega') {
-        alert('Los quesos por barra solo se pueden comprar para Retiro en Local con Pago en Caja (no habilitado para Webpay).');
+        alert('Los productos en barra solo se pueden pagar de forma presencial (en caja del local o al repartidor del delivery, sin Webpay).');
         return;
       }
       paymentMethod = method;
@@ -87,8 +87,8 @@
         } else {
           const { isStorePickup } = Cart.getTotals();
           submitBtn.innerHTML = isStorePickup
-            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido para Retiro en Local'
-            : '<i data-lucide="shield-check" class="w-5 h-5"></i> Confirmar y Finalizar Pedido';
+            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido (Pago en Caja del Local)'
+            : '<i data-lucide="truck" class="w-5 h-5"></i> Confirmar Pedido (Pago Presencial al Repartidor)';
         }
         if (window.lucide) lucide.createIcons();
       }
@@ -162,11 +162,11 @@
       const contraBadge = document.getElementById('payContraBadge');
       if (contraTitle) {
         contraTitle.innerHTML = isStorePickup
-          ? '<strong>Pago al Retirar en Local / Tienda</strong> (Efectivo / Débito / Crédito en caja)'
-          : '<strong>Pago Contra Entrega</strong> (Clientes B2B Habilitados)';
+          ? '<strong>Pago Presencial en Caja del Local</strong> (Efectivo / Débito / Crédito en caja)'
+          : '<strong>Pago Presencial al Repartidor del Delivery</strong> (Efectivo / POS al recibir)';
       }
       if (contraBadge) {
-        contraBadge.textContent = isStorePickup ? 'En Local' : 'POS / Efectivo';
+        contraBadge.textContent = isStorePickup ? 'En Caja Local' : 'Al Repartidor';
       }
 
       const submitBtn = document.getElementById('checkoutSubmitBtn');
@@ -179,8 +179,8 @@
         }
         if (paymentMethod === 'contraentrega') {
           submitBtn.innerHTML = isStorePickup
-            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido para Retiro en Local'
-            : '<i data-lucide="shield-check" class="w-5 h-5"></i> Confirmar y Finalizar Pedido';
+            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido (Pago en Caja del Local)'
+            : '<i data-lucide="truck" class="w-5 h-5"></i> Confirmar Pedido (Pago Presencial al Repartidor)';
           if (window.lucide) lucide.createIcons();
         }
       }
@@ -217,8 +217,8 @@
         alert('Tu pedido debe incluir al menos un producto con precio válido.');
         return;
       }
-      if (hasCheeseBarOnly && (!isStorePickup || paymentMethod !== 'contraentrega')) {
-        alert('Los quesos por barra solo se pueden comprar para Retiro en Local con Pago en Caja (no se pueden pagar por Webpay).');
+      if (hasCheeseBarOnly && paymentMethod !== 'contraentrega') {
+        alert('Los productos en barra solo se pueden pagar de forma presencial (en caja del local o al repartidor del delivery, sin Webpay).');
         return;
       }
       if (!isStorePickup && subtotal < 30000) {
@@ -609,8 +609,8 @@
         return;
       }
 
-      // Si incluye queso por barra o subtotal < $30.000, seleccionar automáticamente Retiro en Tienda
-      if ((totals.hasCheeseBarOnly || totals.subtotal < 30000) && !totals.isStorePickup) {
+      // Si el subtotal es menor a $30.000, seleccionar automáticamente Retiro en Tienda
+      if (totals.subtotal < 30000 && !totals.isStorePickup) {
         Cart.setShippingType('retiro_tienda');
         totals = Cart.getTotals();
       }
@@ -700,28 +700,28 @@
                   </div>
                 </label>
 
+                <!-- Opción de Despacho a Domicilio (Tarifa única) -->
+                <label id="chk-shipping-despacho" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white ${!isStorePickup ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
+                  <input type="radio" name="checkout_shipping_dist" value="despacho" onchange="setCheckoutShipping('despacho')" ${!isStorePickup ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
+                  <div class="flex-1 text-xs">
+                    <div class="font-bold text-gray-900 flex justify-between items-center">
+                      <span class="flex items-center gap-1.5">
+                        <i data-lucide="truck" class="w-4 h-4 text-[#B71C1C]"></i>
+                        Despacho a Domicilio (Tarifa única)
+                      </span>
+                      <strong class="${isFreeShipping ? 'text-emerald-700 line-through text-[11px]' : 'text-[#B71C1C]'}">$3.990</strong>
+                    </div>
+                    ${isFreeShipping
+                      ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>'
+                      : `<span class="text-[11px] text-gray-500 block mt-0.5">Cualquier despacho / comuna${isUnderDeliveryMin ? ' · <strong class="text-amber-700">Mín. $30.000</strong>' : ''}</span>`}
+                  </div>
+                </label>
+
                 ${hasCheeseBarOnly ? `
                   <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold">
-                    🏪 <strong>Queso por barra en tu pedido:</strong> Disponible únicamente para <strong>Retiro en Local con Pago en Caja</strong> (despacho y Webpay deshabilitados).
+                    🧀 <strong>Producto en barra en tu pedido:</strong> Puedes elegir <strong>Retiro en Tienda</strong> o <strong>Despacho a Domicilio</strong>, pero el pago es <strong>solo presencial</strong> (en caja del local o al repartidor, sin Webpay).
                   </div>
-                ` : `
-                  <!-- Opción de Despacho a Domicilio (Tarifa única) -->
-                  <label id="chk-shipping-despacho" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white ${!isStorePickup ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
-                    <input type="radio" name="checkout_shipping_dist" value="despacho" onchange="setCheckoutShipping('despacho')" ${!isStorePickup ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
-                    <div class="flex-1 text-xs">
-                      <div class="font-bold text-gray-900 flex justify-between items-center">
-                        <span class="flex items-center gap-1.5">
-                          <i data-lucide="truck" class="w-4 h-4 text-[#B71C1C]"></i>
-                          Despacho a Domicilio (Tarifa única)
-                        </span>
-                        <strong class="${isFreeShipping ? 'text-emerald-700 line-through text-[11px]' : 'text-[#B71C1C]'}">$3.990</strong>
-                      </div>
-                      ${isFreeShipping
-                        ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>'
-                        : `<span class="text-[11px] text-gray-500 block mt-0.5">Cualquier despacho / comuna${isUnderDeliveryMin ? ' · <strong class="text-amber-700">Mín. $30.000</strong>' : ''}</span>`}
-                    </div>
-                  </label>
-                `}
+                ` : ''}
 
                 <!-- Aviso cuando se elige despacho bajo $30.000 -->
                 <div id="deliveryMinWarning" class="${!isStorePickup && isUnderDeliveryMin ? '' : 'hidden'} p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -817,8 +817,8 @@
               `}
 
               <div id="pay-contraentrega" onclick="setPayment('contraentrega')" class="payment-option p-3 rounded-xl border ${hasCheeseBarOnly ? 'border-[#B71C1C] ring-2 ring-red-200 bg-red-50/50' : 'border-gray-200'} flex justify-between items-center cursor-pointer text-xs">
-                <div id="payContraTitle">${isStorePickup ? '<strong>Pago en Caja al Retirar en Local / Tienda</strong> (Efectivo / Débito / Crédito en caja)' : '<strong>Pago Contra Entrega</strong> (Clientes B2B Habilitados)'}</div>
-                <span id="payContraBadge" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">${isStorePickup ? 'En Caja Local' : 'POS / Efectivo'}</span>
+                <div id="payContraTitle">${isStorePickup ? '<strong>Pago Presencial en Caja del Local</strong> (Efectivo / Débito / Crédito en caja)' : '<strong>Pago Presencial al Repartidor del Delivery</strong> (Efectivo / POS al recibir)'}</div>
+                <span id="payContraBadge" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">${isStorePickup ? 'En Caja Local' : 'Al Repartidor'}</span>
               </div>
             </div>
           </div>
@@ -857,7 +857,7 @@
             </div>
 
             <button id="checkoutSubmitBtn" type="submit" class="w-full py-4 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-black text-sm rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
-              <i data-lucide="${hasCheeseBarOnly ? 'store' : 'credit-card'}" class="w-5 h-5"></i> ${hasCheeseBarOnly ? 'Confirmar Pedido para Retiro y Pago en Caja' : 'Pagar con Webpay Plus (Transbank)'}
+              <i data-lucide="${hasCheeseBarOnly ? (isStorePickup ? 'store' : 'truck') : 'credit-card'}" class="w-5 h-5"></i> ${hasCheeseBarOnly ? (isStorePickup ? 'Confirmar Pedido (Pago en Caja del Local)' : 'Confirmar Pedido (Pago Presencial al Repartidor)') : 'Pagar con Webpay Plus (Transbank)'}
             </button>
           </div>
         </form>

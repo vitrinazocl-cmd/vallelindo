@@ -2204,11 +2204,7 @@ class CartManager {
   }
 
   setShippingType(type) {
-    if (this.hasCheeseBarOnly()) {
-      this.shippingType = "retiro_tienda";
-    } else {
-      this.shippingType = (type === "retiro_tienda") ? "retiro_tienda" : "despacho";
-    }
+    this.shippingType = (type === "retiro_tienda") ? "retiro_tienda" : "despacho";
     localStorage.setItem("valle_shipping_type", this.shippingType);
     this.notify();
   }
@@ -2223,11 +2219,10 @@ class CartManager {
 
     const hasCheeseBarOnly = this.hasCheeseBarOnly();
     // Reglas Comerciales de Entrega Valle Lindo:
-    // - Quesos por barra: SOLO Retiro en Local con pago en caja (sin despacho ni Webpay).
+    // - Quesos por barra: Retiro en Tienda o Despacho a Domicilio, con pago presencial (en caja o al repartidor, sin Webpay).
     // - Retiro en Tienda: SIN mínimo de compra, costo $0 (GRATIS), el cliente paga solo sus productos.
     // - Despacho a Domicilio: Pedido mínimo $30.000. Tarifa única $3.990 (GRATIS sobre $299.990).
-    const effectiveShippingType = hasCheeseBarOnly ? "retiro_tienda" : this.shippingType;
-    const isStorePickup = effectiveShippingType === "retiro_tienda";
+    const isStorePickup = this.shippingType === "retiro_tienda";
     const minOrder = 30000;
     const freeThreshold = 299990;
 
@@ -2254,7 +2249,7 @@ class CartManager {
       total, 
       discountAmt, 
       coupon: this.coupon,
-      shippingType: effectiveShippingType,
+      shippingType: this.shippingType,
       isStorePickup,
       hasCheeseBarOnly,
       minOrder,
@@ -2445,19 +2440,18 @@ function renderCartDrawer() {
         </div>
         <span class="text-[10px] text-emerald-800/80 block mt-0.5">Sin mínimo de compra · Solo pagas tu producto</span>
       </button>
+      <button type="button" onclick="Cart.setShippingType('despacho')" class="w-full px-2.5 py-2 rounded-lg border text-left transition-all ${shippingType === 'despacho' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex items-center gap-1.5 font-bold"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Despacho a Domicilio (Tarifa única)</span>
+          <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$3.990</span>
+        </div>
+        ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>' : '<span class="text-[10px] text-gray-500 block mt-0.5">Cualquier despacho / comuna · Mín. $30.000</span>'}
+      </button>
       ${hasCheeseBarOnly ? `
         <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-950 font-semibold">
-          🏪 <strong>Queso por barra en el carro:</strong> Solo Retiro en Local con pago en caja (no disponible para despacho ni Webpay).
+          🧀 <strong>Producto en barra:</strong> Retiro en local o despacho con <strong>pago presencial</strong> (en caja o al repartidor, sin Webpay).
         </div>
-      ` : `
-        <button type="button" onclick="Cart.setShippingType('despacho')" class="w-full px-2.5 py-2 rounded-lg border text-left transition-all ${shippingType === 'despacho' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
-          <div class="flex items-center justify-between text-xs">
-            <span class="flex items-center gap-1.5 font-bold"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Despacho a Domicilio (Tarifa única)</span>
-            <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$3.990</span>
-          </div>
-          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>' : '<span class="text-[10px] text-gray-500 block mt-0.5">Cualquier despacho / comuna · Mín. $30.000</span>'}
-        </button>
-      `}
+      ` : ''}
     </div>
 
     <div class="space-y-1.5 text-xs text-gray-600">

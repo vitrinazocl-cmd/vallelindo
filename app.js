@@ -143,14 +143,14 @@ const PRODUCTS_DATA = [
     "discountPercent": 11,
     "stock": 100,
     "stockStatus": "in_stock",
-    "unit": "Por Kilo",
-    "weight": "1 kg",
+    "unit": "Pieza sellada (~5 kg | Precio por Kilo)",
+    "weight": "5 kilos aproximadamente",
     "origin": "Artesanal / 100% Leche Natural",
     "rating": 5,
     "reviewCount": 0,
     "image": "assets/products/clean/queso-madurado-santa-barbara-2026.jpg",
-    "shortDescription": "Precio por kilo: $8.490/kg | Pieza completa (~5 kg): $42.450 aprox. | 10+ kg: $7.990/kg. Queso madurado artesanal Santa Bárbara R&E (>30 días), 100% leche natural, libre de gluten.",
-    "description": "Queso maduro artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con leche de vaca natural pasteurizada, cuajo, cloruro de calcio y cultivos lácteos. Producto libre de gluten y alto en sodio.",
+    "shortDescription": "Precio por kilo: $8.490/kg | Pieza completa (~5 kg aprox.): $42.450 aprox. | 10+ kg: $7.990/kg. Queso madurado artesanal Santa Bárbara R&E (>30 días), 100% leche natural, libre de gluten.",
+    "description": "Queso maduro artesanal Santa Bárbara R&E con más de 30 días de maduración, elaborado con leche de vaca natural pasteurizada, cuajo, cloruro de calcio y cultivos lácteos. La pieza entera pesa 5 kilos aproximadamente. Producto libre de gluten y alto en sodio.",
     "ingredients": "Leche de vaca natural pasteurizada, cuajo, cloruro de calcio, cultivos lácteos. Producto artesanal libre de gluten. Alto en sodio. Alérgenos: contiene leche.",
     "storage": "Mantener refrigerado entre 1 °C y 6 °C. Una vez abierto, conservar en refrigeración y consumir en un máximo de 7 días.",
     "wholesaleTiers": [
@@ -2417,9 +2417,9 @@ function renderCartDrawer() {
             ${item.unitPrice < item.originalPrice ? `<div class="text-[10px] text-emerald-600 font-semibold">Mayorista (${formatCLP(item.unitPrice)} c/u)</div>` : ''}
           </div>
         </div>
-        ${Cart.isCheeseBarProduct(item.product) && item.product.piecePrice ? `
+        ${item.product.pricePerUnitLabel === '/ kg' && item.product.piecePrice && item.product.pieceWeightKg > 1 ? `
           <div class="mt-1.5 text-[10px] text-amber-950 bg-amber-50 border border-amber-200 rounded px-2 py-1 font-semibold">
-            🧀 Kilo: <strong>${formatCLP(item.unitPrice)}/kg</strong> · Barra completa (${item.product.pieceWeight}): <strong>~${formatCLP(item.product.piecePrice)} aprox.</strong>
+            🧀 Kilo: <strong>${formatCLP(item.unitPrice)}/kg</strong> · ${Cart.isCheeseBarProduct(item.product) ? `Barra completa (${item.product.pieceWeight}): <strong>~${formatCLP(item.product.piecePrice)} aprox.</strong>` : `Paquete/Pieza entera (${item.product.pieceWeight}): <strong>${formatCLP(item.product.piecePrice)} aprox.</strong>`}
           </div>
         ` : ''}
       </div>
@@ -2621,8 +2621,8 @@ function renderProductCard(p, isGrid = true) {
             </div>
             ${p.piecePrice && p.pieceWeightKg && p.pieceWeightKg > 1 ? `
               <div class="mt-1.5 text-[9px] xs:text-[10px] sm:text-[11px] text-amber-950 bg-amber-50/95 px-1.5 sm:px-2 py-1 rounded-lg border border-amber-200 flex items-center justify-between font-semibold shadow-2xs">
-                <span class="truncate">${Cart.isCheeseBarProduct(p) ? `🧀 Barra (${p.pieceWeight}):` : `🧀 Pieza (${p.pieceWeight}):`}</span>
-                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)}${Cart.isCheeseBarProduct(p) ? ' aprox.' : ''}</strong>
+                <span class="truncate">${Cart.isCheeseBarProduct(p) ? `🧀 Barra (${p.pieceWeight}):` : `🧀 Paquete/Pieza (${p.pieceWeight}):`}</span>
+                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)} aprox.</strong>
               </div>
             ` : ''}
             ${tiersText}

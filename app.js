@@ -2413,10 +2413,15 @@ function renderCartDrawer() {
             <button onclick="Cart.updateQuantity('${item.product.id}', ${item.quantity + 1})" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">+</button>
           </div>
           <div class="text-right">
-            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(item.unitPrice * item.quantity)}</div>
+            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(item.unitPrice * item.quantity)}${item.product.pricePerUnitLabel ? ` <span class="text-[10px] font-bold text-gray-500">${item.product.pricePerUnitLabel}</span>` : ''}</div>
             ${item.unitPrice < item.originalPrice ? `<div class="text-[10px] text-emerald-600 font-semibold">Mayorista (${formatCLP(item.unitPrice)} c/u)</div>` : ''}
           </div>
         </div>
+        ${Cart.isCheeseBarProduct(item.product) && item.product.piecePrice ? `
+          <div class="mt-1.5 text-[10px] text-amber-950 bg-amber-50 border border-amber-200 rounded px-2 py-1 font-semibold">
+            🧀 Kilo: <strong>${formatCLP(item.unitPrice)}/kg</strong> · Barra completa (${item.product.pieceWeight}): <strong>~${formatCLP(item.product.piecePrice)} aprox.</strong>
+          </div>
+        ` : ''}
       </div>
     </div>
   `).join("");
@@ -2616,8 +2621,8 @@ function renderProductCard(p, isGrid = true) {
             </div>
             ${p.piecePrice && p.pieceWeightKg && p.pieceWeightKg > 1 ? `
               <div class="mt-1.5 text-[9px] xs:text-[10px] sm:text-[11px] text-amber-950 bg-amber-50/95 px-1.5 sm:px-2 py-1 rounded-lg border border-amber-200 flex items-center justify-between font-semibold shadow-2xs">
-                <span class="truncate">🧀 Pieza (${p.pieceWeight}):</span>
-                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)}</strong>
+                <span class="truncate">${Cart.isCheeseBarProduct(p) ? `🧀 Barra (${p.pieceWeight}):` : `🧀 Pieza (${p.pieceWeight}):`}</span>
+                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)}${Cart.isCheeseBarProduct(p) ? ' aprox.' : ''}</strong>
               </div>
             ` : ''}
             ${tiersText}

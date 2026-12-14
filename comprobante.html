@@ -229,6 +229,43 @@
           (isStorePickup ? `Adjunto comprobante Webpay. Por favor coordinar retiro en local. ¡Muchas gracias!` : `Adjunto comprobante Webpay. Por favor coordinar recepción y entrega. ¡Muchas gracias!`);
         const wspUrl = `https://wa.me/56987907981?text=${encodeURIComponent(wspMessage)}`;
 
+        // Enviar notificación automática de venta Webpay aprobada a vallelindocl@gmail.com
+        if (typeof sendSaleEmailNotification === 'function') {
+          const webpayNotifyPayload = {
+            ...(pendingOrder || {}),
+            orderNum: buyOrder,
+            date: rawDate || pendingOrder?.date || new Date().toISOString(),
+            paymentMethod: 'WEBPAY',
+            total: amount,
+            subtotal: pendingOrder?.subtotal ?? amount,
+            shipping: pendingOrder?.shipping ?? 0,
+            isStorePickup,
+            deliveryMode: isStorePickup ? 'RETIRO_TIENDA' : 'DESPACHO',
+            docType: rawDocType,
+            clientName: rawClientName,
+            clientPhone: rawClientPhone,
+            clientEmail: pendingOrder?.clientEmail || '',
+            clientAddress: rawClientAddress,
+            clientComuna: rawClientComuna,
+            clientRut: rawClientRut,
+            clientRazonSocial: rawClientRazonSocial,
+            clientGiro: rawClientGiro,
+            shipDetail: rawShipDetail,
+            items,
+            webpay: {
+              authCode,
+              cardNumber,
+              paymentTypeCode,
+              paymentTypeName: getPaymentTypeName(paymentTypeCode, shares),
+              shares,
+              transactionDate: rawDate
+            }
+          };
+          sendSaleEmailNotification(webpayNotifyPayload).catch((err) => {
+            console.warn('Error en notificación automática Webpay:', err);
+          });
+        }
+
         container.innerHTML = `
           <div id="comprobantePrintArea" class="bg-white rounded-3xl border border-gray-200 shadow-xl p-6 sm:p-10 space-y-8">
             

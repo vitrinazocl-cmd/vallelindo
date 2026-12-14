@@ -569,6 +569,18 @@
       `;
       Cart.clear();
       if (window.lucide) lucide.createIcons();
+
+      // Enviar notificación automática de venta a vallelindocl@gmail.com
+      if (typeof sendSaleEmailNotification === 'function') {
+        sendSaleEmailNotification({
+          ...orderPayload,
+          total: finalTotal,
+          shipDetail: finalShipDetail,
+          items: finalItems
+        }).catch((err) => {
+          console.warn('Error en notificación automática de venta:', err);
+        });
+      }
     }
 
     document.addEventListener("DOMContentLoaded", () => {

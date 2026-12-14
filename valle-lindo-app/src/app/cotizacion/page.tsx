@@ -312,7 +312,7 @@ export default function QuotePage() {
             <span className="font-bold text-gray-900 block">Condiciones Generales de Abastecimiento:</span>
             <ul className="list-disc pl-4 space-y-1 text-gray-500 text-[11px]">
               <li>Despacho sin costo en pedidos superiores a $299.990.</li>
-              <li>Pedido mínimo $50.000 (Despacho: $3.000 hasta 8 km | $4.000 más de 8 km).</li>
+              <li>Pedido mínimo $30.000 para despacho (Tarifa única: $3.990).</li>
               <li>Cadena de frío controlada con certificados SEREMI.</li>
               <li>Factura electrónica emitida al momento del despacho.</li>
             </ul>

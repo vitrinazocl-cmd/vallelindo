@@ -77,7 +77,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
           <div className="flex items-center space-x-4">
             <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <Truck className="w-3.5 h-3.5" /> Despacho GRATIS sobre $299.990 | Pedido Mínimo $50.000
+              <Truck className="w-3.5 h-3.5" /> Despacho GRATIS sobre $299.990 | Pedido Mínimo $30.000
             </span>
             <span className="hidden lg:inline text-gray-400">|</span>
             <span className="hidden lg:inline text-gray-300">

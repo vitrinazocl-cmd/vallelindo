@@ -2,19 +2,29 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Product } from "@/data/products";
+import {
+  PurchaseMode,
+  getDefaultPurchaseMode,
+  getEffectiveTierQty,
+  calculateModePricing,
+  normalizeQuantity,
+} from "@/lib/pricing";
+
+export type { PurchaseMode };
 
 export interface CartItem {
   product: Product;
   quantity: number;
-  unitPrice: number; // Precio con descuento por escala mayorista si aplica
+  purchaseMode?: PurchaseMode;
+  unitPrice: number; // Precio por kg, por pieza o por unidad según purchaseMode
   originalPrice: number;
 }
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  addToCart: (product: Product, quantity?: number, mode?: PurchaseMode) => void;
+  removeFromCart: (productId: string, mode?: PurchaseMode) => void;
+  updateQuantity: (productId: string, quantity: number, mode?: PurchaseMode) => void;
   clearCart: () => void;
   cartCount: number;
   subtotal: number;
@@ -22,9 +32,9 @@ interface CartContextType {
   shippingCost: number;
   freeShippingThreshold: number;
   minOrderAmount: number;
-  shippingType: 'retiro_tienda' | 'radio_8km' | 'mas_8km';
+  shippingType: 'retiro_tienda' | 'despacho';
   isStorePickup: boolean;
-  setShippingType: (type: 'retiro_tienda' | 'radio_8km' | 'mas_8km') => void;
+  setShippingType: (type: 'retiro_tienda' | 'despacho') => void;
   total: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
@@ -47,7 +57,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [couponCode, setCouponCode] = useState("");
   const [discountRate, setDiscountRate] = useState(0);
-  const [shippingType, setShippingTypeState] = useState<'retiro_tienda' | 'radio_8km' | 'mas_8km'>('radio_8km');
+  const [shippingType, setShippingTypeState] = useState<'retiro_tienda' | 'despacho'>('despacho');
 
   // Cargar de localStorage
   useEffect(() => {
@@ -59,15 +69,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
 
       const savedShipping = localStorage.getItem("valle_shipping_type");
-      if (savedShipping === 'retiro_tienda' || savedShipping === 'mas_8km' || savedShipping === 'radio_8km') {
-        setShippingTypeState(savedShipping);
+      if (savedShipping === 'retiro_tienda') {
+        setShippingTypeState('retiro_tienda');
+      } else if (savedShipping === 'despacho' || savedShipping === 'mas_8km' || savedShipping === 'radio_8km') {
+        setShippingTypeState('despacho');
       }
     } catch (e) {
       console.error("Error loading cart from storage", e);
     }
   }, []);
 
-  const setShippingType = (type: 'retiro_tienda' | 'radio_8km' | 'mas_8km') => {
+  const setShippingType = (type: 'retiro_tienda' | 'despacho') => {
     setShippingTypeState(type);
     try {
       localStorage.setItem("valle_shipping_type", type);
@@ -93,71 +105,92 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist]);
 
-  // Función para calcular precio unitario dinámico según escala por cantidad
-  const calculateUnitPrice = (product: Product, qty: number): number => {
-    if (!product.wholesaleTiers || product.wholesaleTiers.length === 0) {
-      return product.price;
-    }
-    // Buscar el tramo mayorista correspondiente más alto alcanzado
-    const sortedTiers = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
-    for (const tier of sortedTiers) {
-      if (qty >= tier.minQty) {
-        return tier.price;
-      }
-    }
-    return product.price;
+  const resolveItemMode = (item: CartItem): PurchaseMode =>
+    item.purchaseMode || getDefaultPurchaseMode(item.product);
+
+  // Recalcula unitPrice y originalPrice de todos los ítems de un producto según kilos/unidades totales en carro
+  const recalculateProductItems = (items: CartItem[], productId: string): CartItem[] => {
+    const totalEffectiveQty = items
+      .filter((i) => i.product.id === productId)
+      .reduce((sum, i) => sum + getEffectiveTierQty(i.product, i.quantity, resolveItemMode(i)), 0);
+
+    return items.map((item) => {
+      if (item.product.id !== productId) return item;
+      const mode = resolveItemMode(item);
+      const { unitPrice, originalPrice } = calculateModePricing(
+        item.product,
+        totalEffectiveQty,
+        mode
+      );
+      return { ...item, purchaseMode: mode, unitPrice, originalPrice };
+    });
   };
 
-  const addToCart = (product: Product, quantity = 1) => {
+  const addToCart = (product: Product, quantity?: number, mode?: PurchaseMode) => {
+    const targetMode = mode || getDefaultPurchaseMode(product);
+    const initialQty = quantity !== undefined ? quantity : targetMode === "kg" ? 1 : 1;
+    const cleanQty = normalizeQuantity(initialQty, targetMode);
+
     setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      let newQty = quantity;
-      if (existing) {
-        newQty = existing.quantity + quantity;
-      }
+      const existing = prev.find(
+        (item) => item.product.id === product.id && resolveItemMode(item) === targetMode
+      );
 
-      const unitPrice = calculateUnitPrice(product, newQty);
-
+      let nextCart: CartItem[];
       if (existing) {
-        return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: newQty, unitPrice }
+        const newQty = normalizeQuantity(existing.quantity + cleanQty, targetMode);
+        nextCart = prev.map((item) =>
+          item.product.id === product.id && resolveItemMode(item) === targetMode
+            ? { ...item, quantity: newQty, purchaseMode: targetMode }
             : item
         );
       } else {
-        return [
+        const { unitPrice, originalPrice } = calculateModePricing(product, cleanQty, targetMode);
+        nextCart = [
           ...prev,
           {
             product,
-            quantity: newQty,
+            quantity: cleanQty,
+            purchaseMode: targetMode,
             unitPrice,
-            originalPrice: product.originalPrice || product.price,
+            originalPrice,
           },
         ];
       }
+      return recalculateProductItems(nextCart, product.id);
     });
     setIsCartOpen(true);
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number, mode?: PurchaseMode) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(productId, mode);
       return;
     }
 
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.product.id === productId) {
-          const unitPrice = calculateUnitPrice(item.product, quantity);
-          return { ...item, quantity, unitPrice };
+    setCart((prev) => {
+      const nextCart = prev.map((item) => {
+        const itemMode = resolveItemMode(item);
+        const matchesMode = mode ? itemMode === mode : true;
+        if (item.product.id === productId && matchesMode) {
+          const cleanQty = normalizeQuantity(quantity, itemMode);
+          return { ...item, quantity: cleanQty, purchaseMode: itemMode };
         }
         return item;
-      })
-    );
+      });
+      return recalculateProductItems(nextCart, productId);
+    });
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeFromCart = (productId: string, mode?: PurchaseMode) => {
+    setCart((prev) => {
+      const filtered = prev.filter((item) => {
+        if (item.product.id !== productId) return true;
+        if (!mode) return false;
+        return resolveItemMode(item) !== mode;
+      });
+      return recalculateProductItems(filtered, productId);
+    });
   };
 
   const clearCart = () => {
@@ -199,7 +232,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setDiscountRate(0);
   };
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cart.reduce((sum, item) => {
+    const mode = resolveItemMode(item);
+    return sum + (mode === "kg" ? 1 : Math.round(item.quantity));
+  }, 0);
 
   const rawSubtotal = cart.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -216,7 +252,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const savingsTotal = Math.max(0, rawOriginalTotal - subtotal);
 
   const freeShippingThreshold = 299990;
-  const minOrderAmount = 50000;
+  const minOrderAmount = 30000;
   const isStorePickup = shippingType === 'retiro_tienda';
 
   let shippingCost = 0;
@@ -225,7 +261,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   } else if (subtotal > freeShippingThreshold) {
     shippingCost = 0;
   } else {
-    shippingCost = shippingType === 'mas_8km' ? 4000 : 3000;
+    shippingCost = 3990;
   }
 
   const total = subtotal + shippingCost;

@@ -12,10 +12,21 @@ import {
   Check, 
   Eye, 
   ShieldCheck,
-  TrendingDown
+  TrendingDown,
+  Minus,
+  Plus
 } from "lucide-react";
 import { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
+import {
+  PurchaseMode,
+  isSoldByKg,
+  hasPieceOption,
+  getDefaultPurchaseMode,
+  getQuantityStep,
+  normalizeQuantity,
+  calculateModePricing,
+} from "@/lib/pricing";
 
 interface ProductCardProps {
   product: Product;
@@ -25,14 +36,26 @@ interface ProductCardProps {
 export default function ProductCard({ product, viewMode = "grid" }: ProductCardProps) {
   const { addToCart, isInWishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [isAddedAnim, setIsAddedAnim] = useState(false);
-  const [selectedQty, setSelectedQty] = useState(1);
+  const soldByKg = isSoldByKg(product);
+  const canBuyPiece = hasPieceOption(product);
+  const [purchaseMode, setPurchaseMode] = useState<PurchaseMode>(() => getDefaultPurchaseMode(product));
+  const [selectedQty, setSelectedQty] = useState<number>(1);
+
+  const step = getQuantityStep(purchaseMode);
+  const { unitPrice: activeUnitPrice } = calculateModePricing(product, selectedQty, purchaseMode);
+  const activeTotal = Math.round(activeUnitPrice * selectedQty);
+
+  const handleModeChange = (nextMode: PurchaseMode) => {
+    setPurchaseMode(nextMode);
+    setSelectedQty(1);
+  };
 
   const isFavorite = isInWishlist(product.id);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, selectedQty);
+    addToCart(product, selectedQty, purchaseMode);
     setIsAddedAnim(true);
     setTimeout(() => setIsAddedAnim(false), 1200);
   };
@@ -40,7 +63,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
   const handleQuickBuy = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, selectedQty);
+    addToCart(product, selectedQty, purchaseMode);
     setIsCartOpen(true);
   };
 
@@ -141,10 +164,77 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                 🧀 Pieza ({product.pieceWeight}): ${product.piecePrice.toLocaleString("es-CL")}
               </div>
             )}
-            <div className="text-[11px] text-gray-500 mt-0.5">IVA Incluido • Facturable</div>
+            {canBuyPiece && (
+              <div className="mt-2 grid grid-cols-2 gap-1 text-[10px]">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleModeChange("kg");
+                  }}
+                  className={`py-1 px-1.5 rounded border font-bold transition-all ${
+                    purchaseMode === "kg"
+                      ? "bg-red-50 border-[#B71C1C] text-[#B71C1C]"
+                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  Por Kilo
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleModeChange("piece");
+                  }}
+                  className={`py-1 px-1.5 rounded border font-bold transition-all ${
+                    purchaseMode === "piece"
+                      ? "bg-amber-50 border-amber-600 text-amber-950"
+                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  Pieza ({product.pieceWeight})
+                </button>
+              </div>
+            )}
+            <div className="text-[11px] text-gray-500 mt-1">IVA Incluido • Facturable</div>
           </div>
 
-          <div className="w-full space-y-2 mt-4">
+          <div className="w-full space-y-2 mt-3">
+            <div className="flex items-center justify-between border border-gray-200 rounded-lg bg-gray-50 px-1.5 py-1">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedQty((q) => normalizeQuantity(q - step, purchaseMode));
+                }}
+                className="p-1 rounded hover:bg-white text-gray-700"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-xs font-extrabold text-gray-900">
+                {purchaseMode === "kg"
+                  ? `${selectedQty} kg`
+                  : purchaseMode === "piece"
+                    ? `${selectedQty} ${selectedQty === 1 ? "pieza" : "piezas"}`
+                    : `${selectedQty} un.`}
+                {" · "}
+                <span className="text-[#B71C1C]">${activeTotal.toLocaleString("es-CL")}</span>
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedQty((q) => normalizeQuantity(q + step, purchaseMode));
+                }}
+                className="p-1 rounded hover:bg-white text-gray-700"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
             <button
               onClick={handleAdd}
               className={`w-full py-2.5 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all shadow-sm ${
@@ -287,11 +377,81 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                 </strong>
               </div>
             )}
+
+            {/* Selector Por Kilo vs Pieza Completa (si aplica) */}
+            {canBuyPiece && (
+              <div className="mt-1.5 grid grid-cols-2 gap-1 text-[10px]">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleModeChange("kg");
+                  }}
+                  className={`py-1 px-1 rounded border font-bold truncate transition-all ${
+                    purchaseMode === "kg"
+                      ? "bg-red-50 border-[#B71C1C] text-[#B71C1C]"
+                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  Por Kilo
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleModeChange("piece");
+                  }}
+                  className={`py-1 px-1 rounded border font-bold truncate transition-all ${
+                    purchaseMode === "piece"
+                      ? "bg-amber-50 border-amber-600 text-amber-950"
+                      : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                  }`}
+                >
+                  Pieza ({product.pieceWeight})
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Acciones de compra */}
-        <div className="mt-2.5 sm:mt-4 space-y-1 sm:space-y-2">
+        <div className="mt-2 sm:mt-3 space-y-1 sm:space-y-1.5">
+          {(soldByKg || canBuyPiece) && (
+            <div className="flex items-center justify-between border border-gray-200 rounded-lg bg-gray-50 px-1.5 py-0.5">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedQty((q) => normalizeQuantity(q - step, purchaseMode));
+                }}
+                className="p-1 rounded hover:bg-white text-gray-700"
+                title="Disminuir"
+              >
+                <Minus className="w-3 h-3" />
+              </button>
+              <span className="text-[10px] sm:text-[11px] font-extrabold text-gray-900 truncate px-1">
+                {purchaseMode === "kg"
+                  ? `${selectedQty} kg`
+                  : `${selectedQty} ${selectedQty === 1 ? "pieza" : "piezas"}`}{" "}
+                · <span className="text-[#B71C1C]">${activeTotal.toLocaleString("es-CL")}</span>
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelectedQty((q) => normalizeQuantity(q + step, purchaseMode));
+                }}
+                className="p-1 rounded hover:bg-white text-gray-700"
+                title="Aumentar"
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+          )}
           <button
             onClick={handleAdd}
             className={`w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs ${

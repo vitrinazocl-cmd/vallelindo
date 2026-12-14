@@ -26,6 +26,17 @@ import {
 import { PRODUCTS, Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import ProductCard from "@/components/ProductCard";
+import {
+  PurchaseMode,
+  isSoldByKg,
+  hasPieceOption,
+  getDefaultPurchaseMode,
+  getQuantityStep,
+  normalizeQuantity,
+  getEffectiveTierQty,
+  calculateModePricing,
+  formatQuantityLabel,
+} from "@/lib/pricing";
 
 interface ProductPageProps {
   params: {
@@ -43,43 +54,45 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
 
   const { addToCart, isInWishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [selectedImage, setSelectedImage] = useState<string>(product.image);
+  const soldByKg = isSoldByKg(product);
+  const canBuyPiece = hasPieceOption(product);
+  const [purchaseMode, setPurchaseMode] = useState<PurchaseMode>(() => getDefaultPurchaseMode(product));
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<"descripcion" | "ingredientes" | "conservacion" | "nutricion" | "opiniones">("descripcion");
   const [isAddedFeedback, setIsAddedFeedback] = useState<boolean>(false);
   const [isCopied, setIsCopied] = useState<boolean>(false);
 
   const isFavorite = isInWishlist(product.id);
+  const step = getQuantityStep(purchaseMode);
+  const effectiveTierQty = getEffectiveTierQty(product, quantity, purchaseMode);
+  const { unitPrice: currentUnitPrice, originalPrice: currentOriginalPrice } = calculateModePricing(
+    product,
+    quantity,
+    purchaseMode
+  );
 
-  // Calcular precio según tramo
-  const getCurrentUnitPrice = (qty: number) => {
-    if (!product.wholesaleTiers || product.wholesaleTiers.length === 0) {
-      return product.price;
-    }
-    const tiers = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
-    for (const t of tiers) {
-      if (qty >= t.minQty) return t.price;
-    }
-    return product.price;
+  const currentTotal = Math.round(currentUnitPrice * quantity);
+  const totalSavings = Math.max(0, Math.round((currentOriginalPrice - currentUnitPrice) * quantity));
+
+  const handleModeChange = (nextMode: PurchaseMode) => {
+    setPurchaseMode(nextMode);
+    setQuantity(1);
   };
 
-  const currentUnitPrice = getCurrentUnitPrice(quantity);
-  const currentTotal = currentUnitPrice * quantity;
-  const totalSavings = Math.max(0, (product.originalPrice - currentUnitPrice) * quantity);
-
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, purchaseMode);
     setIsAddedFeedback(true);
     setTimeout(() => setIsAddedFeedback(false), 1500);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity);
+    addToCart(product, quantity, purchaseMode);
     setIsCartOpen(true);
   };
 
   // WhatsApp dinámico con SKU y Precio
   const whatsappUrl = `https://wa.me/56987907981?text=${encodeURIComponent(
-    `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${product.name}\n*SKU:* ${product.sku}\n*Precio Base:* $${product.price.toLocaleString("es-CL")}\n*Cantidad deseada:* ${quantity} unidades\n*Total estimado:* $${currentTotal.toLocaleString("es-CL")}\n\n¿Tienen despacho para mi comuna y factura inmediata?`
+    `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${product.name}\n*SKU:* ${product.sku}\n*Modalidad:* ${purchaseMode === "kg" ? "Por Kilo" : purchaseMode === "piece" ? `Pieza Completa (${product.pieceWeight})` : "Por Unidad"}\n*Precio Base:* $${currentUnitPrice.toLocaleString("es-CL")}\n*Cantidad deseada:* ${formatQuantityLabel(product, quantity, purchaseMode)}\n*Total estimado:* $${currentTotal.toLocaleString("es-CL")}\n\n¿Tienen despacho para mi comuna y factura inmediata?`
   )}`;
 
   const handleShare = () => {
@@ -300,13 +313,21 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {product.wholesaleTiers.map((tier, idx) => {
                   const isCurrentActiveTier =
-                    quantity >= tier.minQty &&
-                    (idx === product.wholesaleTiers.length - 1 || quantity < product.wholesaleTiers[idx + 1].minQty);
+                    effectiveTierQty >= tier.minQty &&
+                    (idx === product.wholesaleTiers.length - 1 || effectiveTierQty < product.wholesaleTiers[idx + 1].minQty);
+
+                  const handleTierClick = () => {
+                    if (purchaseMode === "piece" && product.pieceWeightKg) {
+                      setQuantity(Math.max(1, Math.ceil(tier.minQty / product.pieceWeightKg)));
+                    } else {
+                      setQuantity(tier.minQty);
+                    }
+                  };
 
                   return (
                     <div
                       key={idx}
-                      onClick={() => setQuantity(tier.minQty)}
+                      onClick={handleTierClick}
                       className={`p-3 rounded-xl border text-xs cursor-pointer transition-all ${
                         isCurrentActiveTier
                           ? "bg-red-50 border-[#B71C1C] ring-2 ring-red-200"
@@ -329,10 +350,61 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
             </div>
           )}
 
-          {/* SELECTOR DE CANTIDAD Y SUB-TOTAL CALCULADO */}
+          {/* SELECTOR DE MODALIDAD (POR KILO VS PIEZA COMPLETA), CANTIDAD Y SUB-TOTAL CALCULADO */}
           <div className="space-y-3 pt-2 border-t border-gray-100">
+            {canBuyPiece && (
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold text-gray-700 block">Modalidad de Compra:</span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange("kg")}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      purchaseMode === "kg"
+                        ? "bg-red-50 border-[#B71C1C] ring-2 ring-red-200"
+                        : "bg-white border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <div className="text-xs font-black text-gray-900">Por Kilo (fraccionado)</div>
+                    <div className="text-[11px] font-bold text-[#B71C1C] mt-0.5">
+                      ${product.price.toLocaleString("es-CL")} / kg (desde 0,5 kg)
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleModeChange("piece")}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      purchaseMode === "piece"
+                        ? "bg-amber-50 border-amber-600 ring-2 ring-amber-200"
+                        : "bg-white border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <div className="text-xs font-black text-gray-900">
+                      Pieza Completa ({product.pieceWeight})
+                    </div>
+                    <div className="text-[11px] font-bold text-amber-900 mt-0.5">
+                      ${(product.piecePrice || Math.round(product.price * (product.pieceWeightKg || 1))).toLocaleString("es-CL")} c/pieza
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-700">Seleccionar Cantidad:</span>
+              <div>
+                <span className="text-xs font-bold text-gray-700">
+                  {purchaseMode === "kg"
+                    ? "Seleccionar Kilos:"
+                    : purchaseMode === "piece"
+                      ? `Seleccionar Piezas (${product.pieceWeight}):`
+                      : "Seleccionar Cantidad:"}
+                </span>
+                {purchaseMode === "piece" && product.pieceWeightKg && (
+                  <span className="text-[11px] text-gray-500 block">
+                    Equivale a ~{Math.round(quantity * product.pieceWeightKg * 10) / 10} kg totales
+                  </span>
+                )}
+              </div>
               <div className="text-xs text-right">
                 <span className="text-gray-500">Total calculado: </span>
                 <strong className="text-base text-gray-900 font-black">
@@ -346,25 +418,55 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             </div>
 
+            {purchaseMode === "kg" && (
+              <div className="flex flex-wrap gap-1.5">
+                {[0.5, 1, 2, 5, 10].map((kgVal) => (
+                  <button
+                    key={kgVal}
+                    type="button"
+                    onClick={() => setQuantity(kgVal)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${
+                      quantity === kgVal
+                        ? "bg-[#B71C1C] text-white border-[#B71C1C]"
+                        : "bg-gray-50 text-gray-700 border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    {kgVal} kg
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-3">
               {/* Contador */}
               <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden bg-white shadow-xs shrink-0 self-start">
                 <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  type="button"
+                  onClick={() => setQuantity(normalizeQuantity(quantity - step, purchaseMode))}
                   className="p-3 hover:bg-gray-100 text-gray-700 transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
                 <input
                   type="number"
-                  min="1"
+                  min={step}
+                  step={step}
                   max="500"
                   value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-14 text-center font-black text-sm text-gray-900 focus:outline-none"
+                  onChange={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    if (!Number.isNaN(parsed)) {
+                      setQuantity(normalizeQuantity(parsed, purchaseMode));
+                    }
+                  }}
+                  className="w-16 text-center font-black text-sm text-gray-900 focus:outline-none"
                 />
+                <span className="pr-2 text-xs font-bold text-gray-500">
+                  {purchaseMode === "kg" ? "kg" : purchaseMode === "piece" ? "pza" : "un."}
+                </span>
                 <button
-                  onClick={() => setQuantity(quantity + 1)}
+                  type="button"
+                  onClick={() => setQuantity(normalizeQuantity(quantity + step, purchaseMode))}
                   className="p-3 hover:bg-gray-100 text-gray-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />

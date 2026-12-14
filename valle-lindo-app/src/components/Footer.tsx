@@ -23,9 +23,9 @@ export default function Footer() {
       {/* Contenedor principal */}
       <div className="max-w-7xl mx-auto px-4">
         {/* Newsletter / Suscripción B2B */}
-        <div className="bg-[#1E1E1E] rounded-2xl p-6 sm:p-8 mb-12 border border-gray-800 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+        <div className="bg-gradient-to-br from-[#1C1C22] to-[#261215] rounded-2xl p-6 sm:p-8 mb-12 border border-red-900/40 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="max-w-md">
-            <span className="text-[11px] font-bold text-[#B71C1C] uppercase tracking-wider bg-red-950/60 px-2.5 py-1 rounded-md">
+            <span className="text-[11px] font-bold text-red-300 uppercase tracking-wider bg-red-950/80 border border-red-800/60 px-2.5 py-1 rounded-md">
               Club Gastronómico Valle Lindo
             </span>
             <h3 className="text-xl sm:text-2xl font-black mt-2">

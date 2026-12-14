@@ -270,11 +270,11 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
 
   // Vista Cuadrícula (Grid) - Diseño Amazon Fresh / Mercado Libre Empresas
   return (
-    <div className="group relative bg-white rounded-xl border border-gray-200 hover:border-gray-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+    <div className="group relative bg-white rounded-xl border border-gray-200/90 hover:border-red-200 hover:shadow-[0_14px_30px_-10px_rgba(183,28,28,0.18)] transition-all duration-300 flex flex-col justify-between overflow-hidden">
       {/* Badges superiores */}
       <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 items-start">
         {product.discountPercent && (
-          <span className="bg-[#2E7D32] text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1">
+          <span className="bg-gradient-to-r from-emerald-600 to-green-600 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-md flex items-center gap-1">
             <TrendingDown className="w-3 h-3" /> -{product.discountPercent}% OFF
           </span>
         )}
@@ -454,10 +454,10 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
           )}
           <button
             onClick={handleAdd}
-            className={`w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-xs ${
+            className={`w-full py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 transition-all shadow-sm ${
               isAddedAnim
                 ? "bg-emerald-600 text-white"
-                : "bg-[#B71C1C] hover:bg-[#8E0000] text-white active:scale-95"
+                : "bg-gradient-to-r from-[#C62828] to-[#B71C1C] hover:from-[#D32F2F] hover:to-[#9A0007] text-white active:scale-95"
             }`}
           >
             {isAddedAnim ? (

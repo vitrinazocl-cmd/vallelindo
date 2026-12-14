@@ -36,10 +36,11 @@ export default function HomePage() {
   return (
     <div className="space-y-16 pb-16">
       {/* 1. HERO PRINCIPAL FULLSCREEN IMPACTANTE */}
-      <section className="relative bg-gradient-to-br from-[#121212] via-[#1a1a1a] to-[#250808] text-white overflow-hidden py-16 lg:py-24 border-b border-red-950">
+      <section className="relative bg-gradient-to-br from-[#0F0F13] via-[#210A0E] to-[#3D0909] text-white overflow-hidden py-14 sm:py-16 lg:py-24 border-b-2 border-[#C62828]/60">
         {/* Glow de fondo */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#B71C1C]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-10 right-0 w-[420px] h-[420px] bg-[#E53935]/25 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 left-1/3 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Textos del Hero */}
@@ -51,7 +52,7 @@ export default function HomePage() {
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] text-white">
               Distribución Mayorista para{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-[#B71C1C] to-amber-500">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-[#FF5252] to-amber-300">
                 Pizzerías y Gastronomía
               </span>
             </h1>
@@ -77,7 +78,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-3.5 pt-4">
               <Link
                 href="/catalogo"
-                className="px-8 py-4 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-xl transition-all flex items-center justify-center gap-2 hover:gap-3 group active:scale-95"
+                className="px-8 py-4 bg-gradient-to-r from-[#D32F2F] to-[#B71C1C] hover:from-[#E53935] hover:to-[#9A0007] text-white font-extrabold text-sm sm:text-base rounded-xl shadow-[0_10px_30px_-5px_rgba(211,47,47,0.55)] transition-all flex items-center justify-center gap-2 hover:gap-3 group active:scale-95"
               >
                 <span>Ver Catálogo Completo</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -143,11 +144,11 @@ export default function HomePage() {
                     Queso Llanero Artesanal
                   </h3>
                   <div className="flex items-baseline gap-2 mt-0.5">
-                    <span className="text-2xl font-black text-[#B71C1C]">
+                    <span className="text-2xl font-black text-[#FF5252]">
                       $7.990
                     </span>
-                    <span className="text-xs text-gray-400 font-bold">el kilo</span>
-                    <span className="text-xs text-gray-500 line-through">
+                    <span className="text-xs text-gray-300 font-bold">el kilo</span>
+                    <span className="text-xs text-gray-400 line-through">
                       $8.990
                     </span>
                   </div>

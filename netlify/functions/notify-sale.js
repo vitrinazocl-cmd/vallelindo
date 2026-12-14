@@ -286,16 +286,92 @@ exports.handler = async (event) => {
   }
 
   if (!smtpUser || !smtpPass) {
-    console.warn('SMTP no configurado (falta SMTP_PASS / GMAIL_APP_PASSWORD). Orden:', order.orderNum);
-    return {
-      statusCode: 503,
-      headers,
-      body: JSON.stringify({
-        ok: false,
-        configured: false,
-        error: 'Credenciales SMTP no configuradas en el servidor. Configure SMTP_USER y SMTP_PASS en Netlify.'
-      })
-    };
+    // Fallback automático sin contraseñas ni variables de entorno: FormSubmit server-side
+    try {
+      const totalFormatted = formatCLP(order.total);
+      const paymentLabel = getPaymentStatusLabel(order.paymentMethod, order.webpay);
+      const isStorePickup = Boolean(order.isStorePickup || order.deliveryMode === 'RETIRO_TIENDA');
+      const items = Array.isArray(order.items) ? order.items : [];
+      const itemsSummary = items
+        .map((i) => `${i.quantity || 1}x ${i.name} (${formatCLP(i.total ?? (Number(i.unitPrice) * (i.quantity || 1)))})`)
+        .join(' | ');
+
+      const formPayload = {
+        _subject: `Nueva Venta #${order.orderNum} — ${totalFormatted} (${paymentLabel})`,
+        _template: 'table',
+        _captcha: 'false',
+        Orden: `#${order.orderNum}`,
+        Fecha: new Date(order.date || Date.now()).toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
+        Medio_de_Pago: paymentLabel,
+        Total: `${totalFormatted} CLP`,
+        Documento: `${String(order.docType || 'BOLETA').toUpperCase()} Electrónica`,
+        Cliente: order.clientName || 'No indicado',
+        Telefono: order.clientPhone || 'No indicado',
+        Correo_Cliente: order.clientEmail || 'No indicado',
+        Modalidad_Entrega: isStorePickup ? 'RETIRO EN TIENDA ($0)' : 'DESPACHO A DOMICILIO',
+        Direccion: `${order.clientAddress || '-'}${order.clientComuna ? ', ' + order.clientComuna : ''}`,
+        Productos: itemsSummary || 'Ver detalle en comprobante'
+      };
+
+      if (order.webpay && order.webpay.authCode) {
+        formPayload.Webpay_Autorizacion = order.webpay.authCode;
+        formPayload.Webpay_Tarjeta = `**** ${order.webpay.cardNumber || '----'}`;
+      }
+      if (String(order.docType || '').toUpperCase() === 'FACTURA' && order.clientRut) {
+        formPayload.Facturacion_RUT = `${order.clientRut} | ${order.clientRazonSocial || ''} | ${order.clientGiro || ''}`;
+      }
+      if (isValidEmail(order.clientEmail)) {
+        formPayload._replyto = order.clientEmail.trim();
+      }
+
+      const fsRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(notifyEmail)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Origin': 'https://www.vallelindo.cl',
+          'Referer': 'https://www.vallelindo.cl/checkout.html'
+        },
+        body: JSON.stringify(formPayload)
+      });
+      const fsData = await fsRes.json().catch(() => ({}));
+      if (fsRes.ok && (fsData.success === 'true' || fsData.success === true)) {
+        console.log('Correo de venta enviado vía FormSubmit:', { orderNum: order.orderNum, to: notifyEmail });
+        return {
+          statusCode: 200,
+          headers,
+          body: JSON.stringify({
+            ok: true,
+            sent: true,
+            provider: 'formsubmit',
+            orderNum: order.orderNum,
+            recipient: notifyEmail
+          })
+        };
+      }
+      console.warn('FormSubmit respondió sin éxito:', fsRes.status, fsData);
+      return {
+        statusCode: 502,
+        headers,
+        body: JSON.stringify({
+          ok: false,
+          sent: false,
+          provider: 'formsubmit',
+          error: fsData.message || 'FormSubmit no pudo enviar el correo.'
+        })
+      };
+    } catch (fsErr) {
+      console.error('Error en fallback FormSubmit:', fsErr);
+      return {
+        statusCode: 502,
+        headers,
+        body: JSON.stringify({
+          ok: false,
+          sent: false,
+          error: 'Error al enviar notificación vía FormSubmit.'
+        })
+      };
+    }
   }
 
   try {

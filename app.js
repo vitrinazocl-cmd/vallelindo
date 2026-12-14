@@ -2758,63 +2758,6 @@ function toggleMobileFilters() {
   }
 }
 
-// Envío simple vía FormSubmit (sin contraseñas ni configuración de servidor; requiere solo 1 clic de activación en vallelindocl@gmail.com)
-async function sendViaFormSubmit(orderPayload) {
-  const totalFormatted = typeof formatCLP === 'function'
-    ? formatCLP(orderPayload.total)
-    : '$' + Math.round(Number(orderPayload.total) || 0).toLocaleString('es-CL');
-  const method = String(orderPayload.paymentMethod || 'PEDIDO').toUpperCase();
-  const isStorePickup = Boolean(orderPayload.isStorePickup || orderPayload.deliveryMode === 'RETIRO_TIENDA');
-  const items = Array.isArray(orderPayload.items) ? orderPayload.items : [];
-  const itemsSummary = items
-    .map((i) => `${i.quantity || 1}x ${i.name} ($${Math.round(Number(i.total ?? (i.unitPrice * (i.quantity || 1))) || 0).toLocaleString('es-CL')})`)
-    .join(' | ');
-
-  const formPayload = {
-    _subject: `Nueva Venta #${orderPayload.orderNum} — ${totalFormatted} (${method})`,
-    _template: 'table',
-    _captcha: 'false',
-    Orden: `#${orderPayload.orderNum}`,
-    Fecha: new Date(orderPayload.date || Date.now()).toLocaleString('es-CL', { timeZone: 'America/Santiago' }),
-    Medio_de_Pago: method,
-    Total: `${totalFormatted} CLP`,
-    Documento: `${String(orderPayload.docType || 'BOLETA').toUpperCase()} Electrónica`,
-    Cliente: orderPayload.clientName || 'No indicado',
-    Telefono: orderPayload.clientPhone || 'No indicado',
-    Correo_Cliente: orderPayload.clientEmail || 'No indicado',
-    Modalidad_Entrega: isStorePickup ? 'RETIRO EN TIENDA ($0)' : 'DESPACHO A DOMICILIO',
-    Direccion: `${orderPayload.clientAddress || '-'}${orderPayload.clientComuna ? ', ' + orderPayload.clientComuna : ''}`,
-    Productos: itemsSummary || 'Ver detalle en comprobante'
-  };
-
-  if (orderPayload.webpay && orderPayload.webpay.authCode) {
-    formPayload.Webpay_Autorizacion = orderPayload.webpay.authCode;
-    formPayload.Webpay_Tarjeta = `**** ${orderPayload.webpay.cardNumber || '----'}`;
-  }
-  if (String(orderPayload.docType || '').toUpperCase() === 'FACTURA' && orderPayload.clientRut) {
-    formPayload.Facturacion_RUT = `${orderPayload.clientRut} | ${orderPayload.clientRazonSocial || ''} | ${orderPayload.clientGiro || ''}`;
-  }
-  if (orderPayload.clientEmail) {
-    formPayload._replyto = orderPayload.clientEmail;
-  }
-
-  const res = await fetch('https://formsubmit.co/ajax/vallelindocl@gmail.com', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify(formPayload),
-    keepalive: true
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (res.ok && (data.success === 'true' || data.success === true)) {
-    return { sent: true, provider: 'formsubmit', data };
-  }
-  return { sent: false, provider: 'formsubmit', status: res.status, error: data.message || 'Error en FormSubmit' };
-}
-
 // Notificación automática de venta por correo al administrador (vallelindocl@gmail.com)
 async function sendSaleEmailNotification(orderPayload) {
   if (!orderPayload || !orderPayload.orderNum) {
@@ -2837,7 +2780,7 @@ async function sendSaleEmailNotification(orderPayload) {
         body: JSON.stringify(orderPayload),
         keepalive: true
       });
-      if (res.status === 404 || res.status === 405 || res.status === 503) {
+      if (res.status === 404 || res.status === 405) {
         continue;
       }
       const data = await res.json().catch(() => ({}));
@@ -2845,25 +2788,15 @@ async function sendSaleEmailNotification(orderPayload) {
         try {
           localStorage.setItem(dedupKey, new Date().toISOString());
         } catch (_) {}
-        return { sent: true, provider: 'smtp', data };
+        return { sent: true, provider: data.provider || 'server', data };
       }
+      return { sent: false, status: res.status, error: data.error || 'Error enviando notificación' };
     } catch (err) {
       console.warn(`Error contactando ${url} para notificación de venta:`, err);
     }
   }
 
-  try {
-    const fsRes = await sendViaFormSubmit(orderPayload);
-    if (fsRes.sent) {
-      try {
-        localStorage.setItem(dedupKey, new Date().toISOString());
-      } catch (_) {}
-    }
-    return fsRes;
-  } catch (err) {
-    console.warn('Error en fallback FormSubmit:', err);
-    return { sent: false, error: 'No se pudo contactar el servicio de notificaciones.' };
-  }
+  return { sent: false, error: 'No se pudo contactar el servicio de notificaciones.' };
 }
 
 // Inicialización & Accesibilidad Teclado (ESC cierra drawers y búsqueda)

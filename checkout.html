@@ -104,7 +104,7 @@
           <div class="flex justify-between"><span>Subtotal:</span><strong>${formatCLP(subtotal)}</strong></div>
           ${savings > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Ahorro Mayorista:</span><span>-${formatCLP(savings)}</span></div>` : ''}
           <div class="flex justify-between items-center">
-            <span>${isStorePickup ? 'Retiro en Local / Tienda:' : `Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):`}</span>
+            <span>${isStorePickup ? 'Retiro en Local / Tienda:' : 'Despacho a Domicilio:'}</span>
             <strong>${shipping === 0 ? '<span class="text-emerald-700 font-bold">GRATIS ($0)</span>' : formatCLP(shipping)}</strong>
           </div>
           <div class="flex justify-between text-base font-black text-gray-900 pt-2 border-t border-gray-200">
@@ -115,30 +115,22 @@
       }
 
       const optRetiro = document.getElementById('chk-shipping-retiro');
-      const opt8 = document.getElementById('chk-shipping-8km');
-      const optMore = document.getElementById('chk-shipping-more8km');
+      const optDespacho = document.getElementById('chk-shipping-despacho');
       const radioRetiro = document.querySelector('input[name="checkout_shipping_dist"][value="retiro_tienda"]');
-      const radio8 = document.querySelector('input[name="checkout_shipping_dist"][value="radio_8km"]');
-      const radioMore = document.querySelector('input[name="checkout_shipping_dist"][value="mas_8km"]');
+      const radioDespacho = document.querySelector('input[name="checkout_shipping_dist"][value="despacho"]');
 
       if (optRetiro) {
         optRetiro.className = isStorePickup
           ? "cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-200"
           : "cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white border-gray-200 hover:border-emerald-400";
       }
-      if (opt8) {
-        opt8.className = shippingType === 'radio_8km'
-          ? "cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white border-[#B71C1C] ring-2 ring-red-200"
-          : "cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white border-gray-200 hover:border-gray-300";
-      }
-      if (optMore) {
-        optMore.className = shippingType === 'mas_8km'
-          ? "cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white border-[#B71C1C] ring-2 ring-red-200"
-          : "cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white border-gray-200 hover:border-gray-300";
+      if (optDespacho) {
+        optDespacho.className = !isStorePickup
+          ? "cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white border-[#B71C1C] ring-2 ring-red-200"
+          : "cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white border-gray-200 hover:border-gray-300";
       }
       if (radioRetiro) radioRetiro.checked = isStorePickup;
-      if (radio8) radio8.checked = shippingType === 'radio_8km';
-      if (radioMore) radioMore.checked = shippingType === 'mas_8km';
+      if (radioDespacho) radioDespacho.checked = !isStorePickup;
 
       const deliveryFields = document.getElementById('deliveryAddressFields');
       const pickupInfo = document.getElementById('storePickupInfo');
@@ -214,14 +206,14 @@
         return;
       }
 
-      // Validación de Pedido Mínimo ($50.000 solo para Despacho a Domicilio; Retiro en Tienda SIN mínimo)
+      // Validación de Pedido Mínimo ($30.000 solo para Despacho a Domicilio; Retiro en Tienda SIN mínimo)
       const { subtotal, total, shipping, shippingType, isStorePickup, isFreeShipping, savings } = Cart.getTotals();
       if (subtotal <= 0) {
         alert('Tu pedido debe incluir al menos un producto con precio válido.');
         return;
       }
-      if (!isStorePickup && subtotal < 50000) {
-        alert(`El pedido mínimo para despacho a domicilio es de $50.000. Tu total actual es de ${formatCLP(subtotal)}. Selecciona "Retiro en Local / Tienda" para comprar sin mínimo y pagar solo tus productos.`);
+      if (!isStorePickup && subtotal < 30000) {
+        alert(`El pedido mínimo para despacho a domicilio es de $30.000. Tu total actual es de ${formatCLP(subtotal)}. Selecciona "Retiro en Local / Tienda" para comprar sin mínimo y pagar solo tus productos.`);
         return;
       }
 
@@ -262,7 +254,7 @@
         ? "Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo de compra)"
         : isFreeShipping 
           ? "GRATIS (Pedido sobre $299.990)" 
-          : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+          : `${formatCLP(shipping)} (Despacho a domicilio · Tarifa única)`;
 
       // Persistir detalles del pedido en almacenamiento local/sesión para el comprobante
       const orderPayload = {
@@ -290,9 +282,10 @@
         items: Cart.cart.map(i => ({
           id: i.product.id,
           name: i.product.name,
+          purchaseMode: Cart.resolveMode(i),
           quantity: i.quantity,
           unitPrice: i.unitPrice,
-          total: i.unitPrice * i.quantity
+          total: Math.round(i.unitPrice * i.quantity)
         }))
       };
 
@@ -608,8 +601,8 @@
         return;
       }
 
-      // Si el subtotal es menor a $50.000, seleccionar automáticamente Retiro en Tienda (sin mínimo de compra)
-      if (totals.subtotal < 50000 && !totals.isStorePickup) {
+      // Si el subtotal es menor a $30.000, seleccionar automáticamente Retiro en Tienda (sin mínimo de compra)
+      if (totals.subtotal < 30000 && !totals.isStorePickup) {
         Cart.setShippingType('retiro_tienda');
         totals = Cart.getTotals();
       }
@@ -696,39 +689,27 @@
                   </div>
                 </label>
 
-                <!-- Opciones de Despacho a Domicilio -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <label id="chk-shipping-8km" class="cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white ${shippingType === 'radio_8km' ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
-                    <input type="radio" name="checkout_shipping_dist" value="radio_8km" onchange="setCheckoutShipping('radio_8km')" ${shippingType === 'radio_8km' ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
-                    <div class="flex-1">
-                      <div class="font-bold text-gray-900 flex justify-between items-center">
-                        <span>Despacho hasta 8 km</span>
-                        <strong class="${isFreeShipping ? 'text-emerald-700 line-through text-[11px]' : 'text-[#B71C1C]'}">$3.000</strong>
-                      </div>
-                      ${isFreeShipping
-                        ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>'
-                        : `<span class="text-[10px] text-gray-500 block mt-0.5">Comunas cercanas${isUnderDeliveryMin ? ' · <strong class="text-amber-700">Mín. $50.000</strong>' : ''}</span>`}
+                <!-- Opción de Despacho a Domicilio (Tarifa única) -->
+                <label id="chk-shipping-despacho" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white ${!isStorePickup ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
+                  <input type="radio" name="checkout_shipping_dist" value="despacho" onchange="setCheckoutShipping('despacho')" ${!isStorePickup ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
+                  <div class="flex-1 text-xs">
+                    <div class="font-bold text-gray-900 flex justify-between items-center">
+                      <span class="flex items-center gap-1.5">
+                        <i data-lucide="truck" class="w-4 h-4 text-[#B71C1C]"></i>
+                        Despacho a Domicilio (Tarifa única)
+                      </span>
+                      <strong class="${isFreeShipping ? 'text-emerald-700 line-through text-[11px]' : 'text-[#B71C1C]'}">$3.990</strong>
                     </div>
-                  </label>
+                    ${isFreeShipping
+                      ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>'
+                      : `<span class="text-[11px] text-gray-500 block mt-0.5">Cualquier despacho / comuna${isUnderDeliveryMin ? ' · <strong class="text-amber-700">Mín. $30.000</strong>' : ''}</span>`}
+                  </div>
+                </label>
 
-                  <label id="chk-shipping-more8km" class="cursor-pointer border rounded-xl p-3 flex items-start gap-2.5 transition-all bg-white ${shippingType === 'mas_8km' ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
-                    <input type="radio" name="checkout_shipping_dist" value="mas_8km" onchange="setCheckoutShipping('mas_8km')" ${shippingType === 'mas_8km' ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
-                    <div class="flex-1">
-                      <div class="font-bold text-gray-900 flex justify-between items-center">
-                        <span>Despacho más de 8 km</span>
-                        <strong class="${isFreeShipping ? 'text-emerald-700 line-through text-[11px]' : 'text-[#B71C1C]'}">$4.000</strong>
-                      </div>
-                      ${isFreeShipping
-                        ? '<span class="text-[10px] text-emerald-700 font-bold block">GRATIS</span>'
-                        : `<span class="text-[10px] text-gray-500 block mt-0.5">Santiago extendido${isUnderDeliveryMin ? ' · <strong class="text-amber-700">Mín. $50.000</strong>' : ''}</span>`}
-                    </div>
-                  </label>
-                </div>
-
-                <!-- Aviso cuando se elige despacho bajo $50.000 -->
+                <!-- Aviso cuando se elige despacho bajo $30.000 -->
                 <div id="deliveryMinWarning" class="${!isStorePickup && isUnderDeliveryMin ? '' : 'hidden'} p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <strong class="font-bold text-amber-900 block">Pedido mínimo para despacho: $50.000</strong>
+                    <strong class="font-bold text-amber-900 block">Pedido mínimo para despacho: $30.000</strong>
                     <span class="text-[11px]">Te faltan <strong id="deliveryMissingAmount">${formatCLP(missingForMin)}</strong> para despacho a domicilio. Para llevar este pedido ahora sin mínimo, usa <strong>Retiro en Local ($0)</strong>.</span>
                   </div>
                   <button type="button" onclick="setCheckoutShipping('retiro_tienda')" class="shrink-0 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] rounded-lg shadow-xs">
@@ -738,7 +719,7 @@
 
                 <div class="text-[11px] text-gray-600 flex flex-col sm:flex-row justify-between gap-1 pt-1 border-t border-gray-200">
                   <span>• <strong>Retiro en Local:</strong> GRATIS ($0) y <strong>sin mínimo de compra</strong>.</span>
-                  <span>• <strong>Despacho:</strong> mín. <strong>$50.000</strong> (GRATIS sobre $299.990).</span>
+                  <span>• <strong>Despacho:</strong> tarifa única <strong>$3.990</strong> · mín. <strong>$30.000</strong> (GRATIS sobre $299.990).</span>
                 </div>
               </div>
 
@@ -816,19 +797,23 @@
             <h4 class="font-black text-sm pb-2 border-b border-gray-100">Resumen del Pedido (${count} ${count === 1 ? 'producto' : 'productos'})</h4>
 
             <div class="space-y-2 text-xs divide-y divide-gray-100 max-h-56 overflow-y-auto">
-              ${Cart.cart.map(item => `
-                <div class="pt-2 first:pt-0 flex justify-between items-center">
-                  <div class="truncate mr-2"><strong>${item.quantity}x</strong> ${item.product.name}</div>
-                  <span class="font-black">${formatCLP(item.unitPrice * item.quantity)}</span>
+              ${Cart.cart.map(item => {
+                const mode = Cart.resolveMode(item);
+                const qtyTxt = mode === 'kg' ? `${item.quantity} kg` : mode === 'piece' ? `${item.quantity} pza` : `${item.quantity}x`;
+                return `
+                <div class="pt-2 first:pt-0 flex justify-between items-center gap-2">
+                  <div class="truncate min-w-0"><strong>${qtyTxt}</strong> ${item.product.name}</div>
+                  <span class="font-black shrink-0">${formatCLP(Math.round(item.unitPrice * item.quantity))}</span>
                 </div>
-              `).join("")}
+              `;
+              }).join("")}
             </div>
 
             <div id="checkoutOrderTotals" class="pt-3 border-t border-gray-200 space-y-1.5 text-xs text-gray-600">
               <div class="flex justify-between"><span>Subtotal:</span><strong>${formatCLP(subtotal)}</strong></div>
               ${savings > 0 ? `<div class="flex justify-between text-emerald-700 font-bold"><span>Ahorro Mayorista:</span><span>-${formatCLP(savings)}</span></div>` : ''}
               <div class="flex justify-between items-center">
-                <span>${isStorePickup ? 'Retiro en Local / Tienda:' : `Despacho (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Hasta 8 km'}):`}</span>
+                <span>${isStorePickup ? 'Retiro en Local / Tienda:' : 'Despacho a Domicilio:'}</span>
                 <strong>${shipping === 0 ? '<span class="text-emerald-700 font-bold">GRATIS ($0)</span>' : formatCLP(shipping)}</strong>
               </div>
               <div class="flex justify-between text-base font-black text-gray-900 pt-2 border-t border-gray-200">

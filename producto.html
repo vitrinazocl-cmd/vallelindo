@@ -242,7 +242,7 @@
   <div id="cartDrawer" role="dialog" aria-modal="true" aria-label="Tu Carro de Compras" aria-hidden="true" class="hidden fixed inset-0 z-50 overflow-hidden">
     <div onclick="closeCartDrawer()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
     <div class="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="w-full sm:w-screen max-w-md h-[100dvh] bg-white shadow-2xl flex flex-col">
         <div class="p-4 bg-gray-900 text-white flex justify-between items-center">
           <h3 class="font-bold text-sm">Tu Carro de Compras</h3>
           <button onclick="closeCartDrawer()" aria-label="Cerrar carro de compras" class="p-1 rounded-full text-gray-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -297,34 +297,80 @@
   <script>
     let currentProduct = null;
     let selectedQuantity = 1;
+    let currentMode = 'unit';
 
-    function getUnitPrice(p, qty) {
-      if (!p.wholesaleTiers || p.wholesaleTiers.length === 0) return p.price;
-      const sorted = [...p.wholesaleTiers].sort((a,b) => b.minQty - a.minQty);
-      for (const t of sorted) {
-        if (qty >= t.minQty) return t.price;
+    function setPurchaseMode(mode) {
+      currentMode = mode;
+      selectedQuantity = 1;
+      const input = document.getElementById('qtyInput');
+      const step = currentMode === 'kg' ? 0.5 : 1;
+      if (input) {
+        input.min = step;
+        input.step = step;
+        input.value = selectedQuantity;
       }
-      return p.price;
+      const kgBtn = document.getElementById('modeBtnKg');
+      const pieceBtn = document.getElementById('modeBtnPiece');
+      if (kgBtn && pieceBtn) {
+        kgBtn.className = `p-3 rounded-xl border text-left transition-all ${currentMode === 'kg' ? 'bg-red-50 border-[#B71C1C] ring-2 ring-red-200' : 'bg-white border-gray-200 hover:border-gray-300'}`;
+        pieceBtn.className = `p-3 rounded-xl border text-left transition-all ${currentMode === 'piece' ? 'bg-amber-50 border-amber-600 ring-2 ring-amber-200' : 'bg-white border-gray-200 hover:border-gray-300'}`;
+      }
+      const quickBar = document.getElementById('quickKgBar');
+      if (quickBar) {
+        quickBar.classList.toggle('hidden', currentMode !== 'kg');
+      }
+      const qtyLabelEl = document.getElementById('qtyLabelText');
+      if (qtyLabelEl && currentProduct) {
+        qtyLabelEl.textContent = currentMode === 'kg'
+          ? 'Seleccionar Kilos:'
+          : currentMode === 'piece'
+            ? `Seleccionar Piezas (${currentProduct.pieceWeight}):`
+            : 'Cantidad (unidades):';
+      }
+      recalcPrices();
     }
 
-    function updateQty(delta) {
-      selectedQuantity = Math.max(1, selectedQuantity + delta);
+    function updateQty(deltaDir) {
+      const step = currentMode === 'kg' ? 0.5 : 1;
+      selectedQuantity = Cart.normalizeQty(selectedQuantity + (deltaDir * step), currentMode);
       document.getElementById('qtyInput').value = selectedQuantity;
       recalcPrices();
     }
 
     function setQtyDirect(val) {
-      selectedQuantity = Math.max(1, parseInt(val) || 1);
+      selectedQuantity = Cart.normalizeQty(val, currentMode);
+      const input = document.getElementById('qtyInput');
+      if (input) input.value = selectedQuantity;
       recalcPrices();
+    }
+
+    function selectTierQty(minQty) {
+      if (currentMode === 'piece' && currentProduct && currentProduct.pieceWeightKg) {
+        setQtyDirect(Math.max(1, Math.ceil(minQty / currentProduct.pieceWeightKg)));
+      } else {
+        setQtyDirect(minQty);
+      }
     }
 
     function recalcPrices() {
       if (!currentProduct) return;
-      const unitP = getUnitPrice(currentProduct, selectedQuantity);
-      const total = unitP * selectedQuantity;
-      const savings = Math.max(0, (currentProduct.originalPrice - unitP) * selectedQuantity);
+      const tierQty = Cart.getEffectiveTierQty(currentProduct, selectedQuantity, currentMode);
+      const { unitPrice: unitP, originalPrice: origP } = Cart.calculateModePricing(currentProduct, tierQty, currentMode);
+      const total = Math.round(unitP * selectedQuantity);
+      const savings = Math.max(0, Math.round((origP - unitP) * selectedQuantity));
 
       document.getElementById('calcTotal').textContent = formatCLP(total);
+      const equivEl = document.getElementById('pieceEquivKg');
+      if (equivEl) {
+        if (currentMode === 'piece' && currentProduct.pieceWeightKg) {
+          const totalKg = Math.round(selectedQuantity * currentProduct.pieceWeightKg * 10) / 10;
+          equivEl.textContent = `Equivale a ~${totalKg} kg totales`;
+          equivEl.classList.remove('hidden');
+        } else {
+          equivEl.classList.add('hidden');
+        }
+      }
+
       const savEl = document.getElementById('calcSavings');
       if (savings > 0) {
         savEl.textContent = `(Ahorras ${formatCLP(savings)})`;
@@ -333,8 +379,11 @@
         savEl.classList.add('hidden');
       }
 
+      const modeText = currentMode === 'kg' ? 'Por Kilo' : currentMode === 'piece' ? `Pieza Completa (${currentProduct.pieceWeight})` : 'Por Unidad';
+      const qtyText = currentMode === 'kg' ? `${selectedQuantity} kg` : currentMode === 'piece' ? `${selectedQuantity} ${selectedQuantity === 1 ? 'pieza' : 'piezas'}` : `${selectedQuantity} unidades`;
+
       // Actualizar enlace WhatsApp con mensaje automático
-      const wspMsg = `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${currentProduct.name}\n*SKU:* ${currentProduct.sku}\n*Precio Base:* ${formatCLP(currentProduct.price)}\n*Cantidad deseada:* ${selectedQuantity} unidades\n*Total estimado:* ${formatCLP(total)}\n\n¿Tienen despacho disponible para mi local?`;
+      const wspMsg = `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${currentProduct.name}\n*SKU:* ${currentProduct.sku}\n*Modalidad:* ${modeText}\n*Precio Base:* ${formatCLP(unitP)}\n*Cantidad deseada:* ${qtyText}\n*Total estimado:* ${formatCLP(total)}\n\n¿Tienen despacho disponible para mi local?`;
       document.getElementById('wspBtn').href = `https://wa.me/56987907981?text=${encodeURIComponent(wspMsg)}`;
     }
 
@@ -353,6 +402,9 @@
       const urlParams = new URLSearchParams(window.location.search);
       const slug = urlParams.get('slug') || (PRODUCTS_DATA[0] && PRODUCTS_DATA[0].slug) || 'combo-pura-carne-valle-lindo';
       currentProduct = PRODUCTS_DATA.find(p => p.slug === slug) || PRODUCTS_DATA[0];
+      currentMode = Cart.getDefaultMode(currentProduct);
+      const hasPiece = Cart.hasPieceOption(currentProduct);
+      const step = currentMode === 'kg' ? 0.5 : 1;
 
       document.title = `${currentProduct.name} | Comercializadora Valle Lindo`;
 
@@ -364,7 +416,7 @@
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             ${currentProduct.wholesaleTiers.map(t => `
-              <div onclick="setQtyDirect(${t.minQty}); document.getElementById('qtyInput').value=${t.minQty};" class="p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B71C1C] cursor-pointer transition-all">
+              <div onclick="selectTierQty(${t.minQty})" class="p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B71C1C] cursor-pointer transition-all">
                 <span class="text-[11px] text-gray-500 font-semibold block">${t.label}</span>
                 <span class="text-base font-black text-gray-900">${formatCLP(t.price)} <small class="text-[10px] text-gray-400 font-normal">c/u</small></span>
               </div>
@@ -374,7 +426,7 @@
       ` : '';
 
       container.innerHTML = `
-        <div class="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-4 sm:p-6 md:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
           <!-- Columna Imagen -->
           <div class="lg:col-span-5 space-y-4">
             <div class="relative aspect-square w-full max-h-[380px] sm:max-h-[440px] rounded-2xl bg-gray-50 border border-gray-200 overflow-hidden flex items-center justify-center p-4 group">
@@ -450,38 +502,57 @@
             <!-- Tabla de Precios por Cantidad -->
             ${tiersHtml}
 
-            <!-- Selector de Cantidad y Botones -->
+            <!-- Selector de Modalidad (Por Kilo vs Pieza Completa), Cantidad y Botones -->
             <div class="space-y-3 pt-3 border-t border-gray-200">
+              ${hasPiece ? `
+                <div class="space-y-1.5">
+                  <span class="text-xs font-bold text-gray-700 block">Modalidad de Compra:</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button id="modeBtnKg" type="button" onclick="setPurchaseMode('kg')" class="p-3 rounded-xl border text-left transition-all bg-red-50 border-[#B71C1C] ring-2 ring-red-200">
+                      <div class="text-xs font-black text-gray-900">Por Kilo (fraccionado)</div>
+                      <div class="text-[11px] font-bold text-[#B71C1C] mt-0.5">${formatCLP(currentProduct.price)} / kg (desde 0,5 kg)</div>
+                    </button>
+                    <button id="modeBtnPiece" type="button" onclick="setPurchaseMode('piece')" class="p-3 rounded-xl border text-left transition-all bg-white border-gray-200 hover:border-gray-300">
+                      <div class="text-xs font-black text-gray-900">Pieza Completa (${currentProduct.pieceWeight})</div>
+                      <div class="text-[11px] font-bold text-amber-900 mt-0.5">${formatCLP(currentProduct.piecePrice || Math.round(currentProduct.price * currentProduct.pieceWeightKg))} c/pieza</div>
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+
               <div class="flex justify-between items-center text-xs">
-                <span class="font-bold text-gray-700">Cantidad (${currentProduct.pricePerUnitLabel ? 'kilos' : 'unidades'}):</span>
                 <div>
+                  <span id="qtyLabelText" class="font-bold text-gray-700">${currentMode === 'kg' ? 'Seleccionar Kilos:' : 'Cantidad (unidades):'}</span>
+                  <span id="pieceEquivKg" class="text-[11px] text-gray-500 block hidden"></span>
+                </div>
+                <div class="text-right">
                   <span class="text-gray-500">Total calculado: </span>
                   <strong id="calcTotal" class="text-base text-gray-900 font-black">${formatCLP(currentProduct.price)}</strong>
                   <span id="calcSavings" class="text-emerald-700 font-bold ml-1 hidden"></span>
                 </div>
               </div>
-              ${currentProduct.piecePrice && currentProduct.pieceWeightKg && currentProduct.pieceWeightKg > 1 ? `
-                <div class="text-[11px] text-amber-900 bg-amber-50/90 p-2.5 sm:px-3 sm:py-2 rounded-xl border border-amber-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-                  <span>💡 <strong>Venta por pieza entera:</strong> Barra pesa aprox. ${currentProduct.pieceWeightKg} kg.</span>
-                  <button type="button" onclick="setQtyDirect(${currentProduct.pieceWeightKg}); document.getElementById('qtyInput').value=${currentProduct.pieceWeightKg};" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] rounded-lg shadow-xs active:scale-95 transition-all text-center shrink-0">
-                    Seleccionar 1 Pieza (${currentProduct.pieceWeightKg} kg)
-                  </button>
+
+              ${currentMode === 'kg' ? `
+                <div id="quickKgBar" class="flex flex-wrap gap-1.5">
+                  ${[0.5, 1, 2, 5, 10].map(kg => `
+                    <button type="button" onclick="setQtyDirect(${kg})" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-gray-200 bg-gray-50 hover:border-[#B71C1C] hover:text-[#B71C1C] transition-all">${kg} kg</button>
+                  `).join('')}
                 </div>
               ` : ''}
 
               <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <div class="flex items-center justify-center border border-gray-300 rounded-xl overflow-hidden bg-white shadow-xs w-full sm:w-auto">
-                  <button onclick="updateQty(-1)" class="p-3 hover:bg-gray-100 text-gray-700 font-bold min-w-[42px]">-</button>
-                  <input id="qtyInput" type="number" min="1" value="1" oninput="setQtyDirect(this.value)" class="w-16 text-center font-black text-sm text-gray-900 focus:outline-none" />
-                  <button onclick="updateQty(1)" class="p-3 hover:bg-gray-100 text-gray-700 font-bold min-w-[42px]">+</button>
+                  <button type="button" onclick="updateQty(-1)" class="p-3 hover:bg-gray-100 text-gray-700 font-bold min-w-[42px]">-</button>
+                  <input id="qtyInput" type="number" min="${step}" step="${step}" value="1" onchange="setQtyDirect(this.value)" class="w-16 text-center font-black text-sm text-gray-900 focus:outline-none" />
+                  <button type="button" onclick="updateQty(1)" class="p-3 hover:bg-gray-100 text-gray-700 font-bold min-w-[42px]">+</button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
-                  <button onclick="Cart.addItem('${currentProduct.id}', selectedQuantity)" class="py-3 px-4 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                  <button type="button" onclick="Cart.addItem('${currentProduct.id}', selectedQuantity, currentMode)" class="py-3 px-4 bg-gradient-to-r from-[#D32F2F] to-[#B71C1C] hover:from-[#E53935] hover:to-[#9A0007] text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
                     <i data-lucide="shopping-cart" class="w-4 h-4"></i> Añadir al Carrito
                   </button>
 
-                  <button onclick="Cart.addItem('${currentProduct.id}', selectedQuantity); window.location.href='checkout.html';" class="py-3 px-4 bg-gray-900 hover:bg-black text-white font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center">
+                  <button type="button" onclick="Cart.addItem('${currentProduct.id}', selectedQuantity, currentMode); window.location.href='checkout.html';" class="py-3 px-4 bg-gray-900 hover:bg-black text-white font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center">
                     Comprar Ahora
                   </button>
                 </div>

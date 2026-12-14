@@ -147,7 +147,7 @@ export default async (req) => {
             items: record.items,
             subtotal: record.subtotal,
             shipping: record.shipping,
-            shippingType: record.shippingType || 'radio_8km',
+            shippingType: record.shippingType || 'despacho',
             isStorePickup: record.isStorePickup ?? (record.shippingType === 'retiro_tienda'),
             shipDetail: record.shipDetail,
             total: record.total,

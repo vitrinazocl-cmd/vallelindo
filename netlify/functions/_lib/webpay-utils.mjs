@@ -12,10 +12,9 @@ export const INTEGRATION_API_KEY_SECRET = '579B532A7440BB0C9079DED94D31EA1615BAC
 export const TRANSBANK_API_VERSION = 'v1.2';
 export const FETCH_TIMEOUT_MS = 15000;
 
-export const MIN_ORDER_AMOUNT = 50000;
+export const MIN_ORDER_AMOUNT = 30000;
 export const FREE_SHIPPING_THRESHOLD = 299990;
-export const SHIPPING_RADIO_8KM = 3000;
-export const SHIPPING_MAS_8KM = 4000;
+export const SHIPPING_FLAT = 3990;
 export const SHIPPING_RETIRO_TIENDA = 0;
 
 export const ALLOWED_COUPONS = {
@@ -211,38 +210,80 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     return { ok: false, error: 'El pedido supera el máximo permitido de líneas de productos.' };
   }
 
-  // Agrupar por producto para calcular correctamente el tramo mayorista
-  const qtyByProductId = new Map();
+  // Agrupar por producto y modalidad para calcular correctamente el tramo mayorista en kilos/unidades
+  const parsedEntries = [];
+  const effectiveQtyByProductId = new Map();
+
   for (const entry of rawItems) {
     const idOrSlug = cleanString(entry?.id || entry?.productId || entry?.slug || '', 120);
     const product = PRODUCT_BY_ID.get(idOrSlug) || PRODUCT_BY_SLUG.get(idOrSlug);
     if (!product) {
       return { ok: false, error: `Producto no reconocido en el catálogo oficial: ${idOrSlug || 'desconocido'}.` };
     }
-    const qty = parseInt(entry?.quantity, 10);
-    if (!Number.isInteger(qty) || qty < 1 || qty > 9999) {
-      return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
+
+    const soldByKg = product.pricePerUnitLabel === '/ kg';
+    const hasPiece = soldByKg && Boolean(product.pieceWeightKg && product.pieceWeightKg > 1);
+    const rawMode = cleanString(entry?.purchaseMode || '', 20);
+    const mode = rawMode === 'piece' && hasPiece
+      ? 'piece'
+      : rawMode === 'kg' && soldByKg
+        ? 'kg'
+        : soldByKg
+          ? 'kg'
+          : 'unit';
+
+    const rawNum = Number(entry?.quantity);
+    let qty;
+    if (mode === 'kg') {
+      qty = Math.round(rawNum * 2) / 2;
+      if (!Number.isFinite(qty) || qty < 0.5 || qty > 9999) {
+        return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
+      }
+    } else {
+      qty = parseInt(entry?.quantity, 10);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 9999) {
+        return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
+      }
     }
-    qtyByProductId.set(product.id, (qtyByProductId.get(product.id) || 0) + qty);
+
+    const effectiveQty = mode === 'piece' ? qty * (product.pieceWeightKg || 1) : qty;
+    effectiveQtyByProductId.set(
+      product.id,
+      (effectiveQtyByProductId.get(product.id) || 0) + effectiveQty
+    );
+    parsedEntries.push({ product, mode, qty });
   }
 
   const normalizedItems = [];
   let rawSubtotal = 0;
   let originalTotal = 0;
 
-  for (const [productId, quantity] of qtyByProductId.entries()) {
-    const product = PRODUCT_BY_ID.get(productId);
-    const unitPrice = calculateUnitPrice(product, quantity);
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+  for (const { product, mode, qty } of parsedEntries) {
+    const totalEffectiveQty = effectiveQtyByProductId.get(product.id) || qty;
+    const baseUnitPrice = calculateUnitPrice(product, totalEffectiveQty);
+    if (!Number.isFinite(baseUnitPrice) || baseUnitPrice <= 0) {
       return { ok: false, error: `El producto "${product.name}" solo está disponible para cotización y no para compra directa.` };
     }
-    const lineTotal = unitPrice * quantity;
+
+    const pieceKg = product.pieceWeightKg || 1;
+    const unitPrice = mode === 'piece'
+      ? (baseUnitPrice === product.price && product.piecePrice ? product.piecePrice : Math.round(baseUnitPrice * pieceKg))
+      : baseUnitPrice;
+    const baseOrig = product.originalPrice || baseUnitPrice;
+    const origUnitPrice = mode === 'piece' ? Math.round(baseOrig * pieceKg) : baseOrig;
+
+    const lineTotal = Math.round(unitPrice * qty);
     rawSubtotal += lineTotal;
-    originalTotal += (product.originalPrice || unitPrice) * quantity;
+    originalTotal += Math.round(origUnitPrice * qty);
     normalizedItems.push({
       id: product.id,
-      name: product.name,
-      quantity,
+      name: mode === 'piece'
+        ? `${product.name} (Pieza ${product.pieceWeight || `${pieceKg} kg`})`
+        : mode === 'kg'
+          ? `${product.name} (Por Kilo)`
+          : product.name,
+      purchaseMode: mode,
+      quantity: qty,
       unitPrice,
       total: lineTotal
     });
@@ -259,9 +300,7 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
 
   const shippingType = rawShippingType === 'retiro_tienda'
     ? 'retiro_tienda'
-    : rawShippingType === 'mas_8km'
-      ? 'mas_8km'
-      : 'radio_8km';
+    : 'despacho';
   const isStorePickup = shippingType === 'retiro_tienda';
 
   if (subtotal <= 0) {
@@ -283,13 +322,13 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     ? SHIPPING_RETIRO_TIENDA
     : isFreeShipping
       ? 0
-      : (shippingType === 'mas_8km' ? SHIPPING_MAS_8KM : SHIPPING_RADIO_8KM);
+      : SHIPPING_FLAT;
   const total = subtotal + shipping;
   const shipDetail = isStorePickup
     ? 'Retiro en Local / Tienda — GRATIS ($0 · Sin mínimo de compra)'
     : isFreeShipping
       ? 'GRATIS (Pedido sobre $299.990)'
-      : `${formatCLP(shipping)} (${shippingType === 'mas_8km' ? 'Más de 8 km' : 'Radio hasta 8 km'})`;
+      : `${formatCLP(shipping)} (Despacho a domicilio · Tarifa única)`;
 
   return {
     ok: true,

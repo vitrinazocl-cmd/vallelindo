@@ -293,7 +293,7 @@
     </a>
   </nav>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261214"></script>
   <script>
     let currentProduct = null;
     let selectedQuantity = 1;
@@ -451,11 +451,6 @@
 
             <!-- Tabla de Precios por Cantidad -->
             ${tiersHtml}
-            ${Cart.isCheeseBarProduct(currentProduct) ? `
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold">
-                🏪 <strong>Venta por barra — Solo Retiro en Local:</strong> Este producto se compra únicamente para retiro en tienda con <strong>pago en caja</strong> (no disponible para despacho ni pago por Webpay).
-              </div>
-            ` : ''}
 
             <!-- Selector de Cantidad y Botones -->
             <div class="space-y-3 pt-3 border-t border-gray-200">

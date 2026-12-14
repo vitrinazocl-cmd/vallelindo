@@ -2620,11 +2620,6 @@ function renderProductCard(p, isGrid = true) {
                 <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)}</strong>
               </div>
             ` : ''}
-            ${Cart.isCheeseBarProduct(p) ? `
-              <div class="mt-1.5 text-[9px] sm:text-[10px] font-bold text-amber-950 bg-amber-100/80 border border-amber-300 px-2 py-1 rounded-lg">
-                🏪 Solo Retiro en Local · Pago en Caja (Sin Webpay)
-              </div>
-            ` : ''}
             ${tiersText}
           </div>
         </div>

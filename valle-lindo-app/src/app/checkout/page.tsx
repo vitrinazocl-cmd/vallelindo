@@ -17,11 +17,6 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import {
-  getDefaultPurchaseMode,
-  getModeBadgeLabel,
-  formatQuantityLabel,
-} from "@/lib/pricing";
 
 export default function CheckoutPage() {
   const { cart, subtotal, savingsTotal, shippingCost, total, clearCart, shippingType, isStorePickup, setShippingType, minOrderAmount, freeShippingThreshold } = useCart();
@@ -170,11 +165,7 @@ export default function CheckoutPage() {
 
     const itemsSummary = Array.isArray(orderCompleted.items)
       ? orderCompleted.items
-          .map((item: any) => {
-            const mode = item.purchaseMode || getDefaultPurchaseMode(item.product);
-            const qtyLabel = formatQuantityLabel(item.product, item.quantity, mode);
-            return `  - ${qtyLabel} ${item.product.name} [${getModeBadgeLabel(item.product, mode)}] ($${Math.round(item.unitPrice * item.quantity).toLocaleString("es-CL")})`;
-          })
+          .map((item: any) => `  - ${item.quantity}x ${item.product.name} ($${(item.unitPrice * item.quantity).toLocaleString("es-CL")})`)
           .join("\n")
       : "";
 
@@ -766,10 +757,8 @@ export default function CheckoutPage() {
 
             {/* Listado de ítems */}
             <div className="max-h-64 overflow-y-auto divide-y divide-gray-100 space-y-2 pr-1">
-              {cart.map((item) => {
-                const mode = item.purchaseMode || getDefaultPurchaseMode(item.product);
-                return (
-                <div key={`${item.product.id}-${mode}`} className="pt-2 first:pt-0 flex items-center gap-3 text-xs">
+              {cart.map((item) => (
+                <div key={item.product.id} className="pt-2 first:pt-0 flex items-center gap-3 text-xs">
                   <div className="w-12 h-12 rounded-lg bg-gray-50 shrink-0 overflow-hidden border border-gray-200">
                     <Image
                       src={item.product.image}
@@ -781,19 +770,15 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-gray-900 truncate">{item.product.name}</h4>
-                    <span className="text-[10px] font-bold text-[#B71C1C] bg-red-50 px-1.5 py-0.2 rounded inline-block mr-1">
-                      {getModeBadgeLabel(item.product, mode)}
-                    </span>
                     <span className="text-gray-500 text-[11px]">
-                      {formatQuantityLabel(item.product, item.quantity, mode)} × ${item.unitPrice.toLocaleString("es-CL")}
+                      {item.quantity} x ${item.unitPrice.toLocaleString("es-CL")}
                     </span>
                   </div>
                   <span className="font-extrabold text-gray-900">
-                    ${Math.round(item.unitPrice * item.quantity).toLocaleString("es-CL")}
+                    ${(item.unitPrice * item.quantity).toLocaleString("es-CL")}
                   </span>
                 </div>
-                );
-              })}
+              ))}
             </div>
 
             {/* Desglose */}

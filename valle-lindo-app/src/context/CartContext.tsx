@@ -2,29 +2,19 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { Product } from "@/data/products";
-import {
-  PurchaseMode,
-  getDefaultPurchaseMode,
-  getEffectiveTierQty,
-  calculateModePricing,
-  normalizeQuantity,
-} from "@/lib/pricing";
-
-export type { PurchaseMode };
 
 export interface CartItem {
   product: Product;
   quantity: number;
-  purchaseMode?: PurchaseMode;
-  unitPrice: number; // Precio por kg, por pieza o por unidad según purchaseMode
+  unitPrice: number; // Precio con descuento por escala mayorista si aplica
   originalPrice: number;
 }
 
 interface CartContextType {
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number, mode?: PurchaseMode) => void;
-  removeFromCart: (productId: string, mode?: PurchaseMode) => void;
-  updateQuantity: (productId: string, quantity: number, mode?: PurchaseMode) => void;
+  addToCart: (product: Product, quantity?: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   cartCount: number;
   subtotal: number;
@@ -105,92 +95,70 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist]);
 
-  const resolveItemMode = (item: CartItem): PurchaseMode =>
-    item.purchaseMode || getDefaultPurchaseMode(item.product);
-
-  // Recalcula unitPrice y originalPrice de todos los ítems de un producto según kilos/unidades totales en carro
-  const recalculateProductItems = (items: CartItem[], productId: string): CartItem[] => {
-    const totalEffectiveQty = items
-      .filter((i) => i.product.id === productId)
-      .reduce((sum, i) => sum + getEffectiveTierQty(i.product, i.quantity, resolveItemMode(i)), 0);
-
-    return items.map((item) => {
-      if (item.product.id !== productId) return item;
-      const mode = resolveItemMode(item);
-      const { unitPrice, originalPrice } = calculateModePricing(
-        item.product,
-        totalEffectiveQty,
-        mode
-      );
-      return { ...item, purchaseMode: mode, unitPrice, originalPrice };
-    });
+  // Función para calcular precio unitario dinámico según escala por cantidad
+  const calculateUnitPrice = (product: Product, qty: number): number => {
+    if (!product.wholesaleTiers || product.wholesaleTiers.length === 0) {
+      return product.price;
+    }
+    const sortedTiers = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
+    for (const tier of sortedTiers) {
+      if (qty >= tier.minQty) {
+        return tier.price;
+      }
+    }
+    return product.price;
   };
 
-  const addToCart = (product: Product, quantity?: number, mode?: PurchaseMode) => {
-    const targetMode = mode || getDefaultPurchaseMode(product);
-    const initialQty = quantity !== undefined ? quantity : targetMode === "kg" ? 1 : 1;
-    const cleanQty = normalizeQuantity(initialQty, targetMode);
-
+  const addToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
-      const existing = prev.find(
-        (item) => item.product.id === product.id && resolveItemMode(item) === targetMode
-      );
-
-      let nextCart: CartItem[];
+      const existing = prev.find((item) => item.product.id === product.id);
+      let newQty = quantity;
       if (existing) {
-        const newQty = normalizeQuantity(existing.quantity + cleanQty, targetMode);
-        nextCart = prev.map((item) =>
-          item.product.id === product.id && resolveItemMode(item) === targetMode
-            ? { ...item, quantity: newQty, purchaseMode: targetMode }
+        newQty = existing.quantity + quantity;
+      }
+
+      const unitPrice = calculateUnitPrice(product, newQty);
+
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: newQty, unitPrice }
             : item
         );
       } else {
-        const { unitPrice, originalPrice } = calculateModePricing(product, cleanQty, targetMode);
-        nextCart = [
+        return [
           ...prev,
           {
             product,
-            quantity: cleanQty,
-            purchaseMode: targetMode,
+            quantity: newQty,
             unitPrice,
-            originalPrice,
+            originalPrice: product.originalPrice || product.price,
           },
         ];
       }
-      return recalculateProductItems(nextCart, product.id);
     });
     setIsCartOpen(true);
   };
 
-  const updateQuantity = (productId: string, quantity: number, mode?: PurchaseMode) => {
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(productId, mode);
+      removeFromCart(productId);
       return;
     }
 
-    setCart((prev) => {
-      const nextCart = prev.map((item) => {
-        const itemMode = resolveItemMode(item);
-        const matchesMode = mode ? itemMode === mode : true;
-        if (item.product.id === productId && matchesMode) {
-          const cleanQty = normalizeQuantity(quantity, itemMode);
-          return { ...item, quantity: cleanQty, purchaseMode: itemMode };
+    setCart((prev) =>
+      prev.map((item) => {
+        if (item.product.id === productId) {
+          const unitPrice = calculateUnitPrice(item.product, quantity);
+          return { ...item, quantity, unitPrice };
         }
         return item;
-      });
-      return recalculateProductItems(nextCart, productId);
-    });
+      })
+    );
   };
 
-  const removeFromCart = (productId: string, mode?: PurchaseMode) => {
-    setCart((prev) => {
-      const filtered = prev.filter((item) => {
-        if (item.product.id !== productId) return true;
-        if (!mode) return false;
-        return resolveItemMode(item) !== mode;
-      });
-      return recalculateProductItems(filtered, productId);
-    });
+  const removeFromCart = (productId: string) => {
+    setCart((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
   const clearCart = () => {
@@ -232,10 +200,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setDiscountRate(0);
   };
 
-  const cartCount = cart.reduce((sum, item) => {
-    const mode = resolveItemMode(item);
-    return sum + (mode === "kg" ? 1 : Math.round(item.quantity));
-  }, 0);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const rawSubtotal = cart.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,

@@ -20,12 +20,6 @@ import {
   Store
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import {
-  getDefaultPurchaseMode,
-  getModeBadgeLabel,
-  getQuantityStep,
-  formatQuantityLabel,
-} from "@/lib/pricing";
 
 export default function CartDrawer() {
   const {
@@ -75,9 +69,7 @@ export default function CartDrawer() {
   const generateWhatsAppOrderLink = () => {
     let msg = `Hola Comercializadora Valle Lindo, deseo confirmar el siguiente pedido:\n\n`;
     cart.forEach((item, idx) => {
-      const mode = item.purchaseMode || getDefaultPurchaseMode(item.product);
-      const qtyLabel = formatQuantityLabel(item.product, item.quantity, mode);
-      msg += `${idx + 1}. ${item.product.name} [${getModeBadgeLabel(item.product, mode)}] (SKU: ${item.product.sku}) - Cantidad: ${qtyLabel} x $${item.unitPrice.toLocaleString("es-CL")}\n`;
+      msg += `${idx + 1}. ${item.product.name} (SKU: ${item.product.sku}) - Cantidad: ${item.quantity} x $${item.unitPrice.toLocaleString("es-CL")}\n`;
     });
     msg += `\nSubtotal: $${subtotal.toLocaleString("es-CL")}\n`;
     const shipLabel = isStorePickup
@@ -176,13 +168,8 @@ export default function CartDrawer() {
                 </Link>
               </div>
             ) : (
-              cart.map((item) => {
-                const mode = item.purchaseMode || getDefaultPurchaseMode(item.product);
-                const step = getQuantityStep(mode);
-                const minQty = step;
-
-                return (
-                <div key={`${item.product.id}-${mode}`} className="pt-3 first:pt-0 flex gap-3">
+              cart.map((item) => (
+                <div key={item.product.id} className="pt-3 first:pt-0 flex gap-3">
                   <div className="w-16 h-16 rounded-lg bg-gray-100 shrink-0 overflow-hidden border border-gray-200">
                     <Image
                       src={item.product.image}
@@ -203,7 +190,7 @@ export default function CartDrawer() {
                         {item.product.name}
                       </Link>
                       <button
-                        onClick={() => removeFromCart(item.product.id, mode)}
+                        onClick={() => removeFromCart(item.product.id)}
                         className="text-gray-400 hover:text-red-600 p-1 transition-colors ml-1"
                         title="Eliminar"
                       >
@@ -211,33 +198,24 @@ export default function CartDrawer() {
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 mt-0.5">
-                      <span className="font-bold text-[#B71C1C] bg-red-50 border border-red-100 px-1.5 py-0.2 rounded">
-                        {getModeBadgeLabel(item.product, mode)}
-                      </span>
-                      <span className="truncate">SKU: {item.product.sku}</span>
+                    <div className="text-[11px] text-gray-500 mt-0.5">
+                      {item.product.unit} • SKU: {item.product.sku}
                     </div>
 
                     <div className="flex items-center justify-between mt-2">
                       {/* Controles de cantidad */}
                       <div className="flex items-center border border-gray-300 rounded-md overflow-hidden bg-white">
                         <button
-                          onClick={() =>
-                            updateQuantity(
-                              item.product.id,
-                              item.quantity - step < minQty ? 0 : item.quantity - step,
-                              mode
-                            )
-                          }
+                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                           className="px-2 py-1 hover:bg-gray-100 text-gray-600 transition-colors"
                         >
                           <Minus className="w-3 h-3" />
                         </button>
                         <span className="px-2 text-xs font-bold text-gray-800 font-mono">
-                          {mode === "kg" ? `${item.quantity} kg` : item.quantity}
+                          {item.quantity}
                         </span>
                         <button
-                          onClick={() => updateQuantity(item.product.id, item.quantity + step, mode)}
+                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                           className="px-2 py-1 hover:bg-gray-100 text-gray-600 transition-colors"
                         >
                           <Plus className="w-3 h-3" />
@@ -246,22 +224,18 @@ export default function CartDrawer() {
 
                       <div className="text-right">
                         <div className="text-xs font-extrabold text-[#B71C1C]">
-                          ${Math.round(item.unitPrice * item.quantity).toLocaleString("es-CL")}
-                        </div>
-                        <div className="text-[10px] text-gray-500">
-                          ${item.unitPrice.toLocaleString("es-CL")} {mode === "kg" ? "/ kg" : mode === "piece" ? "/ pieza" : "c/u"}
+                          ${(item.unitPrice * item.quantity).toLocaleString("es-CL")}
                         </div>
                         {item.unitPrice < item.originalPrice && (
                           <div className="text-[10px] text-emerald-600 font-semibold">
-                            Tramo mayorista aplicado
+                            Precio tramo mayorista (${item.unitPrice.toLocaleString("es-CL")} c/u)
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
-                );
-              })
+              ))
             )}
           </div>
 

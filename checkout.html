@@ -282,10 +282,9 @@
         items: Cart.cart.map(i => ({
           id: i.product.id,
           name: i.product.name,
-          purchaseMode: Cart.resolveMode(i),
           quantity: i.quantity,
           unitPrice: i.unitPrice,
-          total: Math.round(i.unitPrice * i.quantity)
+          total: i.unitPrice * i.quantity
         }))
       };
 
@@ -797,16 +796,12 @@
             <h4 class="font-black text-sm pb-2 border-b border-gray-100">Resumen del Pedido (${count} ${count === 1 ? 'producto' : 'productos'})</h4>
 
             <div class="space-y-2 text-xs divide-y divide-gray-100 max-h-56 overflow-y-auto">
-              ${Cart.cart.map(item => {
-                const mode = Cart.resolveMode(item);
-                const qtyTxt = mode === 'kg' ? `${item.quantity} kg` : mode === 'piece' ? `${item.quantity} pza` : `${item.quantity}x`;
-                return `
+              ${Cart.cart.map(item => `
                 <div class="pt-2 first:pt-0 flex justify-between items-center gap-2">
-                  <div class="truncate min-w-0"><strong>${qtyTxt}</strong> ${item.product.name}</div>
-                  <span class="font-black shrink-0">${formatCLP(Math.round(item.unitPrice * item.quantity))}</span>
+                  <div class="truncate min-w-0"><strong>${item.quantity}x</strong> ${item.product.name}</div>
+                  <span class="font-black shrink-0">${formatCLP(item.unitPrice * item.quantity)}</span>
                 </div>
-              `;
-              }).join("")}
+              `).join("")}
             </div>
 
             <div id="checkoutOrderTotals" class="pt-3 border-t border-gray-200 space-y-1.5 text-xs text-gray-600">

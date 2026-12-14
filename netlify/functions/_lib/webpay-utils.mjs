@@ -210,80 +210,38 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     return { ok: false, error: 'El pedido supera el máximo permitido de líneas de productos.' };
   }
 
-  // Agrupar por producto y modalidad para calcular correctamente el tramo mayorista en kilos/unidades
-  const parsedEntries = [];
-  const effectiveQtyByProductId = new Map();
-
+  // Agrupar por producto para calcular correctamente el tramo mayorista
+  const qtyByProductId = new Map();
   for (const entry of rawItems) {
     const idOrSlug = cleanString(entry?.id || entry?.productId || entry?.slug || '', 120);
     const product = PRODUCT_BY_ID.get(idOrSlug) || PRODUCT_BY_SLUG.get(idOrSlug);
     if (!product) {
       return { ok: false, error: `Producto no reconocido en el catálogo oficial: ${idOrSlug || 'desconocido'}.` };
     }
-
-    const soldByKg = product.pricePerUnitLabel === '/ kg';
-    const hasPiece = soldByKg && Boolean(product.pieceWeightKg && product.pieceWeightKg > 1);
-    const rawMode = cleanString(entry?.purchaseMode || '', 20);
-    const mode = rawMode === 'piece' && hasPiece
-      ? 'piece'
-      : rawMode === 'kg' && soldByKg
-        ? 'kg'
-        : soldByKg
-          ? 'kg'
-          : 'unit';
-
-    const rawNum = Number(entry?.quantity);
-    let qty;
-    if (mode === 'kg') {
-      qty = Math.round(rawNum * 2) / 2;
-      if (!Number.isFinite(qty) || qty < 0.5 || qty > 9999) {
-        return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
-      }
-    } else {
-      qty = parseInt(entry?.quantity, 10);
-      if (!Number.isInteger(qty) || qty < 1 || qty > 9999) {
-        return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
-      }
+    const qty = parseInt(entry?.quantity, 10);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 9999) {
+      return { ok: false, error: `Cantidad inválida para el producto ${product.name}.` };
     }
-
-    const effectiveQty = mode === 'piece' ? qty * (product.pieceWeightKg || 1) : qty;
-    effectiveQtyByProductId.set(
-      product.id,
-      (effectiveQtyByProductId.get(product.id) || 0) + effectiveQty
-    );
-    parsedEntries.push({ product, mode, qty });
+    qtyByProductId.set(product.id, (qtyByProductId.get(product.id) || 0) + qty);
   }
 
   const normalizedItems = [];
   let rawSubtotal = 0;
   let originalTotal = 0;
 
-  for (const { product, mode, qty } of parsedEntries) {
-    const totalEffectiveQty = effectiveQtyByProductId.get(product.id) || qty;
-    const baseUnitPrice = calculateUnitPrice(product, totalEffectiveQty);
-    if (!Number.isFinite(baseUnitPrice) || baseUnitPrice <= 0) {
+  for (const [productId, quantity] of qtyByProductId.entries()) {
+    const product = PRODUCT_BY_ID.get(productId);
+    const unitPrice = calculateUnitPrice(product, quantity);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       return { ok: false, error: `El producto "${product.name}" solo está disponible para cotización y no para compra directa.` };
     }
-
-    const pieceKg = product.pieceWeightKg || 1;
-    const unitPrice = mode === 'piece'
-      ? (baseUnitPrice === product.price && product.piecePrice ? product.piecePrice : Math.round(baseUnitPrice * pieceKg))
-      : baseUnitPrice;
-    const baseOrig = product.originalPrice || baseUnitPrice;
-    const origUnitPrice = mode === 'piece' ? Math.round(baseOrig * pieceKg) : baseOrig;
-
-    const lineTotal = Math.round(unitPrice * qty);
+    const lineTotal = unitPrice * quantity;
     rawSubtotal += lineTotal;
-    originalTotal += Math.round(origUnitPrice * qty);
+    originalTotal += (product.originalPrice || unitPrice) * quantity;
     normalizedItems.push({
       id: product.id,
-      name: mode === 'piece'
-        ? `${product.name} (Pieza ${product.pieceWeight || `${pieceKg} kg`})`
-        : mode === 'kg'
-          ? `${product.name} (Por Kilo)`
-          : product.name,
-      purchaseMode: mode,
-      quantity: qty,
+      name: product.name,
+      quantity,
       unitPrice,
       total: lineTotal
     });

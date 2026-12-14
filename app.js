@@ -2016,68 +2016,6 @@ class CartManager {
     this.shippingType = (savedShipping === "retiro_tienda") ? "retiro_tienda" : "despacho";
   }
 
-  isSoldByKg(product) {
-    return product && product.pricePerUnitLabel === "/ kg";
-  }
-
-  hasPieceOption(product) {
-    return this.isSoldByKg(product) && Boolean(product.pieceWeightKg && product.pieceWeightKg > 1);
-  }
-
-  getDefaultMode(product) {
-    return this.isSoldByKg(product) ? "kg" : "unit";
-  }
-
-  resolveMode(item) {
-    return item.purchaseMode || this.getDefaultMode(item.product);
-  }
-
-  normalizeQty(qty, mode) {
-    const num = Number(qty);
-    if (mode === "kg") {
-      if (!Number.isFinite(num) || num <= 0) return 0.5;
-      return Math.max(0.5, Math.min(9999, Math.round(num * 2) / 2));
-    }
-    return Math.max(1, Math.min(9999, Math.round(num) || 1));
-  }
-
-  getEffectiveTierQty(product, qty, mode) {
-    if (mode === "piece") return qty * (product.pieceWeightKg || 1);
-    return qty;
-  }
-
-  calculateModePricing(product, tierQty, mode) {
-    const basePrice = this.calculateUnitPrice(product, tierQty);
-    const baseOrig = product.originalPrice || product.price;
-    if (mode === "piece") {
-      const pieceKg = product.pieceWeightKg || 1;
-      const unitPrice = (basePrice === product.price && product.piecePrice)
-        ? product.piecePrice
-        : Math.round(basePrice * pieceKg);
-      return {
-        unitPrice,
-        originalPrice: Math.round(baseOrig * pieceKg)
-      };
-    }
-    return { unitPrice: basePrice, originalPrice: baseOrig };
-  }
-
-  recalculateProductItems(productId) {
-    const totalEffectiveQty = this.cart
-      .filter(i => i.product.id === productId)
-      .reduce((sum, i) => sum + this.getEffectiveTierQty(i.product, i.quantity, this.resolveMode(i)), 0);
-
-    this.cart.forEach(item => {
-      if (item.product.id === productId) {
-        const mode = this.resolveMode(item);
-        const pricing = this.calculateModePricing(item.product, totalEffectiveQty, mode);
-        item.purchaseMode = mode;
-        item.unitPrice = pricing.unitPrice;
-        item.originalPrice = pricing.originalPrice;
-      }
-    });
-  }
-
   loadCart() {
     try {
       const data = localStorage.getItem("valle_lindo_cart");
@@ -2086,29 +2024,21 @@ class CartManager {
       if (!Array.isArray(parsed)) return [];
 
       // Blindaje de integridad: Se re-valida contra el catálogo inmutable PRODUCTS_DATA
-      const loaded = parsed.map(item => {
+      return parsed.map(item => {
         if (!item || !item.product || !item.product.id) return null;
         const realProduct = PRODUCTS_DATA.find(p => p.id === item.product.id);
         if (!realProduct) return null;
 
-        const mode = (item.purchaseMode === "piece" && this.hasPieceOption(realProduct))
-          ? "piece"
-          : (item.purchaseMode === "kg" && this.isSoldByKg(realProduct))
-            ? "kg"
-            : this.getDefaultMode(realProduct);
-        const qty = this.normalizeQty(item.quantity, mode);
-        const pricing = this.calculateModePricing(realProduct, this.getEffectiveTierQty(realProduct, qty, mode), mode);
+        const qty = Math.max(1, Math.min(9999, parseInt(item.quantity, 10) || 1));
+        const unitPrice = this.calculateUnitPrice(realProduct, qty);
 
         return {
           product: realProduct,
           quantity: qty,
-          purchaseMode: mode,
-          unitPrice: pricing.unitPrice,
-          originalPrice: pricing.originalPrice
+          unitPrice: unitPrice,
+          originalPrice: realProduct.originalPrice || realProduct.price
         };
       }).filter(Boolean);
-
-      return loaded;
     } catch (e) {
       if (typeof SecurityGuard !== 'undefined') {
         SecurityGuard.logAuditEvent('CART_INTEGRITY_ANOMALY', 'WARNING', { error: e.message });
@@ -2145,60 +2075,49 @@ class CartManager {
     return product.price;
   }
 
-  addItem(productId, qty = 1, mode = null) {
+  addItem(productId, qty = 1) {
     const product = PRODUCTS_DATA.find(p => p.id === productId || p.slug === productId);
     if (!product) return;
 
-    const targetMode = (mode === "piece" && this.hasPieceOption(product))
-      ? "piece"
-      : (mode === "kg" && this.isSoldByKg(product))
-        ? "kg"
-        : this.getDefaultMode(product);
-
-    const safeQty = this.normalizeQty(qty, targetMode);
-    const existing = this.cart.find(i => i.product.id === product.id && this.resolveMode(i) === targetMode);
+    const safeQty = Math.max(1, Math.min(999, parseInt(qty, 10) || 1));
+    const existing = this.cart.find(i => i.product.id === product.id);
+    let newQty = safeQty;
+    if (existing) {
+      newQty = Math.min(9999, existing.quantity + safeQty);
+    }
+    const unitPrice = this.calculateUnitPrice(product, newQty);
 
     if (existing) {
-      existing.quantity = this.normalizeQty(existing.quantity + safeQty, targetMode);
-      existing.purchaseMode = targetMode;
+      existing.quantity = newQty;
+      existing.unitPrice = unitPrice;
     } else {
-      const pricing = this.calculateModePricing(product, this.getEffectiveTierQty(product, safeQty, targetMode), targetMode);
       this.cart.push({
         product,
-        quantity: safeQty,
-        purchaseMode: targetMode,
-        unitPrice: pricing.unitPrice,
-        originalPrice: pricing.originalPrice
+        quantity: newQty,
+        unitPrice,
+        originalPrice: product.originalPrice || product.price
       });
     }
-    this.recalculateProductItems(product.id);
     this.saveCart();
     if (typeof SecurityGuard !== 'undefined') {
-      SecurityGuard.logAuditEvent('CART_ITEM_ADDED', 'INFO', { productId: product.id, qty: safeQty, mode: targetMode });
+      SecurityGuard.logAuditEvent('CART_ITEM_ADDED', 'INFO', { productId: product.id, qty: safeQty });
     }
     openCartDrawer();
   }
 
-  updateQuantity(productId, qty, mode = null) {
-    const numQty = Number(qty) || 0;
-    if (numQty <= 0) return this.removeItem(productId, mode);
-    const item = this.cart.find(i => i.product.id === productId && (!mode || this.resolveMode(i) === mode));
+  updateQuantity(productId, qty) {
+    const safeQty = parseInt(qty, 10) || 0;
+    if (safeQty <= 0) return this.removeItem(productId);
+    const item = this.cart.find(i => i.product.id === productId);
     if (item) {
-      const itemMode = this.resolveMode(item);
-      item.quantity = this.normalizeQty(numQty, itemMode);
-      item.purchaseMode = itemMode;
-      this.recalculateProductItems(productId);
+      item.quantity = Math.min(9999, safeQty);
+      item.unitPrice = this.calculateUnitPrice(item.product, item.quantity);
       this.saveCart();
     }
   }
 
-  removeItem(productId, mode = null) {
-    this.cart = this.cart.filter(i => {
-      if (i.product.id !== productId) return true;
-      if (!mode) return false;
-      return this.resolveMode(i) !== mode;
-    });
-    this.recalculateProductItems(productId);
+  removeItem(productId) {
+    this.cart = this.cart.filter(i => i.product.id !== productId);
     this.saveCart();
   }
 
@@ -2264,14 +2183,11 @@ class CartManager {
   }
 
   getTotals() {
-    const count = this.cart.reduce((sum, i) => {
-      const m = this.resolveMode(i);
-      return sum + (m === "kg" ? 1 : Math.round(i.quantity));
-    }, 0);
-    const rawSubtotal = this.cart.reduce((sum, i) => sum + Math.round(i.unitPrice * i.quantity), 0);
+    const count = this.cart.reduce((sum, i) => sum + i.quantity, 0);
+    const rawSubtotal = this.cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
     const discountAmt = Math.round(rawSubtotal * this.discountRate);
     const subtotal = Math.max(0, rawSubtotal - discountAmt);
-    const originalTotal = this.cart.reduce((sum, i) => sum + Math.round((i.originalPrice || i.unitPrice) * i.quantity), 0);
+    const originalTotal = this.cart.reduce((sum, i) => sum + (i.product.originalPrice || i.unitPrice) * i.quantity, 0);
     const savings = Math.max(0, originalTotal - subtotal);
 
     // Reglas Comerciales de Entrega Valle Lindo:
@@ -2441,19 +2357,7 @@ function renderCartDrawer() {
 
   totalsContainer.classList.remove("hidden");
 
-  container.innerHTML = Cart.cart.map(item => {
-    const mode = Cart.resolveMode(item);
-    const step = mode === "kg" ? 0.5 : 1;
-    const nextMinus = item.quantity - step < step ? 0 : Math.round((item.quantity - step) * 2) / 2;
-    const nextPlus = Math.round((item.quantity + step) * 2) / 2;
-    const modeBadge = mode === "kg"
-      ? "Por Kilo"
-      : mode === "piece"
-        ? `Pieza (${item.product.pieceWeight || `${item.product.pieceWeightKg} kg`})`
-        : "Por Unidad";
-    const qtyLabel = mode === "kg" ? `${item.quantity} kg` : item.quantity;
-
-    return `
+  container.innerHTML = Cart.cart.map(item => `
     <div class="flex gap-3 py-3 border-b border-gray-100 items-start">
       <img src="${item.product.image}" alt="${item.product.name}" class="w-14 h-14 object-cover rounded-lg bg-gray-50 border border-gray-200 shrink-0" />
       <div class="flex-1 min-w-0">
@@ -2461,30 +2365,25 @@ function renderCartDrawer() {
           <a href="producto.html?slug=${item.product.slug}" class="text-xs font-bold text-gray-900 hover:text-[#B71C1C] line-clamp-2">
             ${item.product.name}
           </a>
-          <button onclick="Cart.removeItem('${item.product.id}', '${mode}')" class="text-gray-400 hover:text-red-600 p-1 ml-1" title="Eliminar">
+          <button onclick="Cart.removeItem('${item.product.id}')" class="text-gray-400 hover:text-red-600 p-1 ml-1" title="Eliminar">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500 mt-0.5">
-          <span class="font-bold text-[#B71C1C] bg-red-50 border border-red-100 px-1.5 py-0.2 rounded">${modeBadge}</span>
-          <span>SKU: ${item.product.sku}</span>
-        </div>
+        <div class="text-[11px] text-gray-500 mt-0.5">${item.product.unit} • SKU: ${item.product.sku}</div>
         <div class="flex items-center justify-between mt-2">
           <div class="flex items-center border border-gray-300 rounded-md overflow-hidden bg-white">
-            <button onclick="Cart.updateQuantity('${item.product.id}', ${nextMinus}, '${mode}')" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">-</button>
-            <span class="px-2 text-xs font-bold text-gray-800 font-mono">${qtyLabel}</span>
-            <button onclick="Cart.updateQuantity('${item.product.id}', ${nextPlus}, '${mode}')" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">+</button>
+            <button onclick="Cart.updateQuantity('${item.product.id}', ${item.quantity - 1})" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">-</button>
+            <span class="px-2 text-xs font-bold text-gray-800 font-mono">${item.quantity}</span>
+            <button onclick="Cart.updateQuantity('${item.product.id}', ${item.quantity + 1})" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">+</button>
           </div>
           <div class="text-right">
-            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(Math.round(item.unitPrice * item.quantity))}</div>
-            <div class="text-[10px] text-gray-500">${formatCLP(item.unitPrice)} ${mode === 'kg' ? '/ kg' : mode === 'piece' ? '/ pieza' : 'c/u'}</div>
-            ${item.unitPrice < item.originalPrice ? `<div class="text-[10px] text-emerald-600 font-semibold">Tramo mayorista</div>` : ''}
+            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(item.unitPrice * item.quantity)}</div>
+            ${item.unitPrice < item.originalPrice ? `<div class="text-[10px] text-emerald-600 font-semibold">Mayorista (${formatCLP(item.unitPrice)} c/u)</div>` : ''}
           </div>
         </div>
       </div>
     </div>
-  `;
-  }).join("");
+  `).join("");
 
   // Totales
   totalsContainer.innerHTML = `
@@ -2573,10 +2472,7 @@ function getWhatsAppCartUrl() {
   const { subtotal, shipping, total, shippingType, isStorePickup, isFreeShipping } = Cart.getTotals();
   let msg = `Hola Comercializadora Valle Lindo! Deseo confirmar el siguiente pedido:\n\n`;
   Cart.cart.forEach((i, idx) => {
-    const mode = Cart.resolveMode(i);
-    const modeLabel = mode === "kg" ? "Por Kilo" : mode === "piece" ? `Pieza ${i.product.pieceWeight || ""}` : "Unidad";
-    const qtyTxt = mode === "kg" ? `${i.quantity} kg` : `${i.quantity}`;
-    msg += `${idx + 1}. ${i.product.name} [${modeLabel}] (SKU: ${i.product.sku}) - Cantidad: ${qtyTxt} x ${formatCLP(i.unitPrice)}\n`;
+    msg += `${idx + 1}. ${i.product.name} (SKU: ${i.product.sku}) - Cantidad: ${i.quantity} x ${formatCLP(i.unitPrice)}\n`;
   });
   msg += `\nSubtotal: ${formatCLP(subtotal)}\n`;
   const shipText = isStorePickup
@@ -2592,75 +2488,10 @@ function getWhatsAppCartUrl() {
   return `https://wa.me/56987907981?text=${encodeURIComponent(msg)}`;
 }
 
-// Helpers interactivos por tarjeta (Por Kilo vs Pieza Completa + pasos de 0.5 kg)
-function getCardState(el) {
-  const card = el.closest("article[data-prod-id]");
-  if (!card) return null;
-  const prodId = card.getAttribute("data-prod-id");
-  const p = PRODUCTS_DATA.find(item => item.id === prodId);
-  if (!p) return null;
-  const mode = card.getAttribute("data-mode") || Cart.getDefaultMode(p);
-  const qty = Cart.normalizeQty(card.getAttribute("data-qty") || 1, mode);
-  return { card, p, mode, qty };
-}
-
-function updateCardDisplay(state) {
-  const { card, p, mode, qty } = state;
-  const tierQty = Cart.getEffectiveTierQty(p, qty, mode);
-  const { unitPrice } = Cart.calculateModePricing(p, tierQty, mode);
-  const total = Math.round(unitPrice * qty);
-
-  const kgBtn = card.querySelector("[data-mode-btn='kg']");
-  const pieceBtn = card.querySelector("[data-mode-btn='piece']");
-  if (kgBtn && pieceBtn) {
-    kgBtn.className = `py-1 px-1 rounded border font-bold truncate transition-all ${mode === 'kg' ? 'bg-red-50 border-[#C62828] text-[#C62828]' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'}`;
-    pieceBtn.className = `py-1 px-1 rounded border font-bold truncate transition-all ${mode === 'piece' ? 'bg-amber-50 border-amber-600 text-amber-950' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'}`;
-  }
-
-  const labelEl = card.querySelector("[data-qty-label]");
-  if (labelEl) {
-    const qtyText = mode === "kg" ? `${qty} kg` : `${qty} ${qty === 1 ? "pza" : "pzas"}`;
-    labelEl.innerHTML = `${qtyText} · <span class="text-[#C62828]">${formatCLP(total)}</span>`;
-  }
-}
-
-function setCardMode(btn, nextMode) {
-  const state = getCardState(btn);
-  if (!state) return;
-  state.card.setAttribute("data-mode", nextMode);
-  state.card.setAttribute("data-qty", "1");
-  updateCardDisplay({ ...state, mode: nextMode, qty: 1 });
-}
-
-function stepCardQty(btn, dir) {
-  const state = getCardState(btn);
-  if (!state) return;
-  const step = state.mode === "kg" ? 0.5 : 1;
-  const nextQty = Cart.normalizeQty(state.qty + dir * step, state.mode);
-  state.card.setAttribute("data-qty", String(nextQty));
-  updateCardDisplay({ ...state, qty: nextQty });
-}
-
-function addFromCard(btn) {
-  const state = getCardState(btn);
-  if (!state) return;
-  Cart.addItem(state.p.id, state.qty, state.mode);
-}
-
-function quickBuyFromCard(btn) {
-  const state = getCardState(btn);
-  if (!state) return;
-  Cart.addItem(state.p.id, state.qty, state.mode);
-  window.location.href = "checkout.html";
-}
-
 // Renderizar tarjeta de producto (Alta Jerarquía Visual, Accesibilidad y Rendimiento)
 function renderProductCard(p, isGrid = true) {
   const isFav = Cart.isWishlisted(p.id);
   const isFreeOrQuote = !p.price || p.price === 0;
-  const soldByKg = Cart.isSoldByKg(p);
-  const hasPiece = Cart.hasPieceOption(p);
-  const defaultMode = Cart.getDefaultMode(p);
   const tiersText = p.wholesaleTiers && p.wholesaleTiers.length > 1 && !isFreeOrQuote
     ? `<div class="mt-1.5 text-[10px] sm:text-[11px] text-emerald-900 bg-emerald-50/90 px-2 py-0.5 rounded-lg border border-emerald-200/80 flex items-center justify-between">
          <span class="truncate font-medium">Mayorista (${p.wholesaleTiers[1].minQty}+):</span>
@@ -2671,7 +2502,7 @@ function renderProductCard(p, isGrid = true) {
   const safeImg = encodeURI(p.image);
 
   return `
-    <article data-prod-id="${p.id}" data-mode="${defaultMode}" data-qty="1" class="group relative bg-white rounded-2xl border border-neutral-200/90 hover:border-red-300/70 hover:shadow-[0_14px_32px_-8px_rgba(183,28,28,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
+    <article class="group relative bg-white rounded-2xl border border-neutral-200/90 hover:border-red-300/70 hover:shadow-[0_14px_32px_-8px_rgba(183,28,28,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
       <!-- Badges Superiores -->
       <div class="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 items-start pointer-events-none">
         ${p.discountPercent ? `<span class="bg-gradient-to-r from-emerald-600 to-green-600 text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">-${p.discountPercent}% OFF</span>` : ''}
@@ -2748,20 +2579,10 @@ function renderProductCard(p, isGrid = true) {
               </div>
             ` : ''}
             ${tiersText}
-            ${!isFreeOrQuote && hasPiece ? `
-              <div class="mt-1.5 grid grid-cols-2 gap-1 text-[10px]">
-                <button type="button" data-mode-btn="kg" onclick="event.preventDefault(); setCardMode(this, 'kg')" class="py-1 px-1 rounded border font-bold truncate transition-all bg-red-50 border-[#C62828] text-[#C62828]">
-                  Por Kilo
-                </button>
-                <button type="button" data-mode-btn="piece" onclick="event.preventDefault(); setCardMode(this, 'piece')" class="py-1 px-1 rounded border font-bold truncate transition-all bg-white border-gray-200 text-gray-600 hover:border-gray-300">
-                  Pieza (${p.pieceWeight})
-                </button>
-              </div>
-            ` : ''}
           </div>
         </div>
 
-        <div class="mt-2.5 space-y-1.5">
+        <div class="mt-3 space-y-1.5">
           ${isFreeOrQuote ? `
             <a 
               href="cotizacion.html?prod=${p.id}" 
@@ -2772,15 +2593,8 @@ function renderProductCard(p, isGrid = true) {
               <span class="truncate">Solicitar Asesoría B2B</span>
             </a>
           ` : `
-            ${(soldByKg || hasPiece) ? `
-              <div class="flex items-center justify-between border border-gray-200 rounded-lg bg-gray-50 px-1 py-0.5 min-w-0">
-                <button type="button" onclick="event.preventDefault(); stepCardQty(this, -1)" class="p-1 rounded hover:bg-white text-gray-700 font-bold text-xs shrink-0" aria-label="Disminuir">-</button>
-                <span data-qty-label class="text-[10px] sm:text-[11px] font-extrabold text-gray-900 truncate px-0.5 text-center min-w-0">1 kg · <span class="text-[#C62828]">${formatCLP(p.price)}</span></span>
-                <button type="button" onclick="event.preventDefault(); stepCardQty(this, 1)" class="p-1 rounded hover:bg-white text-gray-700 font-bold text-xs shrink-0" aria-label="Aumentar">+</button>
-              </div>
-            ` : ''}
             <button 
-              onclick="addFromCard(this)" 
+              onclick="Cart.addItem('${p.id}', 1)" 
               class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#D32F2F] to-[#B71C1C] hover:from-[#E53935] hover:to-[#9A0007] text-white text-[11px] sm:text-xs font-black flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md hover:shadow-red-900/20 transition-all duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#B71C1C]"
               aria-label="Añadir ${p.name} al Carrito"
             >
@@ -2801,7 +2615,7 @@ function renderProductCard(p, isGrid = true) {
               </a>
             ` : `
               <button 
-                onclick="quickBuyFromCard(this)" 
+                onclick="Cart.addItem('${p.id}', 1); window.location.href='checkout.html';" 
                 class="py-1.5 px-2 bg-neutral-900 hover:bg-black text-white text-[10px] sm:text-[11px] font-bold rounded-lg flex items-center justify-center gap-0.5 transition-all active:scale-[0.97] truncate shadow-xs focus-visible:ring-2 focus-visible:ring-black" 
                 title="Compra Rápida"
                 aria-label="Compra rápida de ${p.name}"

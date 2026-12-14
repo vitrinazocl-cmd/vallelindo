@@ -419,7 +419,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
         {/* Acciones de compra */}
         <div className="mt-2 sm:mt-3 space-y-1 sm:space-y-1.5">
           {(soldByKg || canBuyPiece) && (
-            <div className="flex items-center justify-between border border-gray-200 rounded-lg bg-gray-50 px-1.5 py-0.5">
+            <div className="flex items-center justify-between border border-gray-200 rounded-lg bg-gray-50 px-1 py-0.5 min-w-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -427,15 +427,15 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                   e.stopPropagation();
                   setSelectedQty((q) => normalizeQuantity(q - step, purchaseMode));
                 }}
-                className="p-1 rounded hover:bg-white text-gray-700"
+                className="p-1.5 sm:p-1 rounded hover:bg-white text-gray-700 shrink-0"
                 title="Disminuir"
               >
                 <Minus className="w-3 h-3" />
               </button>
-              <span className="text-[10px] sm:text-[11px] font-extrabold text-gray-900 truncate px-1">
+              <span className="text-[10px] sm:text-[11px] font-extrabold text-gray-900 truncate px-0.5 text-center min-w-0">
                 {purchaseMode === "kg"
                   ? `${selectedQty} kg`
-                  : `${selectedQty} ${selectedQty === 1 ? "pieza" : "piezas"}`}{" "}
+                  : `${selectedQty} ${selectedQty === 1 ? "pza" : "pzas"}`}{" "}
                 · <span className="text-[#B71C1C]">${activeTotal.toLocaleString("es-CL")}</span>
               </span>
               <button
@@ -445,7 +445,7 @@ export default function ProductCard({ product, viewMode = "grid" }: ProductCardP
                   e.stopPropagation();
                   setSelectedQty((q) => normalizeQuantity(q + step, purchaseMode));
                 }}
-                className="p-1 rounded hover:bg-white text-gray-700"
+                className="p-1.5 sm:p-1 rounded hover:bg-white text-gray-700 shrink-0"
                 title="Aumentar"
               >
                 <Plus className="w-3 h-3" />

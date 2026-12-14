@@ -130,7 +130,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
       </nav>
 
       {/* BLOQUE PRINCIPAL FICHA ESTILO AMAZON / MERCADO LIBRE EMPRESAS */}
-      <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 p-4 sm:p-6 md:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* COLUMNA 1: GALERÍA DE FOTOS CON ZOOM (5 Columnas) */}
         <div className="lg:col-span-5 space-y-4">
           {/* Imagen principal con efecto zoom */}
@@ -355,7 +355,7 @@ export default function ProductDetailPage({ params }: ProductPageProps) {
             {canBuyPiece && (
               <div className="space-y-1.5">
                 <span className="text-xs font-bold text-gray-700 block">Modalidad de Compra:</span>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleModeChange("kg")}

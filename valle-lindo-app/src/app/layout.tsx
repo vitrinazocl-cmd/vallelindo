@@ -122,7 +122,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#121212] antialiased">
         <CartProvider>
           <Navbar />
-          <main className="flex-1">
+          <main className="flex-1 pb-16 md:pb-0">
             {children}
           </main>
           <CartDrawer />

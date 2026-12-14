@@ -99,8 +99,8 @@ export default function CartDrawer() {
         className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
+        <div className="w-full sm:w-screen max-w-md h-[100dvh] bg-white shadow-2xl flex flex-col">
           {/* Header Carrito */}
           <div className="p-4 bg-gray-900 text-white flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export default function CartDrawer() {
 
           {/* Cupón y Resumen de Totales */}
           {cart.length > 0 && (
-            <div className="p-4 bg-gray-50 border-t border-gray-200 space-y-3">
+            <div className="p-3 sm:p-4 bg-gray-50 border-t border-gray-200 space-y-2.5 sm:space-y-3 max-h-[58dvh] overflow-y-auto shrink-0">
               {/* Formulario Cupón */}
               <div>
                 {couponCode ? (

@@ -73,11 +73,11 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-sm border-b border-gray-200">
       {/* Top Banner de beneficios B2B */}
-      <div className="bg-[#121212] text-white text-xs py-2 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
-          <div className="flex items-center space-x-4">
+      <div className="bg-[#121212] text-white text-[11px] sm:text-xs py-1.5 sm:py-2 px-3 sm:px-4">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-1.5 md:gap-2">
+          <div className="flex items-center justify-center md:justify-start space-x-4 text-center md:text-left">
             <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <Truck className="w-3.5 h-3.5" /> Despacho GRATIS sobre $299.990 | Pedido Mínimo $30.000
+              <Truck className="w-3.5 h-3.5 shrink-0" /> Despacho GRATIS sobre $299.990 | Pedido Mínimo $30.000
             </span>
             <span className="hidden lg:inline text-gray-400">|</span>
             <span className="hidden lg:inline text-gray-300">
@@ -85,7 +85,7 @@ export default function Navbar() {
             </span>
           </div>
 
-          <div className="flex items-center space-x-5 text-gray-300">
+          <div className="hidden sm:flex flex-wrap items-center justify-center gap-4 text-gray-300">
             <Link 
               href="/downloads/catalogo_pizzerias_vallelindo.pdf" 
               target="_blank" 
@@ -113,7 +113,7 @@ export default function Navbar() {
       </div>
 
       {/* Main Header */}
-      <div className="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 sm:gap-3.5 shrink-0 group">
           <div className="relative w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22 rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-black flex items-center justify-center p-0.5 shrink-0 transition-transform group-hover:scale-105">

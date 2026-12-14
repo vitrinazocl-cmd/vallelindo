@@ -32,6 +32,29 @@ for (const p of CATALOG_PRODUCTS) {
   if (p.slug) PRODUCT_BY_SLUG.set(p.slug, p);
 }
 
+export function isCheeseBarProduct(product) {
+  if (!product) return false;
+  if (product.storePickupOnly) return true;
+  const isCheese =
+    product.category === 'quesos' ||
+    (Array.isArray(product.categories) && product.categories.includes('quesos')) ||
+    String(product.categoryName || '').toLowerCase().includes('queso') ||
+    String(product.name || '').toLowerCase().includes('queso');
+  if (!isCheese) return false;
+  const haystack = [
+    product.id,
+    product.slug,
+    product.name,
+    product.unit,
+    product.shortDescription,
+    ...(Array.isArray(product.tags) ? product.tags : [])
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return /\bbarra\b/.test(haystack);
+}
+
 export function getEnv(name) {
   let raw = '';
   try {
@@ -217,6 +240,12 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
     const product = PRODUCT_BY_ID.get(idOrSlug) || PRODUCT_BY_SLUG.get(idOrSlug);
     if (!product) {
       return { ok: false, error: `Producto no reconocido en el catálogo oficial: ${idOrSlug || 'desconocido'}.` };
+    }
+    if (isCheeseBarProduct(product)) {
+      return {
+        ok: false,
+        error: `El producto "${product.name}" (queso por barra) solo está disponible para retiro en local con pago en caja y no puede pagarse por Webpay.`
+      };
     }
     const qty = parseInt(entry?.quantity, 10);
     if (!Number.isInteger(qty) || qty < 1 || qty > 9999) {

@@ -2176,8 +2176,39 @@ class CartManager {
     this.saveCart();
   }
 
+  isCheeseBarProduct(p) {
+    if (!p) return false;
+    if (p.storePickupOnly) return true;
+    const isCheese =
+      p.category === "quesos" ||
+      (Array.isArray(p.categories) && p.categories.includes("quesos")) ||
+      String(p.categoryName || "").toLowerCase().includes("queso") ||
+      String(p.name || "").toLowerCase().includes("queso");
+    if (!isCheese) return false;
+    const haystack = [
+      p.id,
+      p.slug,
+      p.name,
+      p.unit,
+      p.shortDescription,
+      ...(Array.isArray(p.tags) ? p.tags : [])
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return /\bbarra\b/.test(haystack);
+  }
+
+  hasCheeseBarOnly() {
+    return this.cart.some(i => this.isCheeseBarProduct(i.product));
+  }
+
   setShippingType(type) {
-    this.shippingType = (type === "retiro_tienda") ? "retiro_tienda" : "despacho";
+    if (this.hasCheeseBarOnly()) {
+      this.shippingType = "retiro_tienda";
+    } else {
+      this.shippingType = (type === "retiro_tienda") ? "retiro_tienda" : "despacho";
+    }
     localStorage.setItem("valle_shipping_type", this.shippingType);
     this.notify();
   }
@@ -2190,10 +2221,13 @@ class CartManager {
     const originalTotal = this.cart.reduce((sum, i) => sum + (i.product.originalPrice || i.unitPrice) * i.quantity, 0);
     const savings = Math.max(0, originalTotal - subtotal);
 
+    const hasCheeseBarOnly = this.hasCheeseBarOnly();
     // Reglas Comerciales de Entrega Valle Lindo:
+    // - Quesos por barra: SOLO Retiro en Local con pago en caja (sin despacho ni Webpay).
     // - Retiro en Tienda: SIN mínimo de compra, costo $0 (GRATIS), el cliente paga solo sus productos.
     // - Despacho a Domicilio: Pedido mínimo $30.000. Tarifa única $3.990 (GRATIS sobre $299.990).
-    const isStorePickup = this.shippingType === "retiro_tienda";
+    const effectiveShippingType = hasCheeseBarOnly ? "retiro_tienda" : this.shippingType;
+    const isStorePickup = effectiveShippingType === "retiro_tienda";
     const minOrder = 30000;
     const freeThreshold = 299990;
 
@@ -2220,8 +2254,9 @@ class CartManager {
       total, 
       discountAmt, 
       coupon: this.coupon,
-      shippingType: this.shippingType,
+      shippingType: effectiveShippingType,
       isStorePickup,
+      hasCheeseBarOnly,
       minOrder,
       freeThreshold,
       isMinOrderMet,
@@ -2298,6 +2333,7 @@ function renderCartDrawer() {
     coupon, 
     shippingType,
     isStorePickup,
+    hasCheeseBarOnly,
     minOrder, 
     freeThreshold, 
     isMinOrderMet, 
@@ -2404,13 +2440,19 @@ function renderCartDrawer() {
         </div>
         <span class="text-[10px] text-emerald-800/80 block mt-0.5">Sin mínimo de compra · Solo pagas tu producto</span>
       </button>
-      <button type="button" onclick="Cart.setShippingType('despacho')" class="w-full px-2.5 py-2 rounded-lg border text-left transition-all ${shippingType === 'despacho' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
-        <div class="flex items-center justify-between text-xs">
-          <span class="flex items-center gap-1.5 font-bold"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Despacho a Domicilio (Tarifa única)</span>
-          <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$3.990</span>
+      ${hasCheeseBarOnly ? `
+        <div class="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-950 font-semibold">
+          🏪 <strong>Queso por barra en el carro:</strong> Solo Retiro en Local con pago en caja (no disponible para despacho ni Webpay).
         </div>
-        ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>' : '<span class="text-[10px] text-gray-500 block mt-0.5">Cualquier despacho / comuna · Mín. $30.000</span>'}
-      </button>
+      ` : `
+        <button type="button" onclick="Cart.setShippingType('despacho')" class="w-full px-2.5 py-2 rounded-lg border text-left transition-all ${shippingType === 'despacho' ? 'border-[#B71C1C] bg-red-50 text-[#B71C1C] font-bold shadow-xs' : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'}">
+          <div class="flex items-center justify-between text-xs">
+            <span class="flex items-center gap-1.5 font-bold"><i data-lucide="truck" class="w-3.5 h-3.5"></i> Despacho a Domicilio (Tarifa única)</span>
+            <span class="font-extrabold ${isFreeShipping ? 'text-emerald-700 line-through text-[10px]' : ''}">$3.990</span>
+          </div>
+          ${isFreeShipping ? '<span class="text-[10px] text-emerald-700 font-bold block mt-0.5">GRATIS (Sobre $299.990)</span>' : '<span class="text-[10px] text-gray-500 block mt-0.5">Cualquier despacho / comuna · Mín. $30.000</span>'}
+        </button>
+      `}
     </div>
 
     <div class="space-y-1.5 text-xs text-gray-600">
@@ -2576,6 +2618,11 @@ function renderProductCard(p, isGrid = true) {
               <div class="mt-1.5 text-[9px] xs:text-[10px] sm:text-[11px] text-amber-950 bg-amber-50/95 px-1.5 sm:px-2 py-1 rounded-lg border border-amber-200 flex items-center justify-between font-semibold shadow-2xs">
                 <span class="truncate">🧀 Pieza (${p.pieceWeight}):</span>
                 <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)}</strong>
+              </div>
+            ` : ''}
+            ${Cart.isCheeseBarProduct(p) ? `
+              <div class="mt-1.5 text-[9px] sm:text-[10px] font-bold text-amber-950 bg-amber-100/80 border border-amber-300 px-2 py-1 rounded-lg">
+                🏪 Solo Retiro en Local · Pago en Caja (Sin Webpay)
               </div>
             ` : ''}
             ${tiersText}

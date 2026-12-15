@@ -205,15 +205,38 @@ export function sanitizeBilling(raw, docTypeRaw) {
   };
 }
 
+function isWholePackageProduct(product) {
+  return Boolean(
+    product &&
+    product.pricePerUnitLabel === '/ kg' &&
+    product.pieceWeightKg &&
+    product.pieceWeightKg > 1 &&
+    product.piecePrice
+  );
+}
+
 function calculateUnitPrice(product, qty) {
-  if (!product.wholesaleTiers || product.wholesaleTiers.length === 0) {
-    return product.price;
+  const isWholePkg = isWholePackageProduct(product);
+  const tierQty = isWholePkg ? qty * product.pieceWeightKg : qty;
+
+  let baseKgPrice = product.price;
+  if (product.wholesaleTiers && product.wholesaleTiers.length > 0) {
+    const sorted = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
+    for (const tier of sorted) {
+      if (tierQty >= tier.minQty) {
+        baseKgPrice = tier.price;
+        break;
+      }
+    }
   }
-  const sorted = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
-  for (const tier of sorted) {
-    if (qty >= tier.minQty) return tier.price;
+
+  if (isWholePkg) {
+    if (baseKgPrice === product.price && product.piecePrice) {
+      return product.piecePrice;
+    }
+    return Math.round(baseKgPrice * product.pieceWeightKg);
   }
-  return product.price;
+  return baseKgPrice;
 }
 
 export function formatCLP(val) {
@@ -265,8 +288,11 @@ export function calculateOrderFromCatalog(rawItems, rawShippingType, rawCoupon) 
       return { ok: false, error: `El producto "${product.name}" solo está disponible para cotización y no para compra directa.` };
     }
     const lineTotal = unitPrice * quantity;
+    const origUnitPrice = isWholePackageProduct(product)
+      ? Math.round((product.originalPrice || product.price) * product.pieceWeightKg)
+      : (product.originalPrice || unitPrice);
     rawSubtotal += lineTotal;
-    originalTotal += (product.originalPrice || unitPrice) * quantity;
+    originalTotal += origUnitPrice * quantity;
     normalizedItems.push({
       id: product.id,
       name: product.name,

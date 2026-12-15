@@ -2036,7 +2036,7 @@ class CartManager {
           product: realProduct,
           quantity: qty,
           unitPrice: unitPrice,
-          originalPrice: realProduct.originalPrice || realProduct.price
+          originalPrice: this.getOriginalUnitPrice(realProduct)
         };
       }).filter(Boolean);
     } catch (e) {
@@ -2066,13 +2066,46 @@ class CartManager {
     this.notify();
   }
 
-  calculateUnitPrice(product, qty) {
-    if (!product.wholesaleTiers || product.wholesaleTiers.length === 0) return product.price;
-    const sorted = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
-    for (const t of sorted) {
-      if (qty >= t.minQty) return t.price;
+  isWholePackageProduct(product) {
+    return Boolean(
+      product &&
+      product.pricePerUnitLabel === "/ kg" &&
+      product.pieceWeightKg &&
+      product.pieceWeightKg > 1 &&
+      product.piecePrice
+    );
+  }
+
+  getOriginalUnitPrice(product) {
+    const baseOrig = product.originalPrice || product.price;
+    if (this.isWholePackageProduct(product)) {
+      return Math.round(baseOrig * product.pieceWeightKg);
     }
-    return product.price;
+    return baseOrig;
+  }
+
+  calculateUnitPrice(product, qty) {
+    const isWholePkg = this.isWholePackageProduct(product);
+    const tierQty = isWholePkg ? qty * product.pieceWeightKg : qty;
+
+    let baseKgPrice = product.price;
+    if (product.wholesaleTiers && product.wholesaleTiers.length > 0) {
+      const sorted = [...product.wholesaleTiers].sort((a, b) => b.minQty - a.minQty);
+      for (const t of sorted) {
+        if (tierQty >= t.minQty) {
+          baseKgPrice = t.price;
+          break;
+        }
+      }
+    }
+
+    if (isWholePkg) {
+      if (baseKgPrice === product.price && product.piecePrice) {
+        return product.piecePrice;
+      }
+      return Math.round(baseKgPrice * product.pieceWeightKg);
+    }
+    return baseKgPrice;
   }
 
   addItem(productId, qty = 1) {
@@ -2095,7 +2128,7 @@ class CartManager {
         product,
         quantity: newQty,
         unitPrice,
-        originalPrice: product.originalPrice || product.price
+        originalPrice: this.getOriginalUnitPrice(product)
       });
     }
     this.saveCart();
@@ -2214,7 +2247,7 @@ class CartManager {
     const rawSubtotal = this.cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
     const discountAmt = Math.round(rawSubtotal * this.discountRate);
     const subtotal = Math.max(0, rawSubtotal - discountAmt);
-    const originalTotal = this.cart.reduce((sum, i) => sum + (i.product.originalPrice || i.unitPrice) * i.quantity, 0);
+    const originalTotal = this.cart.reduce((sum, i) => sum + this.getOriginalUnitPrice(i.product) * i.quantity, 0);
     const savings = Math.max(0, originalTotal - subtotal);
 
     const hasCheeseBarOnly = this.hasCheeseBarOnly();
@@ -2408,13 +2441,13 @@ function renderCartDrawer() {
             <button onclick="Cart.updateQuantity('${item.product.id}', ${item.quantity + 1})" class="px-2 py-0.5 hover:bg-gray-100 text-gray-600 text-xs font-bold">+</button>
           </div>
           <div class="text-right">
-            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(item.unitPrice * item.quantity)}${item.product.pricePerUnitLabel ? ` <span class="text-[10px] font-bold text-gray-500">${item.product.pricePerUnitLabel}</span>` : ''}</div>
+            <div class="text-xs font-black text-[#B71C1C]">${formatCLP(item.unitPrice * item.quantity)}</div>
             ${item.unitPrice < item.originalPrice ? `<div class="text-[10px] text-emerald-600 font-semibold">Mayorista (${formatCLP(item.unitPrice)} c/u)</div>` : ''}
           </div>
         </div>
-        ${item.product.pricePerUnitLabel === '/ kg' && item.product.piecePrice && item.product.pieceWeightKg > 1 ? `
+        ${Cart.isWholePackageProduct(item.product) ? `
           <div class="mt-1.5 text-[10px] text-amber-950 bg-amber-50 border border-amber-200 rounded px-2 py-1 font-semibold">
-            🧀 Kilo: <strong>${formatCLP(item.unitPrice)}/kg</strong> · ${Cart.isCheeseBarProduct(item.product) ? `Barra completa (${item.product.pieceWeight}): <strong>~${formatCLP(item.product.piecePrice)} aprox.</strong>` : `Paquete/Pieza entera (${item.product.pieceWeight}): <strong>${formatCLP(item.product.piecePrice)} aprox.</strong>`}
+            🧀 ${Cart.isCheeseBarProduct(item.product) ? 'Barra completa' : 'Paquete/Pieza entera'} (${item.product.pieceWeight}) · Ref. kilo: <strong>${formatCLP(Math.round(item.unitPrice / item.product.pieceWeightKg))}/kg</strong>
           </div>
         ` : ''}
       </div>
@@ -2607,16 +2640,20 @@ function renderProductCard(p, isGrid = true) {
               ${isFreeOrQuote ? `
                 <span class="text-base sm:text-xl font-black text-emerald-700 tracking-tight">Cotización Mayorista</span>
                 <span class="text-[10px] text-gray-400 font-semibold">Atención B2B</span>
+              ` : Cart.isWholePackageProduct(p) ? `
+                <span class="text-lg sm:text-2xl font-black text-[#B71C1C] tracking-tight">${formatCLP(p.piecePrice)}</span>
+                <span class="text-[11px] font-bold text-gray-500">(${p.pieceWeight})</span>
+                ${p.originalPrice > p.price ? `<span class="text-[11px] sm:text-xs text-neutral-400 line-through font-semibold">${formatCLP(Cart.getOriginalUnitPrice(p))}</span>` : ''}
               ` : `
                 <span class="text-lg sm:text-2xl font-black text-[#B71C1C] tracking-tight">${formatCLP(p.price)}</span>
                 ${p.pricePerUnitLabel ? `<span class="text-xs font-bold text-gray-500">${p.pricePerUnitLabel}</span>` : ''}
                 ${p.originalPrice > p.price ? `<span class="text-[11px] sm:text-xs text-neutral-400 line-through font-semibold">${formatCLP(p.originalPrice)}</span>` : ''}
               `}
             </div>
-            ${p.piecePrice && p.pieceWeightKg && p.pieceWeightKg > 1 ? `
+            ${Cart.isWholePackageProduct(p) ? `
               <div class="mt-1.5 text-[9px] xs:text-[10px] sm:text-[11px] text-amber-950 bg-amber-50/95 px-1.5 sm:px-2 py-1 rounded-lg border border-amber-200 flex items-center justify-between font-semibold shadow-2xs">
-                <span class="truncate">${Cart.isCheeseBarProduct(p) ? `🧀 Barra (${p.pieceWeight}):` : `🧀 Paquete/Pieza (${p.pieceWeight}):`}</span>
-                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.piecePrice)} aprox.</strong>
+                <span class="truncate">⚖️ Precio por kilo:</span>
+                <strong class="text-[#B71C1C] ml-1 shrink-0 font-black">${formatCLP(p.price)} / kg</strong>
               </div>
             ` : ''}
             ${tiersText}

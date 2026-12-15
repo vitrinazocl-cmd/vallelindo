@@ -49,6 +49,10 @@ export const CATALOG_PRODUCTS = [
     "name": "Queso Madurado Santa Bárbara R&E",
     "price": 8490,
     "originalPrice": 9490,
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 5,
+    "pieceWeight": "~5 kg",
+    "piecePrice": 42450,
     "wholesaleTiers": [
       {
         "minQty": 1,
@@ -266,6 +270,10 @@ export const CATALOG_PRODUCTS = [
     "name": "Queso Granulado | Bolsa 2 kg",
     "price": 6690,
     "originalPrice": 7490,
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 2,
+    "pieceWeight": "Bolsa 2 kg",
+    "piecePrice": 13380,
     "wholesaleTiers": [
       {
         "minQty": 2,
@@ -309,6 +317,10 @@ export const CATALOG_PRODUCTS = [
     "name": "Queso Mozzarella Granulado Fondi | 4 kg",
     "price": 7790,
     "originalPrice": 8890,
+    "pricePerUnitLabel": "/ kg",
+    "pieceWeightKg": 4,
+    "pieceWeight": "Bolsa 4 kg",
+    "piecePrice": 31160,
     "wholesaleTiers": [
       {
         "minQty": 1,

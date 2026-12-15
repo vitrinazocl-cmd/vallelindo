@@ -293,18 +293,21 @@
     </a>
   </nav>
 
-  <script src="app.js?v=20261214b"></script>
+  <script src="app.js?v=20261214d"></script>
   <script>
     let currentProduct = null;
     let selectedQuantity = 1;
 
     function getUnitPrice(p, qty) {
-      if (!p.wholesaleTiers || p.wholesaleTiers.length === 0) return p.price;
-      const sorted = [...p.wholesaleTiers].sort((a,b) => b.minQty - a.minQty);
-      for (const t of sorted) {
-        if (qty >= t.minQty) return t.price;
-      }
-      return p.price;
+      return Cart.calculateUnitPrice(p, qty);
+    }
+
+    function selectTierQty(minKgQty) {
+      if (!currentProduct) return;
+      const qty = Cart.isWholePackageProduct(currentProduct)
+        ? Math.max(1, Math.ceil(minKgQty / currentProduct.pieceWeightKg))
+        : minKgQty;
+      setQtyDirect(qty);
     }
 
     function updateQty(delta) {
@@ -323,8 +326,9 @@
     function recalcPrices() {
       if (!currentProduct) return;
       const unitP = getUnitPrice(currentProduct, selectedQuantity);
+      const origP = Cart.getOriginalUnitPrice(currentProduct);
       const total = unitP * selectedQuantity;
-      const savings = Math.max(0, (currentProduct.originalPrice - unitP) * selectedQuantity);
+      const savings = Math.max(0, (origP - unitP) * selectedQuantity);
 
       document.getElementById('calcTotal').textContent = formatCLP(total);
       const savEl = document.getElementById('calcSavings');
@@ -335,8 +339,11 @@
         savEl.classList.add('hidden');
       }
 
+      const unitLabel = Cart.isWholePackageProduct(currentProduct)
+        ? (Cart.isCheeseBarProduct(currentProduct) ? `barras (${currentProduct.pieceWeight})` : `paquetes/piezas (${currentProduct.pieceWeight})`)
+        : 'unidades';
       // Actualizar enlace WhatsApp con mensaje automático
-      const wspMsg = `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${currentProduct.name}\n*SKU:* ${currentProduct.sku}\n*Precio Base:* ${formatCLP(currentProduct.price)}\n*Cantidad deseada:* ${selectedQuantity} unidades\n*Total estimado:* ${formatCLP(total)}\n\n¿Tienen despacho disponible para mi local?`;
+      const wspMsg = `Hola Comercializadora Valle Lindo! Deseo cotizar/comprar:\n\n*Producto:* ${currentProduct.name}\n*SKU:* ${currentProduct.sku}\n*Precio Base:* ${formatCLP(unitP)}\n*Cantidad deseada:* ${selectedQuantity} ${unitLabel}\n*Total estimado:* ${formatCLP(total)}\n\n¿Tienen despacho disponible para mi local?`;
       document.getElementById('wspBtn').href = `https://wa.me/56987907981?text=${encodeURIComponent(wspMsg)}`;
     }
 
@@ -366,7 +373,7 @@
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             ${currentProduct.wholesaleTiers.map(t => `
-              <div onclick="setQtyDirect(${t.minQty});" class="p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B71C1C] cursor-pointer transition-all">
+              <div onclick="selectTierQty(${t.minQty});" class="p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B71C1C] cursor-pointer transition-all">
                 <span class="text-[11px] text-gray-500 font-semibold block">${t.label}</span>
                 <span class="text-base font-black text-gray-900">${formatCLP(t.price)} <small class="text-[10px] text-gray-400 font-normal">c/u</small></span>
               </div>
@@ -425,23 +432,33 @@
 
             <!-- Precios -->
             <div class="p-4 rounded-2xl bg-red-50/50 border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
-                  ${currentProduct.pricePerUnitLabel ? 'Precio por Kilo:' : 'Precio Unitario Base:'}
-                </span>
-                <div class="flex items-baseline gap-2 mt-0.5">
-                  <span class="text-3xl font-black text-[#B71C1C]">${formatCLP(currentProduct.price)}</span>
-                  ${currentProduct.pricePerUnitLabel ? `<span class="text-sm font-bold text-gray-600">${currentProduct.pricePerUnitLabel}</span>` : ''}
-                  ${currentProduct.originalPrice > currentProduct.price ? `<span class="text-sm text-gray-400 line-through">${formatCLP(currentProduct.originalPrice)}</span>` : ''}
+              ${Cart.isWholePackageProduct(currentProduct) ? `
+                <div>
+                  <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+                    ${Cart.isCheeseBarProduct(currentProduct) ? `Precio Barra Completa Aprox. (${currentProduct.pieceWeight}):` : `Precio Paquete / Pieza Completa (${currentProduct.pieceWeight}):`}
+                  </span>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span class="text-3xl font-black text-[#B71C1C]">${formatCLP(currentProduct.piecePrice)}</span>
+                    <span class="text-xs font-bold text-gray-600">aprox.</span>
+                    ${currentProduct.originalPrice > currentProduct.price ? `<span class="text-sm text-gray-400 line-through">${formatCLP(Cart.getOriginalUnitPrice(currentProduct))}</span>` : ''}
+                  </div>
                 </div>
-              </div>
-              ${currentProduct.piecePrice && currentProduct.pieceWeightKg && currentProduct.pieceWeightKg > 1 ? `
                 <div class="sm:border-l sm:border-red-200 sm:pl-4 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200/60">
-                  <span class="text-[10px] font-black text-amber-900 uppercase tracking-wider block">${Cart.isCheeseBarProduct(currentProduct) ? `🧀 Barra Completa Aprox. (${currentProduct.pieceWeight}):` : `🧀 Paquete / Pieza Completa (${currentProduct.pieceWeight}):`}</span>
-                  <div class="text-2xl font-black text-[#B71C1C] mt-0.5">${formatCLP(currentProduct.piecePrice)} <span class="text-xs font-bold text-amber-900">aprox.</span></div>
-                  <span class="text-[10px] text-gray-600 block">Estimado (${currentProduct.pieceWeightKg} kg × ${formatCLP(currentProduct.price)}/kg)</span>
+                  <span class="text-[10px] font-black text-amber-900 uppercase tracking-wider block">⚖️ Precio por Kilo (Referencia):</span>
+                  <div class="text-2xl font-black text-gray-900 mt-0.5">${formatCLP(currentProduct.price)} <span class="text-xs font-bold text-gray-600">/ kg</span></div>
+                  <span class="text-[10px] text-gray-600 block">Venta por paquete/pieza completa de ${currentProduct.pieceWeight}</span>
                 </div>
               ` : `
+                <div>
+                  <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
+                    ${currentProduct.pricePerUnitLabel ? 'Precio por Kilo:' : 'Precio Unitario Base:'}
+                  </span>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span class="text-3xl font-black text-[#B71C1C]">${formatCLP(currentProduct.price)}</span>
+                    ${currentProduct.pricePerUnitLabel ? `<span class="text-sm font-bold text-gray-600">${currentProduct.pricePerUnitLabel}</span>` : ''}
+                    ${currentProduct.originalPrice > currentProduct.price ? `<span class="text-sm text-gray-400 line-through">${formatCLP(currentProduct.originalPrice)}</span>` : ''}
+                  </div>
+                </div>
                 <div class="text-right text-xs">
                   <strong class="text-emerald-800 block">🚚 Despacho Inmediato</strong>
                   <span class="text-gray-500">24 a 48 hrs en todo Chile</span>
@@ -455,21 +472,13 @@
             <!-- Selector de Cantidad y Botones -->
             <div class="space-y-3 pt-3 border-t border-gray-200">
               <div class="flex justify-between items-center text-xs">
-                <span class="font-bold text-gray-700">Cantidad (${currentProduct.pricePerUnitLabel ? 'kilos' : 'unidades'}):</span>
+                <span class="font-bold text-gray-700">Cantidad (${Cart.isWholePackageProduct(currentProduct) ? (Cart.isCheeseBarProduct(currentProduct) ? `barras de ${currentProduct.pieceWeight}` : `paquetes/piezas de ${currentProduct.pieceWeight}`) : (currentProduct.pricePerUnitLabel ? 'kilos' : 'unidades')}):</span>
                 <div>
                   <span class="text-gray-500">Total calculado: </span>
-                  <strong id="calcTotal" class="text-base text-gray-900 font-black">${formatCLP(currentProduct.price)}</strong>
+                  <strong id="calcTotal" class="text-base text-gray-900 font-black">${formatCLP(Cart.isWholePackageProduct(currentProduct) ? currentProduct.piecePrice : currentProduct.price)}</strong>
                   <span id="calcSavings" class="text-emerald-700 font-bold ml-1 hidden"></span>
                 </div>
               </div>
-              ${currentProduct.piecePrice && currentProduct.pieceWeightKg && currentProduct.pieceWeightKg > 1 ? `
-                <div class="text-[11px] text-amber-900 bg-amber-50/90 p-2.5 sm:px-3 sm:py-2 rounded-xl border border-amber-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-                  <span>💡 <strong>Venta por pieza entera:</strong> Barra pesa aprox. ${currentProduct.pieceWeightKg} kg.</span>
-                  <button type="button" onclick="setQtyDirect(${currentProduct.pieceWeightKg});" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] rounded-lg shadow-xs active:scale-95 transition-all text-center shrink-0">
-                    Seleccionar 1 Pieza (${currentProduct.pieceWeightKg} kg)
-                  </button>
-                </div>
-              ` : ''}
 
               <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
                 <div class="flex items-center justify-center border border-gray-300 rounded-xl overflow-hidden bg-white shadow-xs w-full sm:w-auto">

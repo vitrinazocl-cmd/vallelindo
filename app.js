@@ -1913,7 +1913,7 @@ const PRODUCTS_DATA = [
     "origin": "Chile / Venezuela",
     "rating": 4.9,
     "reviewCount": 42,
-    "image": "productos/WhatsApp Image 2026-11-19 at 09.18.28.jpeg",
+    "image": "assets/products/clean/tocino-ahumado-tipo-molde-santa-barbara.jpg",
     "shortDescription": "Precio (IVA incluido): $6.990 por kilo | Desde 20 kg: $6.390 por kilo. Tocino de cerdo ahumado en formato tipo molde, práctico para cortar y porcionar.",
     "description": "Tocino de cerdo ahumado en formato tipo molde, práctico para cortar y porcionar. Úsalo para darle un toque ahumado a pizzas, hamburguesas y sándwiches calientes.",
     "storage": "Mantener refrigerado entre 2 °C y 6 °C.",

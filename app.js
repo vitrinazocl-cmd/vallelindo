@@ -2495,7 +2495,7 @@ function renderCartDrawer() {
         </div>
       ` : `
         <a href="checkout.html" class="w-full flex items-center justify-center gap-2 py-3 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-black text-xs rounded-xl shadow-lg transition-all">
-          <span>${isStorePickup ? 'Ir a Pagar (Retiro en Local)' : 'Ir al Checkout de 1 Paso'}</span>
+          <span>IR A PAGAR</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
       `}

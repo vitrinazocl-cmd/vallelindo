@@ -394,7 +394,7 @@ export default function CartDrawer() {
                     onClick={() => setIsCartOpen(false)}
                     className="w-full flex items-center justify-center gap-2 py-3 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-extrabold text-sm rounded-xl shadow-lg transition-all active:scale-[0.99]"
                   >
-                    <span>{isStorePickup ? "Ir a Pagar (Retiro en Local)" : "Continuar al Checkout"}</span>
+                    <span>IR A PAGAR</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 )}

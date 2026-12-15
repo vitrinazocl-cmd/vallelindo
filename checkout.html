@@ -47,7 +47,7 @@
     </div>
   </main>
 
-  <script src="app.js?v=20261214b"></script>
+  <script src="app.js?v=20261214c"></script>
   <script>
     let docType = 'factura';
     let paymentMethod = 'webpay';
@@ -171,12 +171,8 @@
 
       const submitBtn = document.getElementById('checkoutSubmitBtn');
       if (submitBtn) {
-        submitBtn.disabled = needsMinForDelivery;
-        if (needsMinForDelivery) {
-          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        } else {
-          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        }
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         if (paymentMethod === 'contraentrega') {
           submitBtn.innerHTML = isStorePickup
             ? '<i data-lucide="store" class="w-5 h-5"></i> CONFIRMAR PEDIDO'
@@ -683,7 +679,7 @@
                 </div>
 
                 <!-- Opción destacada: Retiro en Local / Tienda -->
-                <label id="chk-shipping-retiro" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all ${isStorePickup ? 'bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-200' : 'bg-white border-gray-200 hover:border-emerald-400'}">
+                <label id="chk-shipping-retiro" onclick="setCheckoutShipping('retiro_tienda')" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all ${isStorePickup ? 'bg-emerald-50/70 border-emerald-600 ring-2 ring-emerald-200' : 'bg-white border-gray-200 hover:border-emerald-400'}">
                   <input type="radio" name="checkout_shipping_dist" value="retiro_tienda" onchange="setCheckoutShipping('retiro_tienda')" ${isStorePickup ? 'checked' : ''} class="mt-0.5 text-emerald-600 focus:ring-emerald-600" />
                   <div class="flex-1 text-xs">
                     <div class="font-black text-gray-900 flex justify-between items-center gap-2">
@@ -701,7 +697,7 @@
                 </label>
 
                 <!-- Opción de Despacho a Domicilio (Tarifa única) -->
-                <label id="chk-shipping-despacho" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white ${!isStorePickup ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
+                <label id="chk-shipping-despacho" onclick="setCheckoutShipping('despacho')" class="cursor-pointer border rounded-xl p-3.5 flex items-start gap-2.5 transition-all bg-white ${!isStorePickup ? 'border-[#B71C1C] ring-2 ring-red-200' : 'border-gray-200 hover:border-gray-300'}">
                   <input type="radio" name="checkout_shipping_dist" value="despacho" onchange="setCheckoutShipping('despacho')" ${!isStorePickup ? 'checked' : ''} class="mt-0.5 text-[#B71C1C] focus:ring-[#B71C1C]" />
                   <div class="flex-1 text-xs">
                     <div class="font-bold text-gray-900 flex justify-between items-center">

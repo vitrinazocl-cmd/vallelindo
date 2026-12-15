@@ -87,8 +87,8 @@
         } else {
           const { isStorePickup } = Cart.getTotals();
           submitBtn.innerHTML = isStorePickup
-            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido (Pago en Caja del Local)'
-            : '<i data-lucide="truck" class="w-5 h-5"></i> Confirmar Pedido (Pago Presencial al Repartidor)';
+            ? '<i data-lucide="store" class="w-5 h-5"></i> CONFIRMAR PEDIDO'
+            : '<i data-lucide="truck" class="w-5 h-5"></i> CONFIRMAR PEDIDO';
         }
         if (window.lucide) lucide.createIcons();
       }
@@ -179,8 +179,8 @@
         }
         if (paymentMethod === 'contraentrega') {
           submitBtn.innerHTML = isStorePickup
-            ? '<i data-lucide="store" class="w-5 h-5"></i> Confirmar Pedido (Pago en Caja del Local)'
-            : '<i data-lucide="truck" class="w-5 h-5"></i> Confirmar Pedido (Pago Presencial al Repartidor)';
+            ? '<i data-lucide="store" class="w-5 h-5"></i> CONFIRMAR PEDIDO'
+            : '<i data-lucide="truck" class="w-5 h-5"></i> CONFIRMAR PEDIDO';
           if (window.lucide) lucide.createIcons();
         }
       }
@@ -806,7 +806,7 @@
 
               ${hasCheeseBarOnly ? `
                 <div id="pay-transferencia" aria-disabled="true" class="p-3 rounded-xl border border-gray-200 bg-gray-100 opacity-60 flex justify-between items-center cursor-not-allowed text-xs">
-                  <div><strong>Transferencia Bancaria</strong> (Solo pago en caja para quesos por barra)</div>
+                  <div><strong>Transferencia Bancaria</strong> (Solo pago presencial para quesos por barra)</div>
                   <span class="bg-gray-200 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold">Deshabilitado</span>
                 </div>
               ` : `
@@ -857,7 +857,7 @@
             </div>
 
             <button id="checkoutSubmitBtn" type="submit" class="w-full py-4 bg-[#B71C1C] hover:bg-[#8E0000] text-white font-black text-sm rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
-              <i data-lucide="${hasCheeseBarOnly ? (isStorePickup ? 'store' : 'truck') : 'credit-card'}" class="w-5 h-5"></i> ${hasCheeseBarOnly ? (isStorePickup ? 'Confirmar Pedido (Pago en Caja del Local)' : 'Confirmar Pedido (Pago Presencial al Repartidor)') : 'Pagar con Webpay Plus (Transbank)'}
+              <i data-lucide="${hasCheeseBarOnly ? (isStorePickup ? 'store' : 'truck') : 'credit-card'}" class="w-5 h-5"></i> ${hasCheeseBarOnly ? 'CONFIRMAR PEDIDO' : 'Pagar con Webpay Plus (Transbank)'}
             </button>
           </div>
         </form>
